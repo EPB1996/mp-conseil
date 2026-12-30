@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MpConseil monogram" viewBox="318 392 640 508">
+  <defs>
+    <linearGradient id="gm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a7a7a"/><stop offset="0.5" stop-color="#666666"/><stop offset="1" stop-color="#575757"/></linearGradient>
+    <linearGradient id="gp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b80dc"/><stop offset="0.5" stop-color="#0c61c2"/><stop offset="1" stop-color="#094c99"/></linearGradient>
+    <linearGradient id="gc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcdfe4"/><stop offset="0.5" stop-color="#b5b8be"/><stop offset="1" stop-color="#a0a4ab"/></linearGradient>
+    <linearGradient id="gh" gradientUnits="userSpaceOnUse" x1="850" y1="579" x2="784" y2="683"><stop offset="0" stop-color="#9fe0ff" stop-opacity="0"/><stop offset=".45" stop-color="#9fe0ff" stop-opacity="0.9"/><stop offset="1" stop-color="#9fe0ff" stop-opacity="0"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="7"/><feOffset dx="-5" dy="9"/><feComponentTransfer result="b"><feFuncA type="linear" slope="0.45"/></feComponentTransfer><feFlood flood-color="#020814"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g stroke="#fff" stroke-opacity="0.16" stroke-width="2" stroke-linejoin="round">
+    <path id="p" fill="url(#gp)" filter="url(#sh)" d="M641 560h53c0 50-60 40-60 90v70l24 100-81 48v-78c0-90 48-140 64-220zM716 428A169 169 0 1 1 686 746v-65h63A93 93 0 1 0 716 501z"/>
+    <path id="m" fill="url(#gm)" filter="url(#sh)" d="M350 761V424h78l105 157 101-157h60v153h-71l-89 136-110-164v212z"/>
+    <path fill="none" stroke="url(#gh)" stroke-opacity="1" stroke-width="9" stroke-linecap="round" d="M850 579A101 101 0 0 1 784 683"/>
+    <path id="c" fill="url(#gc)" fill-opacity="0.94" filter="url(#sh)" d="M797 612A120 120 0 1 0 797 796l-23-28A84 84 0 1 1 774 640z"/>
+  </g>
+</svg>
