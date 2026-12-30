@@ -1,6 +1,570 @@
-/* Placeholder. The theme builder replaces this file. Keep every selector under
-   html[data-theme="swiss-minimal"]. Font import lines are listed in meta.ts. */
-html[data-theme="swiss-minimal"] body { background: #fff; color: #1c2530; font: 1rem/1.55 system-ui, sans-serif; }
-html[data-theme="swiss-minimal"] main, html[data-theme="swiss-minimal"] footer { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 5rem; }
-html[data-theme="swiss-minimal"] main { padding-top: 5rem; } /* room for the fixed corner logo */
-html[data-theme="swiss-minimal"] footer { padding-top: 0; }
+/* Theme 1, Swiss minimal. Tokens follow design/themes/1-swiss-minimal/tokens.md. */
+
+/* ---------- Tokens ---------- */
+
+html[data-theme="swiss-minimal"] {
+  --bg: #ffffff;
+  --bg-alt: #f4f6f8;
+  --surface: #ffffff;
+  --text: #111820;
+  --text-muted: #4d555e;
+  --heading: #111820;
+  --accent: #0c61c2;
+  --accent-contrast: #ffffff;
+  --accent-hover: #084a96;
+  --border: #d5dae0;
+  --border-strong: #7c8591;
+  /* White tile behind the wordmark, only where the page itself is too dark for it. */
+  --logo-plate: transparent;
+
+  --font-heading: "Inter Variable", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: var(--font-heading);
+  --font-label: var(--font-body);
+  --weight-heading: 600;
+  --text-base: 1.0625rem;
+  --text-small: 0.875rem;
+  --text-intro: 1.1875rem;
+  --text-h3: 1.375rem;
+  --text-h2: clamp(1.75rem, 3.4vw, 2.5rem);
+  --text-about: clamp(1.25rem, 2.2vw, 1.875rem);
+  --text-contact: clamp(1.75rem, 4.5vw, 4rem);
+  --text-display: clamp(1.875rem, 5.6vw, 5rem);
+  --leading-body: 1.55;
+  --tracking-heading: -0.025em;
+  --tracking-display: -0.035em;
+
+  --section-gap: clamp(5rem, 12vw, 12rem);
+  --content-width: 90rem;
+  --gutter: clamp(1rem, 1.7vw, 1.5rem);
+  --page-margin: clamp(1.25rem, 3.3vw, 3rem);
+  --indent: 1.5rem;
+
+  --line-width: 2px;
+  --dot-size: 0.75rem;
+
+  --duration: 600ms;
+  --duration-fast: 120ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Logo: docked width, its height (604 x 128) and the x of the "p" stem. */
+  --intro-x: max(var(--page-margin), calc(50% - var(--content-width) / 2));
+  --intro-y: 1.5rem;
+  --intro-corner-width: clamp(8.5rem, 12vw, 11rem);
+  --logo-h: calc(var(--intro-corner-width) * 0.212);
+  --stem-x: calc(var(--intro-corner-width) * 0.198);
+}
+
+html[data-theme="swiss-minimal"][data-colors="b"] {
+  --bg: #f7f5f0; --bg-alt: #edeae2; --surface: #f7f5f0;
+  --text: #1a1917; --heading: #1a1917; --text-muted: #57534c;
+  --accent: #0c61c2; --accent-contrast: #ffffff; --accent-hover: #084a96;
+  --border: #d9d4c8; --border-strong: #827c72;
+}
+html[data-theme="swiss-minimal"][data-colors="c"] {
+  --bg: #0c61c2; --bg-alt: #0a55aa; --surface: #0c61c2;
+  --text: #ffffff; --heading: #ffffff; --text-muted: #dce9f8;
+  --accent: #ffffff; --accent-contrast: #0c61c2; --accent-hover: #dce9f8;
+  --border: #4f8dd6; --border-strong: #a9cbf0;
+  --logo-plate: #ffffff;
+}
+html[data-theme="swiss-minimal"][data-colors="d"] {
+  --bg: #0b1118; --bg-alt: #131c26; --surface: #0b1118;
+  --text: #f2f5f8; --heading: #f2f5f8; --text-muted: #a9b4c0;
+  --accent: #6aa9ee; --accent-contrast: #0b1118; --accent-hover: #9cc6f5;
+  --border: #2a3541; --border-strong: #5f6c7a;
+  --logo-plate: #ffffff;
+}
+
+html[data-theme="swiss-minimal"][data-fonts="2"] {
+  --font-heading: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+}
+html[data-theme="swiss-minimal"][data-fonts="3"] {
+  --font-heading: "Hanken Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-label: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+/* ---------- Base ---------- */
+
+html[data-theme="swiss-minimal"] body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 var(--text-base) / var(--leading-body) var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+html[data-theme="swiss-minimal"][data-motion="full"] { scroll-behavior: smooth; }
+
+[data-theme="swiss-minimal"] :is(h1, h2, h3, p, ul, ol) { margin: 0; padding: 0; }
+[data-theme="swiss-minimal"] :is(ul, ol) { list-style: none; }
+[data-theme="swiss-minimal"] :is(h1, h2, h3) {
+  font-family: var(--font-heading);
+  font-weight: var(--weight-heading);
+  color: var(--heading);
+  text-wrap: balance;
+}
+[data-theme="swiss-minimal"] a {
+  color: inherit;
+  text-underline-offset: 0.3em;
+  transition: color calc(var(--duration-fast) * var(--motion)), background-color calc(var(--duration-fast) * var(--motion));
+}
+[data-theme="swiss-minimal"] a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+[data-theme="swiss-minimal"] a.li-link:focus-visible { outline-width: max(2px, calc(2px / var(--li-k, 1))); }
+[data-theme="swiss-minimal"] .li .logo:focus-visible { outline: none; }
+
+[data-theme="swiss-minimal"] .sm-link {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+}
+[data-theme="swiss-minimal"] .sm-link:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
+[data-theme="swiss-minimal"] .sm-tap { display: inline-flex; align-items: center; min-height: 2.75rem; }
+
+/* ---------- Grid ---------- */
+
+[data-theme="swiss-minimal"] .sm-page {
+  width: min(100% - 2 * var(--page-margin), var(--content-width));
+  margin-inline: auto;
+  container-type: inline-size;
+}
+/* --line-x: left edge of column 5, where the page line runs on wide screens. */
+[data-theme="swiss-minimal"] .sm-page > * { --line-x: 0px; }
+[data-theme="swiss-minimal"] .sm-section { position: relative; scroll-margin-top: 1rem; }
+[data-theme="swiss-minimal"] .sm-label { position: relative; padding-left: var(--indent); }
+[data-theme="swiss-minimal"] .sm-label p {
+  font: 500 var(--text-small) / 1.4 var(--font-label);
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+[data-theme="swiss-minimal"] .sm-label h2 {
+  position: relative;
+  font-size: var(--text-h2);
+  line-height: 1.1;
+  letter-spacing: var(--tracking-heading);
+}
+[data-theme="swiss-minimal"] .sm-content { padding-left: var(--indent); }
+[data-theme="swiss-minimal"] .sm-section:not(.sm-contact) { padding-block: calc(var(--section-gap) / 2); }
+[data-theme="swiss-minimal"] .sm-section:not(.sm-contact) .sm-label { margin-bottom: 2.5rem; }
+
+/* ---------- The line ---------- */
+
+[data-theme="swiss-minimal"] .sm-seg {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+[data-theme="swiss-minimal"] .sm-seg.is-y { width: var(--line-width); margin-left: calc(var(--line-width) / -2); }
+[data-theme="swiss-minimal"] .sm-seg.is-x { height: var(--line-width); margin-top: calc(var(--line-width) / -2); }
+[data-theme="swiss-minimal"] .sm-seg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: 0 0;
+}
+[data-theme="swiss-minimal"] .sm-seg.is-y::after { transform: scaleY(var(--p, 1)); }
+[data-theme="swiss-minimal"] .sm-seg.is-x::after { transform: scaleX(var(--p, 1)); }
+[data-theme="swiss-minimal"] .sm-seg.is-rtl::after { transform-origin: 100% 0; }
+[data-theme="swiss-minimal"] .sm-run { left: var(--line-x); top: 0; bottom: 0; }
+
+[data-theme="swiss-minimal"] .sm-dot {
+  position: absolute;
+  display: block;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  translate: -50% -50%;
+}
+[data-theme="swiss-minimal"] .sm-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: var(--line-width) solid var(--accent);
+  border-radius: 50%;
+  background: var(--accent);
+  transition: transform calc(var(--duration) * 0.5 * var(--motion)) var(--ease), background-color calc(var(--duration) * 0.5 * var(--motion));
+}
+/* Waiting for the tip: a small hollow dot. */
+html[data-theme="swiss-minimal"].sm-armed .sm-dot:not(.is-on)::after { background: var(--bg); transform: scale(0.7); }
+[data-theme="swiss-minimal"] .sm-label .sm-dot { left: calc(var(--line-x) - var(--indent)); top: 0.55em; }
+
+/* ---------- Opening ---------- */
+
+[data-theme="swiss-minimal"] .sm-opening {
+  position: relative;
+  /* Where the header row sits and where the line leaves the "p". Without the
+     logo intro the logo is an ordinary block above this section. */
+  --top-y: calc(-1 * (var(--logo-h) + var(--intro-y)));
+  --p-y: calc(-1 * var(--intro-y) - 0.1rem);
+  --turn-y: 0.25rem;
+}
+html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-opening {
+  --top-y: var(--intro-y);
+  --p-y: calc(var(--intro-y) + var(--logo-h) - 0.1rem);
+  --turn-y: calc(var(--intro-y) + var(--logo-h) + 0.75rem);
+  min-height: 100svh;
+}
+[data-theme="swiss-minimal"] .sm-opening { display: flex; flex-direction: column; }
+[data-theme="swiss-minimal"] .sm-from-p { left: var(--stem-x); top: var(--p-y); height: calc(var(--turn-y) - var(--p-y)); }
+[data-theme="swiss-minimal"] .sm-from-turn { left: -1px; top: var(--turn-y); width: calc(var(--stem-x) + 2px); }
+
+[data-theme="swiss-minimal"] .sm-top {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--indent);
+  font: 500 var(--text-small) / 1.4 var(--font-label);
+  color: var(--text-muted);
+}
+html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-top {
+  padding-top: calc(var(--intro-y) + var(--logo-h) + 1.5rem);
+}
+[data-theme="swiss-minimal"] .sm-top ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; }
+[data-theme="swiss-minimal"] .sm-top a { display: inline-flex; align-items: center; min-height: 2.75rem; min-width: 2.75rem; text-decoration: none; }
+[data-theme="swiss-minimal"] .sm-top a:hover { color: var(--accent); }
+[data-theme="swiss-minimal"] .sm-top a[aria-current] {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+}
+
+[data-theme="swiss-minimal"] h1 {
+  font-size: var(--text-display);
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+  padding-top: clamp(3.5rem, 12vh, 8rem);
+  --row-gap: 0.45em;
+}
+[data-theme="swiss-minimal"] .sm-step {
+  position: relative;
+  display: block;
+  padding-left: var(--indent);
+  --mid: 0.54em;
+}
+[data-theme="swiss-minimal"] .sm-step + .sm-step { margin-top: var(--row-gap); }
+[data-theme="swiss-minimal"] .sm-step .sm-dot { left: 0; top: var(--mid); }
+[data-theme="swiss-minimal"] .sm-into-first {
+  left: 0;
+  /* From the turn above the header row down to the first dot. */
+  top: calc(var(--mid) - var(--reach));
+  height: var(--reach);
+}
+[data-theme="swiss-minimal"] .sm-down { left: 0; top: var(--mid); bottom: calc(-1 * (var(--row-gap) + var(--mid))); }
+[data-theme="swiss-minimal"] .sm-step-3 .sm-down { bottom: 0; }
+[data-theme="swiss-minimal"] .sm-across { display: none; }
+
+[data-theme="swiss-minimal"] .sm-lead {
+  /* Fills the rest of the first screen, so its line meets the next section. */
+  flex: 1;
+  position: relative;
+  padding: 2.5rem 0 calc(var(--section-gap) / 2) var(--indent);
+}
+[data-theme="swiss-minimal"] .sm-intro { font-size: var(--text-intro); line-height: 1.5; max-width: 34em; }
+[data-theme="swiss-minimal"] .sm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2rem; }
+[data-theme="swiss-minimal"] .sm-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.75rem;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 500;
+  text-decoration: none;
+}
+[data-theme="swiss-minimal"] .sm-button:hover { background: var(--accent-hover); }
+
+/* ---------- Services ---------- */
+
+[data-theme="swiss-minimal"] .sm-services li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  column-gap: var(--gutter);
+  align-items: baseline;
+  padding-block: 1.75rem;
+}
+[data-theme="swiss-minimal"] .sm-services li::before,
+[data-theme="swiss-minimal"] .sm-services li:last-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--border);
+  transform-origin: 0 50%;
+  transition: transform calc(var(--duration) * var(--motion)) var(--ease);
+}
+[data-theme="swiss-minimal"] .sm-services li:last-child::after { top: auto; bottom: 0; }
+html[data-theme="swiss-minimal"].sm-armed .sm-services li:not(.is-drawn)::before,
+html[data-theme="swiss-minimal"].sm-armed .sm-services li:not(.is-drawn)::after {
+  transform: scaleX(calc(1 - var(--motion)));
+}
+[data-theme="swiss-minimal"] .sm-number {
+  font-family: var(--font-label);
+  font-size: var(--text-h2);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+[data-theme="swiss-minimal"] h3 { font-size: var(--text-h3); line-height: 1.25; letter-spacing: -0.01em; hyphens: auto; }
+/* The default hyphen (U+2010) would fetch the font's 100 KB "extra" file. */
+[data-theme="swiss-minimal"] h3 { hyphenate-character: "-"; }
+[data-theme="swiss-minimal"] .sm-services p { grid-column: 2; color: var(--text-muted); margin-top: 0.5rem; max-width: 36em; }
+
+/* ---------- Approach ---------- */
+
+[data-theme="swiss-minimal"] .sm-points { display: grid; gap: 3.5rem var(--gutter); }
+[data-theme="swiss-minimal"] .sm-figure { display: block; overflow: visible; margin-bottom: 1.5rem; }
+[data-theme="swiss-minimal"] .sm-figure path { fill: none; stroke: var(--accent); stroke-width: var(--line-width); stroke-linecap: square; }
+[data-theme="swiss-minimal"] .sm-figure .solid { fill: var(--accent); }
+[data-theme="swiss-minimal"] .sm-figure .hollow { fill: var(--bg); stroke: var(--accent); stroke-width: var(--line-width); }
+[data-theme="swiss-minimal"] .sm-points p { color: var(--text-muted); margin-top: 0.75rem; max-width: 30em; }
+
+/* Four stops and a return line: vertical on narrow screens. */
+[data-theme="swiss-minimal"] .sm-cycle {
+  --stop: 3.25rem;
+  --loop: 1.75rem;
+  position: relative;
+  margin-top: 4.5rem;
+  padding-block: var(--loop);
+  font: 500 var(--text-base) / 1.4 var(--font-label);
+}
+[data-theme="swiss-minimal"] .sm-cycle li { position: relative; height: var(--stop); display: flex; align-items: center; padding-left: 1.75rem; }
+[data-theme="swiss-minimal"] .sm-cycle .sm-dot { left: calc(var(--dot-size) / 2); top: 50%; }
+[data-theme="swiss-minimal"] .sm-track {
+  left: calc(var(--dot-size) / 2 - var(--line-width) / 2);
+  top: calc(var(--loop) + var(--stop) / 2);
+  width: var(--line-width);
+  height: calc(3 * var(--stop));
+}
+[data-theme="swiss-minimal"] .sm-track::after { transform: scaleY(var(--p, 1)); }
+[data-theme="swiss-minimal"] .sm-return {
+  position: absolute;
+  left: calc(var(--dot-size) / 2 - var(--line-width) / 2);
+  width: min(13rem, 100%);
+  top: 0;
+  bottom: 0;
+  border: solid var(--accent);
+  border-width: var(--line-width) var(--line-width) var(--line-width) 0;
+  transition: opacity calc(var(--duration) * var(--motion)) var(--ease);
+}
+/* The two short verticals: out of the last stop, back into the first. */
+[data-theme="swiss-minimal"] .sm-return::before,
+[data-theme="swiss-minimal"] .sm-return::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: var(--line-width);
+  height: calc(var(--loop) + var(--stop) / 2);
+  background: var(--accent);
+}
+[data-theme="swiss-minimal"] .sm-return::before { top: 0; }
+[data-theme="swiss-minimal"] .sm-return::after { bottom: 0; }
+/* Arrowhead pointing into the first stop (drawn, not typed). */
+[data-theme="swiss-minimal"] .sm-cycle li:first-child::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--dot-size) / 2 - 4px);
+  top: calc(var(--stop) / 2 - var(--dot-size) / 2 - 9px);
+  width: 6px;
+  height: 6px;
+  border: solid var(--accent);
+  border-width: 0 var(--line-width) var(--line-width) 0;
+  rotate: 45deg;
+}
+html[data-theme="swiss-minimal"].sm-armed .sm-return:not(.is-drawn),
+html[data-theme="swiss-minimal"].sm-armed .sm-return:not(.is-drawn) ~ ol li:first-child::before { opacity: calc(1 - var(--motion)); }
+
+/* ---------- About and contact ---------- */
+
+[data-theme="swiss-minimal"] .sm-about {
+  font-size: var(--text-about);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  max-width: 26em;
+  margin-bottom: 1.5rem;
+  text-wrap: pretty;
+}
+[data-theme="swiss-minimal"] .sm-contact .sm-label { padding-top: calc(var(--section-gap) / 2); margin-bottom: 0; }
+[data-theme="swiss-minimal"] .sm-arrive { position: relative; padding-top: 2rem; }
+[data-theme="swiss-minimal"] .sm-email {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 2.5rem;
+  padding-bottom: 0.35em;
+  font: var(--weight-heading) var(--text-contact) / 1.05 var(--font-heading);
+  letter-spacing: -0.03em;
+}
+[data-theme="swiss-minimal"] .sm-email a { color: var(--heading); text-decoration: none; }
+[data-theme="swiss-minimal"] .sm-email a:hover { color: var(--accent); }
+[data-theme="swiss-minimal"] .sm-underline { left: calc(-1 * var(--indent) - 1px); right: 0; bottom: 0; margin: 0; }
+[data-theme="swiss-minimal"] .sm-after { padding-top: 1.5rem; padding-bottom: calc(var(--section-gap) / 2); }
+
+/* ---------- Footer ---------- */
+
+[data-theme="swiss-minimal"] .sm-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  border-top: 1px solid var(--border);
+  padding-block: 1rem 5rem; /* room for the switch panel */
+  font: 500 var(--text-small) / 1.4 var(--font-label);
+  color: var(--text-muted);
+}
+[data-theme="swiss-minimal"] .sm-footer p { display: flex; gap: 2rem; }
+
+/* ---------- Logo ---------- */
+
+html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .li-word {
+  /* On arrival the wordmark fills the grid's width. */
+  --li-w: min(100vw - 2 * var(--page-margin), var(--content-width));
+}
+/* Without the intro (no script, or motion off) the dark sets need the white
+   tile around the logo itself; with it, .sm-plate below does the job. */
+html[data-theme="swiss-minimal"]:is([data-colors="c"], [data-colors="d"]):is(:not([data-intro]), [data-motion="off"]) .li-link {
+  box-sizing: content-box;
+  width: var(--intro-corner-width);
+  padding: 0.75rem;
+  margin: calc(var(--intro-y) - 0.75rem) calc(var(--intro-x) - 0.75rem) var(--intro-y);
+  background: var(--logo-plate);
+}
+
+[data-theme="swiss-minimal"] .sm-mask { display: none; }
+html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-mask {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--intro-z) - 1);
+  width: 0;
+  /* Ends at the logo's foot when it docks, so the line is seen leaving the "p",
+     then grows to its full margin as the page scrolls on. */
+  height: calc(var(--intro-y) + var(--logo-h) - 0.1rem + min(var(--sm-away, 0px), var(--intro-y)));
+}
+[data-theme="swiss-minimal"] .sm-plate {
+  position: absolute;
+  left: calc(var(--intro-x) - 0.75rem);
+  top: calc(var(--intro-y) - 0.75rem);
+  width: calc(var(--intro-corner-width) + 1.5rem);
+  height: calc(var(--logo-h) + 1.5rem);
+  background: var(--logo-plate);
+}
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 63.99rem) {
+  /* No room for a fixed corner: the docked logo scrolls away with the page. */
+  html[data-theme="swiss-minimal"][data-intro="done"]:not([data-motion="off"]) :is(.li-link, .sm-mask) {
+    translate: 0 calc(-1 * var(--sm-away, 0px));
+  }
+  html[data-theme="swiss-minimal"] { --intro-y: 1.25rem; }
+  /* Header row is in the flow; the line reaches from the turn past it to dot one. */
+  [data-theme="swiss-minimal"] h1 { padding-top: 3rem; }
+  [data-theme="swiss-minimal"] .sm-step-1 { --reach: calc(3rem + 0.54em); }
+  [data-theme="swiss-minimal"] .sm-past-top { left: 0; top: var(--turn-y); bottom: 0; }
+}
+
+/* ---------- Wide screens: the 12-column grid ---------- */
+
+@media (min-width: 64rem) {
+  html[data-theme="swiss-minimal"] { --indent: 2rem; }
+  [data-theme="swiss-minimal"] .sm-page > * { --line-x: calc((100cqw + var(--gutter)) / 3); }
+  [data-theme="swiss-minimal"] :is(.sm-section, .sm-footer) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-content: start;
+  }
+  [data-theme="swiss-minimal"] .sm-label { grid-column: 1 / 5; grid-row: 1 / span 2; align-self: start; padding-left: 0; padding-right: 1rem; }
+  [data-theme="swiss-minimal"] .sm-section:not(.sm-contact) .sm-label { margin-bottom: 0; }
+  [data-theme="swiss-minimal"] .sm-label .sm-dot { left: var(--line-x); }
+  [data-theme="swiss-minimal"] .sm-content { grid-column: 5 / -1; }
+  [data-theme="swiss-minimal"] .sm-contact .sm-arrive { padding-top: calc(var(--section-gap) / 2); }
+
+  [data-theme="swiss-minimal"] :is(.sm-past-top, .sm-bridge) { display: none; }
+  [data-theme="swiss-minimal"] .sm-top {
+    position: absolute;
+    top: var(--top-y);
+    left: calc((100cqw + var(--gutter)) / 3 + var(--indent));
+    right: 0;
+    height: var(--logo-h);
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0;
+  }
+  html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-top { padding-top: 0; }
+  [data-theme="swiss-minimal"] .sm-top ul { flex-wrap: nowrap; }
+
+  /* Stepped tagline: each sentence starts two columns further right. */
+  [data-theme="swiss-minimal"] h1 { --step: calc((100cqw + var(--gutter)) / 6); padding-top: clamp(7rem, 20vh, 12rem); }
+  [data-theme="swiss-minimal"] .sm-step-1 { --reach: calc(clamp(7rem, 20vh, 12rem) - var(--turn-y) + 0.54em); }
+  [data-theme="swiss-minimal"] .sm-step-2 { margin-left: var(--step); }
+  [data-theme="swiss-minimal"] .sm-step-3 { margin-left: calc(2 * var(--step)); }
+  [data-theme="swiss-minimal"] .sm-across {
+    display: block;
+    left: calc(-1 * var(--step) - 1px);
+    top: var(--mid);
+    width: calc(var(--step) + 1px);
+  }
+  [data-theme="swiss-minimal"] .sm-lead { margin-left: var(--line-x); }
+  [data-theme="swiss-minimal"] .sm-lead .sm-run { left: 0; }
+  [data-theme="swiss-minimal"] .sm-arrive .sm-run { left: 0; }
+  [data-theme="swiss-minimal"] .sm-arrive .sm-run,
+  [data-theme="swiss-minimal"] .sm-arrive { --line-x: 0px; }
+
+  [data-theme="swiss-minimal"] .sm-services li { grid-template-columns: 5rem minmax(0, 1fr) minmax(0, 1.25fr); }
+  [data-theme="swiss-minimal"] .sm-services p { grid-column: 3; margin-top: 0; }
+
+  /* Docked logo: a page-coloured cover over columns 1 to 4 keeps labels from
+     running into it. It stops short of the line. */
+  html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-mask {
+    width: calc(var(--intro-x) + (min(100vw - 2 * var(--page-margin), var(--content-width)) + var(--gutter)) / 3 - 1.5rem);
+    background: var(--bg);
+  }
+
+  /* Cycle on one horizontal line, return line above. */
+  [data-theme="swiss-minimal"] .sm-cycle { --loop: 3rem; margin-top: 6rem; padding: var(--loop) 0 0; }
+  [data-theme="swiss-minimal"] .sm-cycle ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  [data-theme="swiss-minimal"] .sm-cycle li { display: block; height: auto; padding: 1.5rem 0 0; }
+  [data-theme="swiss-minimal"] .sm-cycle .sm-dot { top: calc(var(--dot-size) / 2); }
+  [data-theme="swiss-minimal"] .sm-track {
+    left: calc(var(--dot-size) / 2);
+    top: calc(var(--loop) + var(--dot-size) / 2 - var(--line-width) / 2);
+    width: 75%;
+    height: var(--line-width);
+  }
+  [data-theme="swiss-minimal"] .sm-track::after { transform: scaleX(var(--p, 1)); }
+  [data-theme="swiss-minimal"] .sm-return {
+    left: calc(var(--dot-size) / 2 - var(--line-width) / 2);
+    width: calc(75% + var(--line-width));
+    top: 0;
+    bottom: auto;
+    height: calc(var(--loop) + var(--dot-size) / 2);
+    border-width: var(--line-width) var(--line-width) 0;
+  }
+  [data-theme="swiss-minimal"] .sm-return::before,
+  [data-theme="swiss-minimal"] .sm-return::after { content: none; }
+  [data-theme="swiss-minimal"] .sm-cycle li:first-child::before { top: -11px; }
+
+  [data-theme="swiss-minimal"] .sm-footer > span { grid-column: 1 / 5; }
+  [data-theme="swiss-minimal"] .sm-footer > p { grid-column: 5 / -1; padding-left: var(--indent); }
+}
+
+@media (min-width: 48rem) {
+  [data-theme="swiss-minimal"] .sm-points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- System settings ---------- */
+
+@media (forced-colors: active) {
+  [data-theme="swiss-minimal"] :is(.sm-seg, .sm-dot)::after,
+  [data-theme="swiss-minimal"] .sm-return::before,
+  [data-theme="swiss-minimal"] .sm-return::after { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
+}
+@media print {
+  [data-theme="swiss-minimal"] :is(.li-sheet, .li-space, .sm-mask) { display: none !important; }
+}
