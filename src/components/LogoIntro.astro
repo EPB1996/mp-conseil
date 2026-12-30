@@ -10,6 +10,11 @@
 //                "monogram": it cross-fades into `monogramSrc` on the way.
 //   monogramSrc  image URL, required for mark="monogram" (e.g. import m from '../../assets/monogram/monogram-flat.svg'; m.src)
 //   href         link of the corner logo (default "#top")
+//   after        "stay" (default): the docked logo stays fixed in the corner.
+//                "leave": it scrolls away with the page once the opening has
+//                left the screen. Focusing it (keyboard) brings it back.
+//   leaveBelow   a CSS length, e.g. "64rem": with after="leave", leave only on
+//                viewports narrower than this.
 //
 // PLACEMENT
 //   Put it first in the theme's Home.astro, outside any wrapper that has a
@@ -23,12 +28,32 @@
 //   --intro            on <html>, 0 (arrival) to 1 (logo in the corner). 1 when
 //                      motion is off. Unset without JavaScript, so write
 //                      var(--intro, 1).
-//   html[data-intro]   "start" | "moving" | "done" (absent without JavaScript)
+//   html[data-intro]   "start" | "moving" | "done" (absent without JavaScript).
+//                      "done" means docked. With motion off it is "done" too,
+//                      although the logo is then an ordinary block.
+//   "logointro:phase"  CustomEvent on window, detail { phase, docked }, fired
+//                      when the phase changes: docked true when the logo
+//                      arrives in the corner, false when it leaves it again.
+//                      A script that may start late reads data-intro first.
+//   --intro-away       on <html>, px scrolled since the opening left the
+//                      screen; with after="leave" the docked logo has moved up
+//                      by this much. A theme's own corner elements can use it.
+//   html[data-intro-after="leave"]  present while the logo is set to leave.
+//   html[data-intro-return]  a theme sets this to fade a departed logo back in
+//                      (and removes it to send it away again).
 //   Set these on html[data-theme="<id>"]:
 //     --intro-x, --intro-y      corner inset (1.25rem, 1rem)
 //     --intro-corner-width      final wordmark width (clamp(9rem, 12vw, 11rem))
 //     --intro-mono-width        final monogram size (3rem)
 //     --intro-sheet             sheet colour (#fff; the wordmark needs a light one)
+//     --intro-start-y           height of the large logo's centre (50%)
+//     --intro-start-width       width of the large wordmark (min(60vw, 44rem))
+//     --intro-backing           tile behind the docked logo (transparent); it
+//     --intro-backing-pad       fades in over the last part of the way. Padding
+//     --intro-backing-radius    (0.75rem), corner radius (0) and box-shadow
+//     --intro-backing-shadow    (none) are in real screen sizes.
+//     --intro-focus             focus ring colour (#0c61c2, visible on white)
+//     --intro-mono-image        url() replacing the monogram (e.g. per colour set)
 //     --intro-z                 stacking level of the sheet (1000; logo is +1)
 //   The corner logo is fixed above the content: keep that corner clear of text
 //   (or give sections enough left or top padding, and scroll-margin-top for
@@ -41,18 +66,22 @@
 //   top-left corner as an ordinary block and scrolls away with the page, so it
 //   never covers text. With motion off the paint-in animation is skipped too.
 import Logo from './Logo.astro';
+import Untabbed from './Untabbed.astro';
 
 interface Props {
   mark?: 'wordmark' | 'monogram';
   monogramSrc?: string;
   href?: string;
+  after?: 'stay' | 'leave';
+  leaveBelow?: string;
 }
-const { mark = 'wordmark', monogramSrc, href = '#top' } = Astro.props;
+const { mark = 'wordmark', monogramSrc, href = '#top', after = 'stay', leaveBelow } = Astro.props;
 if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monogram" needs monogramSrc');
 ---
-<div class="li" data-mark={mark}>
+<div class="li" data-mark={mark} data-after={after} data-leave-below={leaveBelow}>
   <div class="li-sheet" aria-hidden="true"></div>
-  <a class="li-link li-word" href={href} aria-label="MpConseil"><Logo /></a>
+  <div class="li-backing" aria-hidden="true"></div>
+  <a class="li-link li-word" href={href} aria-label="MpConseil"><Untabbed><Logo /></Untabbed></a>
   {mark === 'monogram' && (
     <a class="li-link li-mono" href={href} aria-label="MpConseil"><img src={monogramSrc} alt="" /></a>
   )}
@@ -77,11 +106,26 @@ if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monog
 
   /* Static state: no JavaScript or motion off. */
   .li-sheet, .li-space, .li-target { display: none; }
-  .li-link { display: block; line-height: 0; margin: var(--intro-y) var(--intro-x); }
+  .li-link { display: block; position: relative; z-index: 1; line-height: 0; margin: var(--intro-y) var(--intro-x); }
   .li-word { width: var(--intro-corner-width); }
   .li-mono { width: var(--intro-mono-width); }
   .li[data-mark='monogram'] .li-word { display: none; }
-  .li-mono img { width: 100%; height: auto; }
+  .li-mono img { width: 100%; height: auto; content: var(--intro-mono-image, normal); }
+  .li-backing {
+    --li-bw: var(--intro-corner-width);
+    --li-pad: var(--intro-backing-pad, 0.75rem);
+    position: absolute; pointer-events: none;
+    left: calc(var(--intro-x) - var(--li-pad));
+    top: calc(var(--intro-y) - var(--li-pad));
+    width: calc(var(--li-bw) + 2 * var(--li-pad));
+    height: calc(var(--li-bw) * var(--li-inv, 0.212) + 2 * var(--li-pad));
+    background: var(--intro-backing, transparent);
+    border-radius: var(--intro-backing-radius, 0);
+    box-shadow: var(--intro-backing-shadow, none);
+    opacity: calc(var(--intro, 1) * 2.5 - 1.5);
+  }
+  .li[data-mark='monogram'] .li-backing { --li-bw: var(--intro-mono-width); }
+  .li a.li-link:focus-visible { outline: 3px solid var(--intro-focus, #0c61c2); outline-offset: 3px; }
   .li .li-word .logo { width: 100%; }
   html[data-motion='off'] .li .brush { animation: none; stroke-dashoffset: 0; }
   html[data-motion='off'] .li .solid { animation: none; opacity: 1; }
@@ -106,9 +150,9 @@ if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monog
     }
     .li-word {
       display: block;
-      --li-w: min(60vw, 44rem);
+      --li-w: var(--intro-start-width, min(60vw, 44rem));
       width: var(--li-w);
-      left: 50%; top: 50%;
+      left: 50%; top: var(--intro-start-y, 50%);
       margin-left: calc(var(--li-w) / -2);
       margin-top: calc(var(--li-w) * -64 / 604); /* half of the 604 x 128 logo */
       transform:
@@ -123,12 +167,32 @@ if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monog
       opacity: calc((var(--intro, 0) - 0.35) / 0.3);
     }
     .li[data-mark='monogram'] .li-word { opacity: calc((0.65 - var(--intro, 0)) / 0.3); }
+    .li-backing { display: block; position: fixed; z-index: var(--intro-z); }
+    /* The link is scaled: divide, so the focus ring keeps its width on screen. */
+    .li a.li-word:focus-visible {
+      outline-width: calc(3px / (1 + var(--intro, 0) * (var(--li-k, 1) - 1)));
+      outline-offset: calc(3px / (1 + var(--intro, 0) * (var(--li-k, 1) - 1)));
+    }
   }
+  /* after="leave": the docked logo and its tile move up with the page. */
+  :where(html[data-intro='done'][data-intro-after='leave']:not([data-motion='off']):not([data-intro-return])) :is(.li-link, .li-backing) {
+    translate: 0 calc(-1 * var(--intro-away, 0px));
+  }
+  html[data-intro='done'][data-intro-after='leave'][data-intro-return]:not([data-motion='off']) :is(.li-link, .li-backing) {
+    animation: li-return 200ms ease-out;
+  }
+  @keyframes li-return { from { opacity: 0; } }
+  /* Keyboard focus must never land off screen. */
+  .li a.li-link:focus-visible { translate: none; }
+  .li:has(.li-link:focus-visible) .li-backing { translate: none; }
   html[data-intro='done']:not([data-motion='off']) .li-sheet { visibility: hidden; }
   html[data-intro='moving'] .li-sheet { pointer-events: none; }
   /* The faded-out layer must not catch clicks. */
   html[data-intro='start']:not([data-motion='off']) .li-mono,
   html[data-intro='done']:not([data-motion='off']) .li[data-mark='monogram'] .li-word { visibility: hidden; }
+  @media print {
+    .li-sheet, .li-space, .li-backing { display: none !important; }
+  }
 </style>
 
 <script>
@@ -138,11 +202,14 @@ if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monog
     const word = li.querySelector<HTMLElement>('.li-word')!;
     const mono = li.querySelector<HTMLElement>('.li-mono');
     const target = li.querySelector<HTMLElement>('.li-target')!;
-    // The link wraps the logo, so the logo itself should not be a second tab stop.
-    word.querySelector('.logo')?.removeAttribute('tabindex');
+    const space = li.querySelector<HTMLElement>('.li-space')!;
+    const { after, leaveBelow } = li.dataset;
+    const narrow = leaveBelow ? window.matchMedia(`(width < ${leaveBelow})`) : null;
 
     let frame = 0;
     let height = 0;
+    let phaseNow = '';
+    let awayNow = -1;
 
     const update = () => {
       frame = 0;
@@ -151,10 +218,20 @@ if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monog
       root.style.setProperty('--intro', p.toFixed(4));
       const phase = p <= 0 ? 'start' : p >= 1 ? 'done' : 'moving';
       if (root.dataset.intro !== phase) root.dataset.intro = phase;
+      const away = off ? 0 : Math.max(0, Math.round(window.scrollY - space.offsetHeight));
+      if (away !== awayNow) root.style.setProperty('--intro-away', `${(awayNow = away)}px`);
+      if (phase !== phaseNow) {
+        phaseNow = phase;
+        window.dispatchEvent(new CustomEvent('logointro:phase', { detail: { phase, docked: phase === 'done' } }));
+      }
     };
 
     // Start and end geometry; only needed on load and when the layout changes.
     const measure = () => {
+      if (after === 'leave' && (!narrow || narrow.matches)) root.dataset.introAfter = 'leave';
+      else delete root.dataset.introAfter;
+      const img = mono?.querySelector('img');
+      if (img?.naturalWidth) li.style.setProperty('--li-inv', String(img.naturalHeight / img.naturalWidth));
       if (root.dataset.motion !== 'off') {
         const w = word.offsetWidth;
         const h = (w * 128) / 604;

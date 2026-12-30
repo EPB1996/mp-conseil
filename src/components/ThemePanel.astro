@@ -30,6 +30,7 @@ const groups = [
       [hidden] { display: none !important; }
       .tp-root { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font: 400 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1c2530; text-align: left; color-scheme: light; }
       .tp-toggle { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #fff; background: #1c2530; color: #fff; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+      .tp-toggle:focus-visible { box-shadow: 0 0 0 7px #fff, 0 4px 16px rgb(0 0 0 / 0.35); }
       .tp-panel { width: 300px; max-height: calc(100vh - 100px); overflow-y: auto; overscroll-behavior: contain; padding: 16px; background: #fff; border: 1px solid #c9d0d8; border-radius: 14px; box-shadow: 0 10px 40px rgb(0 0 0 / 0.3); }
       .tp-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
       fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }

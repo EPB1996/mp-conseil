@@ -1,0 +1,6 @@
+---
+// Renders its slot without the tab stop: Logo.astro is focusable by itself,
+// and inside a link that would be a second stop (without JavaScript too).
+const html = await Astro.slots.render('default');
+---
+<Fragment set:html={html.replace(' tabindex="0"', '')} />
