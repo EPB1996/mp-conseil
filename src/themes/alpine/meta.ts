@@ -12,9 +12,9 @@ const meta: ThemeMeta = {
   id: 'alpine',
   number: 2,
   name: 'Alpine',
-  summary: 'Stylised mountain ridges, seasonal colours on scroll',
+  summary: 'A drawn mountain range that moves through one year as you scroll',
   colorSets: [
-    { id: 'four-seasons', label: 'Four Seasons' },
+    { id: 'four-seasons', label: 'Four Seasons', swatches: ['#eef4fa', '#7fa77f', '#c77b45', '#0c61c2'] },
     { id: 'one-day', label: 'One day', swatches: ['#f3eff6', '#7d83a8', '#36547f'] },
     { id: 'glacier', label: 'Glacier', swatches: ['#f4f8fc', '#7fa5cb', '#3a5a85'] },
     { id: 'granite', label: 'Granite', swatches: ['#f6f7f8', '#9aa2ab', '#56616e'] },
