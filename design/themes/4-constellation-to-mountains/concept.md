@@ -14,21 +14,28 @@ Percentages are for orientation. In the build, each stage is tied to the positio
 
 | Scroll | In front | Network behind | Colour mood |
 | --- | --- | --- | --- |
-| Before scroll | Logo painted on white, about 2 seconds | Hidden | White |
+| Before scroll | Only the large wordmark, painted on white | Hidden | White |
 | 0–12% | Opening | Scattered dots drift; only a few short lines | Night: near-black to navy, as in the banner |
 | 12–38% | Services | More dots link up. Scrolling adds movement, which dies away in under a second | Navy |
 | 38–62% | Approach | Dots travel to the ridges, most distant ridge first, nearest last. Loose links fade as ridge lines appear | Navy, slightly lighter towards the horizon |
 | 62–80% | About | Mountain wireframe complete and almost still; a few dots remain as stars | Deep blue |
 | 80–90% | **Nothing: a clear pause** of about 70% of a screen | The merge. Photo appears under the lines, then lines and dots fade | Blue hour turning to dawn |
-| 90–100% | Contact, footer | Gone. Real mountains | Pink and gold sky, dark navy valley below |
+| 90–100% | Large wordmark, contact, footer | Gone. Real mountains | Pink and gold sky (confirmed: the page ends in pink dawn), dark navy valley below |
 
 Scrolling back up plays everything in reverse.
 
 ## Section by section
 
-**Header.** A white bar, always visible. The logo's grey lettering is too faint on navy (contrast 2.9:1), so white keeps it untouched and readable.
+**Logo, not a header bar.** *(Changed 2026-12-30 by decision of the site builder: no white header bar.)* The page has no permanent bar. The logo's journey replaces it:
 
-**Opening.** A white sheet covers the screen while the existing animation paints the logo. The sheet then slides up and *becomes* the white header, uncovering the night network. Any scroll, tap or key skips it, and it plays once per visit. The tagline stands left in large white type, one sentence per line; the network is densest on the right, as in the banner.
+1. **Arrival:** the screen is white and shows only the wordmark logo, large and centred, painted in by the existing animation. Nothing else is on screen.
+2. **First scroll:** the white sheet lifts away and uncovers the night network. As it lifts, the large logo shrinks and travels to the top-left corner, where it becomes the small monogram mark (`src/assets/monogram/monogram-gloss.svg`, with the lightened M used on navy). The monogram is used here because the wordmark's grey lettering is too faint on navy (contrast 2.9:1) and the logo itself must not be recoloured.
+3. **While scrolling:** the small monogram stays in the corner with no bar behind it and links back to the top. The language switch sits in the opposite corner as plain light text. Section links are dropped from the top of the page; the page is one continuous scroll.
+4. **At the end:** over the bright dawn sky the full wordmark returns, large, above the contact buttons. The pink and gold sky is light enough for the grey lettering (to be measured against the chosen photo; if a part of the sky is too dark, the wordmark sits on the lightest band near the horizon).
+
+Scrolling back to the very top reverses the journey and shows the large wordmark on white again.
+
+**Opening.** After the white sheet has lifted, the tagline stands left in large white type, one sentence per line; the network is densest on the right, as in the banner. The intro plays in full only on the first visit of a session; any scroll, tap or key moves on immediately.
 
 **Services.** Five near-opaque navy panels: two columns on desktop, one on phones. Wide gaps and margins let the network show *between* panels rather than through them.
 

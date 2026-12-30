@@ -51,3 +51,5 @@ Every `tokens.md` should map onto these names, so the panel can switch them unif
 | Shape | `--radius`, `--border-width`, `--shadow` |
 | Space | `--space-unit`, `--section-gap`, `--content-width` |
 | Motion | `--motion` (0 to 1), `--duration`, `--ease` |
+
+Decisions taken after the concepts were written are in [decisions.md](decisions.md); where it contradicts a theme file, it wins.
