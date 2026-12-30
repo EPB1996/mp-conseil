@@ -1,5 +1,393 @@
-/* Placeholder. The theme builder replaces this file. Keep every selector under
-   html[data-theme="alpine"]. Font import lines are listed in meta.ts. */
-html[data-theme="alpine"] body { background: #fff; color: #1c2530; font: 1rem/1.55 system-ui, sans-serif; }
-html[data-theme="alpine"] main, html[data-theme="alpine"] footer { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 5rem; }
-html[data-theme="alpine"] footer { padding-top: 0; }
+/* Theme 2, Alpine. Tokens from design/themes/2-alpine/tokens.md.
+   Blue means "clickable"; season colours stay in the scenery and small labels;
+   text sits only on white sheets or on the footer. */
+
+html[data-theme="alpine"] {
+  /* constant */
+  --brand-blue: #0c61c2;
+  --brand-blue-deep: #0a4f9e;
+  --accent: var(--brand-blue);
+  --ridge-brand: #0c61c2;
+  --brand-grey: #666666;
+  --ink: #1c2530;
+  --text: var(--ink);
+  --ink-soft: #46515e;
+  --sheet: #ffffff;
+  --bg: #eef4fa;
+  --rule: #d9e0e8;
+  --footer-bg: #12304f;
+  --footer-link: #a9d3ea;
+
+  /* season stops: 1 winter, 2 spring, 3 summer, 4 autumn, 5 dusk (Four Seasons) */
+  --s1-sky: #eef4fa; --s1-far: #cfdff0; --s1-near: #5c82aa; --s1-ground: #f7fafd; --s1-trees: #35506e; --s1-disc: #ffffff; --s1-accent: #0c61c2;
+  --s2-sky: #f0f6ee; --s2-far: #cbdce6; --s2-near: #7fa77f; --s2-ground: #a9c58f; --s2-trees: #3f6b4e; --s2-disc: #fbe7b0; --s2-accent: #3f7a4a;
+  --s3-sky: #fbf6e6; --s3-far: #c9dbe8; --s3-near: #4f8a5a; --s3-ground: #7fae6a; --s3-trees: #2f5a41; --s3-disc: #f6c95c; --s3-accent: #8a6a12;
+  --s4-sky: #fbefe4; --s4-far: #d9d5df; --s4-near: #c77b45; --s4-ground: #dba860; --s4-trees: #b5541f; --s4-disc: #f0a25a; --s4-accent: #a8481f;
+  --s5-sky: #e6ecf5; --s5-far: #b9c8e0; --s5-near: #3a5a85; --s5-ground: #12304f; --s5-trees: #0b2038; --s5-disc: #fdfdf8; --s5-accent: #0a4f9e;
+  --s1-snow-low: 1;    --s1-snow-high: 1;
+  --s2-snow-low: 0.25; --s2-snow-high: 1;
+  --s3-snow-low: 0;    --s3-snow-high: 0.6;
+  --s4-snow-low: 0;    --s4-snow-high: 0.8;
+  --s5-snow-low: 0.5;  --s5-snow-high: 1;
+
+  /* type */
+  --font-heading: 'Figtree Variable', system-ui, sans-serif;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+  --heading-weight: 700;
+  --text-display: clamp(2.25rem, 1.35rem + 3.4vw, 4.25rem);
+  --text-h2: clamp(1.75rem, 1.35rem + 1.8vw, 2.75rem);
+  --text-h3: 1.25rem;
+  --text-lead: clamp(1.06rem, 1rem + 0.35vw, 1.25rem);
+  --tracking-display: -0.02em;
+
+  /* space and shape */
+  --clearing: clamp(35svh, 28svh + 8vw, 60svh);
+  --scene-height: clamp(320px, 66svh, 900px);
+  --page-width: 72rem;
+  --gutter: clamp(0.75rem, 4vw, 3rem);
+  --radius: 4px;
+  --shadow-sheet: 0 1px 2px rgb(18 48 79 / 0.06), 0 12px 32px rgb(18 48 79 / 0.1);
+
+  /* LogoIntro: no white screen, the big wordmark stands in the pale sky */
+  --intro-sheet: transparent;
+  --intro-x: 1.25rem;
+  --intro-y: 1rem;
+  --intro-corner-width: clamp(8rem, 11vw, 10.5rem);
+
+  background: var(--footer-bg);
+}
+
+/* --- colour sets (only the season stops change) ------------------------- */
+
+html[data-theme="alpine"]:is([data-colors="one-day"], [data-colors="glacier"], [data-colors="granite"]) {
+  --s1-accent: #0a4f9e; --s2-accent: #0a4f9e; --s3-accent: #0a4f9e; --s4-accent: #0a4f9e; --s5-accent: #0a4f9e;
+}
+html[data-theme="alpine"]:is([data-colors="glacier"], [data-colors="granite"]) {
+  --s1-disc: #ffffff; --s2-disc: #ffffff; --s3-disc: #ffffff; --s4-disc: #ffffff; --s5-disc: #ffffff;
+}
+html[data-theme="alpine"][data-colors="one-day"] {
+  --s1-sky: #f3eff6; --s1-far: #d8d3e3; --s1-near: #7d83a8; --s1-ground: #c9c6da; --s1-trees: #454a70;
+  --s2-sky: #eef5fb; --s2-far: #cfdff0; --s2-near: #5f8db8; --s2-ground: #b7d0e2; --s2-trees: #2f5678;
+  --s3-sky: #f7fafc; --s3-far: #d3e2ee; --s3-near: #4d86a8; --s3-ground: #a8c7b0; --s3-trees: #2c5a55;
+  --s4-sky: #fdf3e3; --s4-far: #e3d6cf; --s4-near: #b98563; --s4-ground: #e2b983; --s4-trees: #7a4a34;
+  --s5-sky: #e3eaf5; --s5-far: #b4c4de; --s5-near: #36547f; --s5-ground: #12304f; --s5-trees: #0b2038;
+}
+html[data-theme="alpine"][data-colors="glacier"] {
+  --s1-sky: #f4f8fc; --s1-far: #dbe7f3; --s1-near: #7fa5cb; --s1-ground: #f9fbfd; --s1-trees: #35506e;
+  --s2-sky: #ecf3fa; --s2-far: #d2e1f0; --s2-near: #6f98c2; --s2-ground: #e3edf6; --s2-trees: #304b69;
+  --s3-sky: #e9f1f8; --s3-far: #c9dbed; --s3-near: #5f8bb8; --s3-ground: #cbdcec; --s3-trees: #2a4563;
+  --s4-sky: #e4edf7; --s4-far: #c0d5ea; --s4-near: #4f7dac; --s4-ground: #a9c3dc; --s4-trees: #233d5a;
+  --s5-sky: #dfe9f5; --s5-far: #b3cbe4; --s5-near: #3a5a85; --s5-ground: #12304f; --s5-trees: #0b2038;
+}
+html[data-theme="alpine"][data-colors="granite"] {
+  --shade: #3f4a57;
+  --s1-sky: #f6f7f8; --s1-far: #dfe2e6; --s1-near: #9aa2ab; --s1-ground: #fafafa; --s1-trees: #4c555f;
+  --s2-sky: #f1f3f5; --s2-far: #d7dbe0; --s2-near: #8b949e; --s2-ground: #dfe3e6; --s2-trees: #444d57;
+  --s3-sky: #f3f2ef; --s3-far: #d6d5d1; --s3-near: #8d8c87; --s3-ground: #d0cfca; --s3-trees: #474641;
+  --s4-sky: #efeeea; --s4-far: #cfccc5; --s4-near: #807c74; --s4-ground: #bdb9b0; --s4-trees: #3f3b35;
+  --s5-sky: #e8ebef; --s5-far: #c3c9d1; --s5-near: #56616e; --s5-ground: #12304f; --s5-trees: #1b2733;
+}
+
+/* --- font pairings ------------------------------------------------------ */
+
+html[data-theme="alpine"][data-fonts="poster"] {
+  --font-heading: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-body: 'Source Sans 3 Variable', system-ui, sans-serif;
+}
+html[data-theme="alpine"][data-fonts="journal"] {
+  --font-heading: 'Newsreader Variable', Georgia, serif;
+  --font-body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --heading-weight: 500;
+  --tracking-display: -0.01em;
+}
+
+/* --- scene -------------------------------------------------------------- */
+
+/* Winter values; season.ts replaces them while scrolling. */
+html[data-theme="alpine"] .al-scene {
+  --sky: var(--s1-sky);
+  --far: var(--s1-far);
+  --near: var(--s1-near);
+  --ground: var(--s1-ground);
+  --trees: var(--s1-trees);
+  --disc: var(--s1-disc);
+  --snow-low: var(--s1-snow-low);
+  --snow-high: var(--s1-snow-high);
+  --moon: 0;
+  --page: 1;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* large viewport height: a phone's address bar must not make the range jump */
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--sky) 40%, color-mix(in srgb, var(--sky) 45%, #fff) 85%);
+}
+html[data-theme="alpine"] .al-scene svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: var(--scene-height);
+  overflow: visible;
+}
+/* Parallax: farthest about 8 px, nearest about 48 px over the whole page. */
+html[data-theme="alpine"] .al-scene :is(.al-disc, .al-far, .al-mid, .al-brand, .al-near, .al-ground) {
+  transform: translateY(calc((1 - var(--page)) * var(--shift) * var(--motion, 1)));
+}
+/* at dusk the moon stands a little further right, clear of the contact sheet */
+html[data-theme="alpine"] .al-scene .al-disc {
+  --shift: 30px;
+  transform: translate(calc(var(--disc-x, 0px) + var(--moon) * var(--moon-shift, 64px)), calc((1 - var(--page)) * var(--shift) * var(--motion, 1)));
+}
+html[data-theme="alpine"] .al-far { --shift: 8px; --layer: var(--far); }
+html[data-theme="alpine"] .al-mid { --shift: 14px; --layer: color-mix(in srgb, var(--far) 58%, var(--near)); }
+html[data-theme="alpine"] .al-brand { --shift: 22px; --layer: var(--ridge-brand); }
+html[data-theme="alpine"] .al-near { --shift: 32px; --layer: var(--near); }
+html[data-theme="alpine"] .al-ground { --shift: 48px; --layer: var(--ground); }
+html[data-theme="alpine"] .al-scene .al-fill { fill: var(--layer); }
+html[data-theme="alpine"] .al-sun { fill: var(--disc); }
+html[data-theme="alpine"] .al-moon-shadow { fill: var(--sky); opacity: var(--moon); }
+html[data-theme="alpine"] .al-snow-high { fill: #fff; opacity: var(--snow-high); }
+html[data-theme="alpine"] .al-snow-low { fill: #fff; opacity: var(--snow-low); }
+html[data-theme="alpine"] .al-shade { fill: var(--shade, #1c5aa6); opacity: 0.16; }
+html[data-theme="alpine"] .al-brand .al-shade { fill: #08284f; opacity: 0.34; }
+html[data-theme="alpine"] .al-woods { fill: var(--trees); opacity: 0.55; }
+html[data-theme="alpine"] .al-fold { fill: var(--near); opacity: 0.16; }
+html[data-theme="alpine"] .al-trees { fill: var(--trees); }
+
+/* --- page --------------------------------------------------------------- */
+
+html[data-theme="alpine"] body {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+html[data-theme="alpine"]:not([data-motion="off"]) { scroll-behavior: smooth; }
+html[data-theme="alpine"] .al-wrap {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+/* keep headings clear of the corner logo after an anchor jump */
+html[data-theme="alpine"] section { scroll-margin-top: 4.5rem; }
+html[data-theme="alpine"] .al-clearing { height: var(--clearing); }
+html[data-theme="alpine"] .al-valley { height: 34svh; }
+
+html[data-theme="alpine"] .al-sheet {
+  background: var(--sheet);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sheet);
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  transition: opacity 600ms cubic-bezier(0.2, 0.7, 0.2, 1), translate 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html[data-theme="alpine"]:not([data-motion="off"]) .al-sheet[data-wait] {
+  opacity: 0;
+  translate: 0 calc(24px * var(--motion, 1));
+}
+html[data-theme="alpine"][data-motion="off"] .al-sheet { transition: none; }
+
+html[data-theme="alpine"] :is(h1, h2, h3) {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  text-wrap: balance;
+}
+html[data-theme="alpine"] h1 {
+  margin: 0 0 1.25rem;
+  font-size: var(--text-display);
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+}
+html[data-theme="alpine"] h1 span { display: block; }
+html[data-theme="alpine"] h1 span:last-child { color: var(--brand-blue); }
+html[data-theme="alpine"] h2 { margin: 0 0 1.5rem; font-size: var(--text-h2); line-height: 1.15; }
+html[data-theme="alpine"] h3 { margin: 0 0 0.35rem; font-size: var(--text-h3); line-height: 1.3; hyphens: auto; }
+html[data-theme="alpine"] p { margin: 0 0 1rem; max-width: 65ch; }
+html[data-theme="alpine"] .al-eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--season-accent, var(--s1-accent));
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+html[data-theme="alpine"] .al-spring { --season-accent: var(--s2-accent); }
+html[data-theme="alpine"] .al-summer { --season-accent: var(--s3-accent); }
+html[data-theme="alpine"] .al-autumn { --season-accent: var(--s4-accent); }
+html[data-theme="alpine"] .al-dusk { --season-accent: var(--s5-accent); }
+
+html[data-theme="alpine"] a { color: var(--brand-blue); }
+html[data-theme="alpine"] :is(a):focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; }
+
+html[data-theme="alpine"] .al-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 0; }
+html[data-theme="alpine"] .al-button {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--brand-blue);
+  border-radius: var(--radius);
+  background: var(--brand-blue);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 150ms, border-color 150ms;
+}
+html[data-theme="alpine"] .al-button:hover { background: var(--brand-blue-deep); border-color: var(--brand-blue-deep); color: #fff; }
+html[data-theme="alpine"] .al-button-quiet { background: var(--sheet); color: var(--brand-blue); }
+html[data-theme="alpine"] .al-button-quiet:hover { color: #fff; }
+
+/* opening */
+html[data-theme="alpine"] .al-hero { padding-top: clamp(1rem, 8svh, 5rem); }
+html[data-theme="alpine"] .al-hero .al-sheet { max-width: 43rem; }
+html[data-theme="alpine"] .al-lead { color: var(--ink-soft); font-size: var(--text-lead); line-height: 1.55; }
+html[data-theme="alpine"] .al-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+html[data-theme="alpine"] .al-top nav { display: flex; flex-wrap: wrap; column-gap: 1.1rem; }
+html[data-theme="alpine"] .al-top a { padding-block: 0.3rem; color: var(--brand-grey); text-decoration: none; }
+html[data-theme="alpine"] .al-top a:hover { color: var(--brand-blue); text-decoration: underline; text-underline-offset: 4px; }
+html[data-theme="alpine"] .al-langs a[aria-current] { color: var(--brand-blue); text-decoration: underline; text-underline-offset: 4px; }
+
+/* services: one sheet, a ruled list */
+html[data-theme="alpine"] .al-services { list-style: none; margin: 0; padding: 0; }
+html[data-theme="alpine"] .al-services li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--rule);
+}
+html[data-theme="alpine"] .al-services li:last-child { padding-bottom: 0; }
+html[data-theme="alpine"] .al-number {
+  color: var(--season-accent);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="alpine"] .al-services h3 { grid-column: 2; }
+html[data-theme="alpine"] .al-services p { grid-column: 2; margin: 0; color: var(--ink-soft); }
+
+/* approach: three columns and the four-step ridge */
+html[data-theme="alpine"] .al-points { display: grid; gap: 1.75rem; }
+html[data-theme="alpine"] .al-points p { margin: 0; color: var(--ink-soft); }
+html[data-theme="alpine"] .al-cycle { position: relative; margin-top: clamp(2rem, 5vw, 3.5rem); }
+html[data-theme="alpine"] .al-cycle svg { display: block; width: 100%; height: 96px; overflow: visible; }
+html[data-theme="alpine"] .al-cycle polyline {
+  fill: none;
+  stroke: var(--brand-blue);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+html[data-theme="alpine"] .al-cycle ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme="alpine"] .al-cycle li {
+  position: relative;
+  padding-top: 0.75rem;
+  font-size: clamp(0.8125rem, 0.6rem + 0.9vw, 1.0625rem);
+  font-weight: 600;
+  text-align: center;
+}
+html[data-theme="alpine"] .al-cycle li::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 7px);
+  top: calc(var(--y) - 96px - 7px);
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--sheet);
+  border-radius: 50%;
+  background: var(--brand-blue);
+  box-shadow: 0 0 0 1px var(--brand-blue);
+}
+
+/* about */
+html[data-theme="alpine"] .al-about-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+html[data-theme="alpine"] .al-about-foot img { width: 7rem; height: 7rem; border-radius: var(--radius); }
+
+/* contact */
+html[data-theme="alpine"] .al-dusk .al-sheet { max-width: 36rem; margin-inline: auto; }
+
+/* footer: the dark ground the page ends on */
+html[data-theme="alpine"] .al-footer { background: var(--footer-bg); color: #fff; font-size: 0.875rem; }
+html[data-theme="alpine"] .al-footer .al-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding-block: 1.75rem;
+}
+html[data-theme="alpine"] .al-footer span { margin-right: auto; }
+html[data-theme="alpine"] .al-footer a { color: var(--footer-link); }
+html[data-theme="alpine"] .al-footer a:focus-visible { outline-color: #fff; }
+
+/* --- logo --------------------------------------------------------------- */
+
+/* On arrival: higher than centre, so it stands in the sky above the summits. */
+html[data-theme="alpine"][data-intro]:not([data-motion="off"]) .li .li-word { top: 27%; }
+/* In the corner: a small white tile (not a bar) keeps the grey lettering
+   legible while sheets pass underneath. Percentages scale with the logo. */
+html[data-theme="alpine"][data-intro]:not([data-motion="off"]) .li .li-word::before {
+  content: '';
+  position: absolute;
+  inset: -24% -5%;
+  z-index: -1;
+  border-radius: 6% / 22%;
+  background: var(--sheet);
+  box-shadow: 0 0 2.5rem rgb(18 48 79 / 0.16);
+  opacity: calc(var(--intro, 0) * 2.5 - 1.5);
+}
+html[data-theme="alpine"] .li .li-word:focus-visible { outline-width: 12px; outline-offset: 16px; }
+html[data-theme="alpine"][data-motion="off"] .li .li-word:focus-visible { outline-width: 3px; outline-offset: 4px; }
+
+/* --- wide and narrow ---------------------------------------------------- */
+
+@media (min-width: 48rem) {
+  html[data-theme="alpine"] .al-services li { grid-template-columns: 3.5rem minmax(0, 2fr) minmax(0, 3fr); }
+  html[data-theme="alpine"] .al-services p { grid-column: 3; }
+  html[data-theme="alpine"] .al-points { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
+}
+@media (min-width: 62rem) {
+  html[data-theme="alpine"] .al-autumn .al-sheet { max-width: 36rem; margin-left: auto; }
+}
+@media (max-width: 47.99rem) {
+  html[data-theme="alpine"] { --scene-height: 54svh; }
+  /* show a little more of the left, so the blue summit is not at the very edge */
+  html[data-theme="alpine"] .al-scene svg { width: calc(100% + 6rem); }
+  /* the sun and moon would fall outside a narrow screen */
+  html[data-theme="alpine"] .al-scene .al-disc { --disc-x: -200px; --moon-shift: 0px; }
+  /* room for the floating version panel */
+  html[data-theme="alpine"] .al-footer .al-wrap { padding-bottom: 6rem; }
+}
+
+@media print {
+  html[data-theme="alpine"] .al-scene { display: none; }
+  html[data-theme="alpine"] .al-sheet { box-shadow: none; opacity: 1 !important; }
+}
