@@ -1,0 +1,37 @@
+---
+// Root page: sends the visitor to their browser language, or the default.
+// A static host cannot do this on the server, so it is a small inline script
+// with plain links as the fallback.
+import { languages, defaultLang } from '../i18n/ui';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const codes = Object.keys(languages);
+---
+<!doctype html>
+<html lang={defaultLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>MP Conseil</title>
+    <script is:inline define:vars={{ base, codes, defaultLang }}>
+      var prefs = navigator.languages || [navigator.language || ''];
+      var pick = defaultLang;
+      for (var i = 0; i < prefs.length; i++) {
+        var code = prefs[i].slice(0, 2).toLowerCase();
+        if (codes.indexOf(code) !== -1) { pick = code; break; }
+      }
+      location.replace(base + pick + '/');
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <h1>MP Conseil</h1>
+      <ul>
+        {Object.entries(languages).map(([l, name]) => (
+          <li><a href={`${base}${l}/`} lang={l}>{name}</a></li>
+        ))}
+      </ul>
+    </noscript>
+  </body>
+</html>
