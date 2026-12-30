@@ -1,71 +1,159 @@
 ---
-// Plain placeholder with all shared content; the theme builder replaces it.
-// Font import lines for each pairing are listed in meta.ts.
+// Theme 1, Swiss minimal: a white 12-column grid, large type and one thin blue
+// line that leaves the logo's "p", joins the three tagline sentences, runs down
+// the page and ends as the underline of "Write an email".
+//
+// Every piece of the line is an empty box (.sm-seg, .sm-dot) placed with CSS, so
+// the finished line needs no script. line.ts only draws it in on scroll.
+import '@fontsource-variable/inter';
+import '@fontsource-variable/archivo';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/ibm-plex-mono/400.css';
 import LogoIntro from '../../components/LogoIntro.astro';
-import { contact, tagline, type Lang, type Texts } from '../../i18n/ui';
+import { contact, languages, tagline, type Lang, type Texts } from '../../i18n/ui';
+import Figure from './Figure.astro';
 import './theme.css';
 
 interface Props {
   lang: Lang;
   t: Texts;
 }
-const { t } = Astro.props;
+const { lang, t } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const nav = Object.entries(t.nav);
 ---
-<!-- Usage example of the logo-first opening (decision D1). Must stay outside any
-     transformed or clipped wrapper. For the monogram variant:
-     import mono from '../../assets/monogram/monogram-flat.svg';
-     <LogoIntro mark="monogram" monogramSrc={mono.src} href="#top" /> -->
 <LogoIntro mark="wordmark" href="#top" />
+<!-- Page-coloured cover under the docked logo, plus a white tile for the dark colour sets. -->
+<div class="sm-mask" aria-hidden="true"><i class="sm-plate"></i></div>
 
-<main>
-  <section>
-    <h1 lang="en">{tagline.join(' ')}</h1>
-    <p>{t.hero.intro}</p>
-    <p>
-      <a href={`mailto:${contact.email}`}>{t.hero.primary}</a>
-      <a href="#services">{t.hero.secondary}</a>
-    </p>
+<main class="sm-page">
+  <section class="sm-opening">
+    <i class="sm-seg is-y sm-from-p" data-draw="y" aria-hidden="true"></i>
+    <i class="sm-seg is-x is-rtl sm-from-turn" data-draw="x" data-run="24" aria-hidden="true"></i>
+
+    <header class="sm-top">
+      <i class="sm-seg is-y sm-past-top" data-draw="y" aria-hidden="true"></i>
+      <nav>
+        <ul>
+          {nav.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+        </ul>
+      </nav>
+      <ul class="sm-languages" aria-label="Languages">
+        {Object.entries(languages).map(([code, label]) => (
+          <li>
+            <a href={`${base}themes/swiss-minimal/${code}/`} lang={code} hreflang={code} aria-current={code === lang ? 'true' : undefined}>{label}</a>
+          </li>
+        ))}
+      </ul>
+    </header>
+
+    <h1 lang="en">
+      {tagline.map((sentence, i) => (
+        <span class={`sm-step sm-step-${i + 1}`}>
+          {i === 0 && <i class="sm-seg is-y sm-into-first" data-draw="y" aria-hidden="true"></i>}
+          {i > 0 && <i class="sm-seg is-x sm-across" data-draw="x" data-run="56" aria-hidden="true"></i>}
+          <i class="sm-seg is-y sm-down" data-draw="y" data-lag={i ? '56' : '0'} aria-hidden="true"></i>
+          <i class="sm-dot" data-draw="dot" aria-hidden="true"></i>
+          {sentence}{' '}
+        </span>
+      ))}
+    </h1>
+
+    <div class="sm-lead">
+      <i class="sm-seg is-y sm-run" data-draw="y" aria-hidden="true"></i>
+      <p class="sm-intro">{t.hero.intro}</p>
+      <p class="sm-actions">
+        <a class="sm-button" href={`mailto:${contact.email}`}>{t.hero.primary}</a>
+        <a class="sm-link sm-tap" href="#services">{t.hero.secondary}</a>
+      </p>
+    </div>
   </section>
 
-  <section id="services">
-    <p>{t.services.eyebrow}</p>
-    <h2>{t.services.title}</h2>
-    <ol>
-      {t.services.items.map((s) => (
-        <li><h3>{s.title}</h3><p>{s.text}</p></li>
+  <section id="services" class="sm-section">
+    <i class="sm-seg is-y sm-run" data-draw="y" aria-hidden="true"></i>
+    <div class="sm-label">
+      <p>{t.services.eyebrow}</p>
+      <h2><i class="sm-dot" data-draw="dot" aria-hidden="true"></i>{t.services.title}</h2>
+    </div>
+    <ol class="sm-content sm-services">
+      {t.services.items.map((s, i) => (
+        <li data-draw="rule">
+          <span class="sm-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+        </li>
       ))}
     </ol>
   </section>
 
-  <section id="approach">
-    <p>{t.approach.eyebrow}</p>
-    <h2>{t.approach.title}</h2>
-    {t.approach.items.map((p) => (
-      <div><h3>{p.title}</h3><p>{p.text}</p></div>
-    ))}
-    <ol>{t.approach.cycle.map((step) => <li>{step}</li>)}</ol>
+  <section id="approach" class="sm-section">
+    <i class="sm-seg is-y sm-run" data-draw="y" aria-hidden="true"></i>
+    <div class="sm-label">
+      <p>{t.approach.eyebrow}</p>
+      <h2><i class="sm-dot" data-draw="dot" aria-hidden="true"></i>{t.approach.title}</h2>
+    </div>
+    <div class="sm-content">
+      <div class="sm-points">
+        {t.approach.items.map((p, i) => (
+          <div>
+            <Figure index={i} />
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </div>
+        ))}
+      </div>
+      <div class="sm-cycle">
+        <i class="sm-return" data-draw="loop" data-lag="200" aria-hidden="true"></i>
+        <i class="sm-seg sm-track" data-draw="track" data-run="260" aria-hidden="true"></i>
+        <ol>
+          {t.approach.cycle.map((step) => (
+            <li><i class="sm-dot" data-draw="dot" aria-hidden="true"></i>{step}</li>
+          ))}
+        </ol>
+      </div>
+    </div>
   </section>
 
-  <section id="about">
-    <p>{t.about.eyebrow}</p>
-    <h2>{t.about.title}</h2>
-    <p>{t.about.text}</p>
-    <p><a href={contact.linkedin} rel="noopener">{t.about.linkedin}</a></p>
+  <section id="about" class="sm-section">
+    <i class="sm-seg is-y sm-run" data-draw="y" aria-hidden="true"></i>
+    <div class="sm-label">
+      <p>{t.about.eyebrow}</p>
+      <h2><i class="sm-dot" data-draw="dot" aria-hidden="true"></i>{t.about.title}</h2>
+    </div>
+    <div class="sm-content">
+      <p class="sm-about">{t.about.text}</p>
+      <p><a class="sm-link sm-tap" href={contact.linkedin} rel="noopener">{t.about.linkedin}</a></p>
+    </div>
   </section>
 
-  <section id="contact">
-    <p>{t.contactSection.eyebrow}</p>
-    <h2>{t.contactSection.title}</h2>
-    <p>{t.contactSection.text}</p>
-    <p>
-      <a href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
-      <a href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+  <section id="contact" class="sm-section sm-contact">
+    <div class="sm-label">
+      <i class="sm-seg is-y sm-run sm-bridge" data-draw="y" aria-hidden="true"></i>
+      <p>{t.contactSection.eyebrow}</p>
+      <h2><i class="sm-dot" data-draw="dot" aria-hidden="true"></i>{t.contactSection.title}</h2>
+    </div>
+    <div class="sm-content sm-arrive">
+      <i class="sm-seg is-y sm-run" data-draw="y" aria-hidden="true"></i>
+      <p class="sm-intro">{t.contactSection.text}</p>
+      <p class="sm-email">
+        <a href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
+        <i class="sm-seg is-x sm-underline" data-draw="x" data-run="140" aria-hidden="true"></i>
+      </p>
+    </div>
+    <p class="sm-content sm-after">
+      <a class="sm-link sm-tap" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
     </p>
   </section>
 </main>
 
-<footer>
+<footer class="sm-page sm-footer">
   <span>© {new Date().getFullYear()} MpConseil</span>
-  <a href="#">{t.footer.legal}</a>
-  <a href="#">{t.footer.privacy}</a>
+  <p>
+    <a class="sm-tap" href="#">{t.footer.legal}</a>
+    <a class="sm-tap" href="#">{t.footer.privacy}</a>
+  </p>
 </footer>
+
+<script>
+  import './line';
+</script>
