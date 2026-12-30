@@ -1,8 +1,17 @@
 ---
-// Plain placeholder with all shared content; the theme builder replaces it.
-// Font import lines for each pairing are listed in meta.ts.
-import Logo from '../../components/Logo.astro';
+// Theme 3, "Connected network" (design/themes/3-connected-network/).
+import '@fontsource-variable/red-hat-display';
+import '@fontsource-variable/red-hat-text';
+import '@fontsource-variable/sora';
+import '@fontsource-variable/source-sans-3';
+import '@fontsource-variable/lexend';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+import LogoIntro from '../../components/LogoIntro.astro';
 import { contact, tagline, type Lang, type Texts } from '../../i18n/ui';
+import wordmark from '../../assets/logo.svg';
+import monogram from './assets/monogram-dark.svg';
+import HeroNet from './HeroNet.astro';
+import { NARROW, WIDE } from './network-data';
 import './theme.css';
 
 interface Props {
@@ -11,59 +20,143 @@ interface Props {
 }
 const { t } = Astro.props;
 ---
-<div style="padding: 1rem 1.25rem; width: 12.5rem">
-  <Logo />
+<canvas class="cn-canvas" aria-hidden="true"></canvas>
+
+<LogoIntro mark="monogram" monogramSrc={monogram.src} />
+
+<div class="cn-page" id="top">
+  <svg class="cn-thread" aria-hidden="true" focusable="false">
+    <path class="cn-thread-line" fill="none"></path>
+    <g class="cn-loop"></g>
+  </svg>
+
+  <main>
+    <section class="cn-hero">
+      <div class="cn-inner">
+        <div class="cn-hero-art" aria-hidden="true">
+          <HeroNet layout={WIDE} class="cn-still cn-still-wide" />
+          <HeroNet layout={NARROW} class="cn-still cn-still-narrow" />
+        </div>
+        <div class="cn-hero-text">
+          <h1 lang="en">{tagline.map((line) => <span>{line} </span>)}</h1>
+          <p class="cn-lead">{t.hero.intro}</p>
+          <p class="cn-actions">
+            <a class="cn-btn cn-btn-fill" href={`mailto:${contact.email}`}>{t.hero.primary}</a>
+            <a class="cn-btn" href="#services">{t.hero.secondary}</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-services" id="services">
+      <div class="cn-inner">
+        <header class="cn-head cn-plate cn-reveal">
+          <p class="cn-eyebrow">{t.services.eyebrow}</p>
+          <h2>{t.services.title}</h2>
+        </header>
+        <ol class="cn-wire">
+          {t.services.items.map((s, i) => (
+            <li>
+              <span class="cn-dot" data-node={`service-${i}`} aria-hidden="true"></span>
+              <div class="cn-plate cn-reveal">
+                <span class="cn-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="cn-approach" id="approach">
+      <div class="cn-inner">
+        <header class="cn-head cn-reveal">
+          <p class="cn-eyebrow">{t.approach.eyebrow}</p>
+          <h2>{t.approach.title}</h2>
+        </header>
+        <div class="cn-points">
+          {t.approach.items.map((p, i) => (
+            <div class="cn-reveal">
+              {i === 1 && (
+                <svg class="cn-is-should" viewBox="0 0 120 32" width="120" height="32" aria-hidden="true">
+                  <path d="M14 24H52L76 10H104" />
+                  <circle class="is" cx="10" cy="24" r="6" />
+                  <circle class="halo" cx="108" cy="10" r="10" />
+                  <circle class="should" cx="108" cy="10" r="6" />
+                </svg>
+              )}
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </div>
+          ))}
+        </div>
+        <ol class="cn-cycle">
+          {t.approach.cycle.map((step, i) => (
+            <li>
+              <span class="cn-dot" data-node={`cycle-${i}`} aria-hidden="true"></span>
+              <span class="cn-step">{step}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section class="cn-about" id="about">
+      <div class="cn-inner">
+        <div class="cn-plate cn-reveal">
+          <p class="cn-eyebrow">{t.about.eyebrow}</p>
+          <h2>{t.about.title}</h2>
+          <p>{t.about.text}</p>
+          <p class="cn-actions">
+            <a class="cn-btn cn-btn-brand" href={contact.linkedin} rel="noopener">{t.about.linkedin}</a>
+          </p>
+        </div>
+        <div class="cn-about-art cn-reveal" aria-hidden="true">
+          <svg viewBox="0 0 400 320">
+            <path d="M0 40L70 92M400 290L332 240" />
+            <circle cx="70" cy="92" r="6" />
+            <circle cx="332" cy="240" r="6" />
+          </svg>
+          <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
+        </div>
+      </div>
+    </section>
+
+    <section class="cn-contact" id="contact">
+      <div class="cn-inner">
+        <div class="cn-converge" aria-hidden="true">
+          <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
+            <g class="far"><path d="M-10 20C300 20 420 190 600 190M1210 10C900 10 780 190 600 190" /></g>
+            <path d="M-10 90C260 90 420 190 600 190M-10 150C240 150 400 190 600 190M1210 70C940 70 780 190 600 190M1210 140C960 140 800 190 600 190" />
+          </svg>
+          <span class="cn-dot" data-node="contact"></span>
+        </div>
+        <div class="cn-contact-card cn-plate">
+          <p class="cn-eyebrow">{t.contactSection.eyebrow}</p>
+          <h2>{t.contactSection.title}</h2>
+          <p>{t.contactSection.text}</p>
+        </div>
+        <div class="cn-contact-actions">
+          <a class="cn-btn cn-btn-fill cn-btn-large" data-end href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
+          <a class="cn-btn" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+        </div>
+        <div class="cn-signoff">
+          <img src={wordmark.src} alt="MpConseil" width="604" height="128" loading="lazy" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="cn-footer">
+    <div class="cn-inner">
+      <span>© {new Date().getFullYear()} MpConseil</span>
+      <a href="#">{t.footer.legal}</a>
+      <a href="#">{t.footer.privacy}</a>
+    </div>
+  </footer>
 </div>
 
-<main>
-  <section>
-    <h1 lang="en">{tagline.join(' ')}</h1>
-    <p>{t.hero.intro}</p>
-    <p>
-      <a href={`mailto:${contact.email}`}>{t.hero.primary}</a>
-      <a href="#services">{t.hero.secondary}</a>
-    </p>
-  </section>
-
-  <section id="services">
-    <p>{t.services.eyebrow}</p>
-    <h2>{t.services.title}</h2>
-    <ol>
-      {t.services.items.map((s) => (
-        <li><h3>{s.title}</h3><p>{s.text}</p></li>
-      ))}
-    </ol>
-  </section>
-
-  <section id="approach">
-    <p>{t.approach.eyebrow}</p>
-    <h2>{t.approach.title}</h2>
-    {t.approach.items.map((p) => (
-      <div><h3>{p.title}</h3><p>{p.text}</p></div>
-    ))}
-    <ol>{t.approach.cycle.map((step) => <li>{step}</li>)}</ol>
-  </section>
-
-  <section id="about">
-    <p>{t.about.eyebrow}</p>
-    <h2>{t.about.title}</h2>
-    <p>{t.about.text}</p>
-    <p><a href={contact.linkedin} rel="noopener">{t.about.linkedin}</a></p>
-  </section>
-
-  <section id="contact">
-    <p>{t.contactSection.eyebrow}</p>
-    <h2>{t.contactSection.title}</h2>
-    <p>{t.contactSection.text}</p>
-    <p>
-      <a href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
-      <a href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
-    </p>
-  </section>
-</main>
-
-<footer>
-  <span>© {new Date().getFullYear()} MpConseil</span>
-  <a href="#">{t.footer.legal}</a>
-  <a href="#">{t.footer.privacy}</a>
-</footer>
+<script>
+  import './main';
+</script>
