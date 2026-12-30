@@ -17,6 +17,7 @@ const abs = (path: string) => (Astro.site ? new URL(base + path, Astro.site).hre
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
     {Object.keys(languages).map((l) => <link rel="alternate" hreflang={l} href={abs(`${l}/`)} />)}
     <link rel="alternate" hreflang="x-default" href={abs(`${defaultLang}/`)} />
     <style is:global>
