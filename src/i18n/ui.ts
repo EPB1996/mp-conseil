@@ -1,4 +1,6 @@
 // All site text lives here: one block per language, same keys in each.
+// The texts are a first draft based on the questionnaire answers; the owner
+// still has to review them.
 export const languages = {
   de: 'Deutsch',
   fr: 'Français',
@@ -10,20 +12,165 @@ export type Lang = keyof typeof languages;
 // Placeholder until the owner confirms the main language.
 export const defaultLang: Lang = 'fr';
 
-export const ui: Record<Lang, { title: string; tagline: string; soon: string }> = {
+// Placeholders until confirmed (see the questionnaire's open points).
+export const contact = {
+  email: 'contact@mpconseil.ch',
+  linkedin: 'https://www.linkedin.com/company/mpconseil',
+};
+
+// The tagline comes from the LinkedIn banner and stays in English everywhere.
+export const tagline = ['Mindset shift.', 'Connecting dots.', 'Real transformation.'];
+
+interface Item {
+  title: string;
+  text: string;
+}
+
+export interface Texts {
+  metaTitle: string;
+  nav: { services: string; approach: string; about: string; contact: string };
+  hero: { intro: string; primary: string; secondary: string };
+  services: { eyebrow: string; title: string; items: Item[] };
+  approach: { eyebrow: string; title: string; items: Item[]; cycle: string[] };
+  about: { eyebrow: string; title: string; text: string; linkedin: string };
+  contactSection: { eyebrow: string; title: string; text: string; email: string; linkedin: string };
+  footer: { legal: string; privacy: string };
+}
+
+export const ui: Record<Lang, Texts> = {
+  en: {
+    metaTitle: 'MpConseil — HR strategy, recruitment and coaching',
+    nav: { services: 'Services', approach: 'Approach', about: 'About', contact: 'Contact' },
+    hero: {
+      intro:
+        'Consulting in HR strategy, talent acquisition and business transformation, for Swiss SMEs and larger companies. We help you build resilient, future-ready teams.',
+      primary: 'Write an email',
+      secondary: 'Our services',
+    },
+    services: {
+      eyebrow: 'Services',
+      title: 'What we do',
+      items: [
+        { title: 'HR Strategy & Talent Acquisition', text: 'Talent strategy, recruitment optimisation, employer branding and talent pipelines.' },
+        { title: 'Personnel Recruitment', text: 'Executive search, specialised recruitment and international placement.' },
+        { title: 'Workshops & Training', text: 'Leadership development, change management and communication skills.' },
+        { title: 'Coaching & Development', text: 'Executive coaching, assessments and high-potential programmes.' },
+        { title: 'Outplacement Support', text: 'Career transition support for individuals and organisations during restructuring.' },
+      ],
+    },
+    approach: {
+      eyebrow: 'Approach',
+      title: 'Why MpConseil',
+      items: [
+        { title: 'Multilingual and international', text: 'We work in German, French and English, across borders and cultures.' },
+        { title: 'From “is” to “should”', text: 'We start from where you are today and work towards where you should be. Every situation is different, so every path is too.' },
+        { title: 'Agile and evidence-based', text: 'We work in short cycles and let results, not assumptions, decide the next step.' },
+      ],
+      cycle: ['Definition', 'Test', 'Evidence', 'Adapt'],
+    },
+    about: {
+      eyebrow: 'About',
+      title: 'A partner for transformation',
+      text: 'MpConseil advises companies in transformation, growth and change processes, with strategic advisory and business coaching.',
+      linkedin: 'MpConseil on LinkedIn',
+    },
+    contactSection: {
+      eyebrow: 'Contact',
+      title: 'Let’s talk',
+      text: 'Tell us about your situation. A short email is enough to start the conversation.',
+      email: 'Write an email',
+      linkedin: 'LinkedIn',
+    },
+    footer: { legal: 'Legal notice', privacy: 'Privacy' },
+  },
   de: {
-    title: 'MP Conseil',
-    tagline: 'Beratung',
-    soon: 'Die neue Website ist in Arbeit.',
+    metaTitle: 'MpConseil — HR-Strategie, Rekrutierung und Coaching',
+    nav: { services: 'Leistungen', approach: 'Ansatz', about: 'Über uns', contact: 'Kontakt' },
+    hero: {
+      intro:
+        'Beratung in HR-Strategie, Talentgewinnung und Unternehmenstransformation, für Schweizer KMU und grössere Unternehmen. Wir helfen Ihnen, widerstandsfähige und zukunftsfähige Teams aufzubauen.',
+      primary: 'E-Mail schreiben',
+      secondary: 'Unsere Leistungen',
+    },
+    services: {
+      eyebrow: 'Leistungen',
+      title: 'Was wir tun',
+      items: [
+        { title: 'HR-Strategie & Talent Acquisition', text: 'Talentstrategie, Optimierung der Rekrutierung, Employer Branding und Talent-Pipelines.' },
+        { title: 'Personalrekrutierung', text: 'Executive Search, spezialisierte Rekrutierung und internationale Vermittlung.' },
+        { title: 'Workshops & Training', text: 'Führungsentwicklung, Change Management und Kommunikation.' },
+        { title: 'Coaching & Entwicklung', text: 'Executive Coaching, Assessments und Programme für High Potentials.' },
+        { title: 'Outplacement', text: 'Begleitung beruflicher Neuorientierung für Einzelpersonen und Unternehmen in Restrukturierungen.' },
+      ],
+    },
+    approach: {
+      eyebrow: 'Ansatz',
+      title: 'Warum MpConseil',
+      items: [
+        { title: 'Mehrsprachig und international', text: 'Wir arbeiten auf Deutsch, Französisch und Englisch, über Grenzen und Kulturen hinweg.' },
+        { title: 'Vom Ist zum Soll', text: 'Wir beginnen dort, wo Sie heute stehen, und arbeiten auf das Soll hin. Jede Situation ist anders, jeder Weg auch.' },
+        { title: 'Agil und evidenzbasiert', text: 'Wir arbeiten in kurzen Zyklen. Ergebnisse, nicht Annahmen, bestimmen den nächsten Schritt.' },
+      ],
+      cycle: ['Definition', 'Test', 'Evidenz', 'Anpassung'],
+    },
+    about: {
+      eyebrow: 'Über uns',
+      title: 'Ein Partner für Transformation',
+      text: 'MpConseil berät Unternehmen in Transformations-, Wachstums- und Veränderungsprozessen, mit strategischer Beratung und Business Coaching.',
+      linkedin: 'MpConseil auf LinkedIn',
+    },
+    contactSection: {
+      eyebrow: 'Kontakt',
+      title: 'Sprechen wir darüber',
+      text: 'Schildern Sie uns Ihre Situation. Eine kurze E-Mail genügt für den Anfang.',
+      email: 'E-Mail schreiben',
+      linkedin: 'LinkedIn',
+    },
+    footer: { legal: 'Impressum', privacy: 'Datenschutz' },
   },
   fr: {
-    title: 'MP Conseil',
-    tagline: 'Conseil',
-    soon: 'Le nouveau site est en préparation.',
-  },
-  en: {
-    title: 'MP Conseil',
-    tagline: 'Consulting',
-    soon: 'The new website is on its way.',
+    metaTitle: 'MpConseil — stratégie RH, recrutement et coaching',
+    nav: { services: 'Services', approach: 'Approche', about: 'À propos', contact: 'Contact' },
+    hero: {
+      intro:
+        'Conseil en stratégie RH, acquisition de talents et transformation d’entreprise, pour les PME suisses et les grandes entreprises. Nous vous aidons à bâtir des équipes solides et prêtes pour l’avenir.',
+      primary: 'Écrire un e-mail',
+      secondary: 'Nos services',
+    },
+    services: {
+      eyebrow: 'Services',
+      title: 'Ce que nous faisons',
+      items: [
+        { title: 'Stratégie RH & acquisition de talents', text: 'Stratégie des talents, optimisation du recrutement, marque employeur et viviers de talents.' },
+        { title: 'Recrutement', text: 'Recherche de cadres, recrutement spécialisé et placement international.' },
+        { title: 'Ateliers & formation', text: 'Développement du leadership, conduite du changement et communication.' },
+        { title: 'Coaching & développement', text: 'Coaching de dirigeants, assessments et programmes pour hauts potentiels.' },
+        { title: 'Outplacement', text: 'Accompagnement des transitions de carrière, pour les personnes et les organisations en restructuration.' },
+      ],
+    },
+    approach: {
+      eyebrow: 'Approche',
+      title: 'Pourquoi MpConseil',
+      items: [
+        { title: 'Multilingue et international', text: 'Nous travaillons en allemand, en français et en anglais, au-delà des frontières et des cultures.' },
+        { title: 'De l’existant à la cible', text: 'Nous partons de votre situation actuelle pour aller vers celle que vous visez. Chaque situation est différente, chaque chemin aussi.' },
+        { title: 'Agile et fondé sur les preuves', text: 'Nous avançons par cycles courts. Ce sont les résultats, et non les suppositions, qui décident de l’étape suivante.' },
+      ],
+      cycle: ['Définition', 'Test', 'Preuve', 'Adaptation'],
+    },
+    about: {
+      eyebrow: 'À propos',
+      title: 'Un partenaire pour la transformation',
+      text: 'MpConseil conseille les entreprises dans leurs processus de transformation, de croissance et de changement, par le conseil stratégique et le coaching.',
+      linkedin: 'MpConseil sur LinkedIn',
+    },
+    contactSection: {
+      eyebrow: 'Contact',
+      title: 'Parlons-en',
+      text: 'Décrivez-nous votre situation. Un court e-mail suffit pour commencer.',
+      email: 'Écrire un e-mail',
+      linkedin: 'LinkedIn',
+    },
+    footer: { legal: 'Mentions légales', privacy: 'Confidentialité' },
   },
 };

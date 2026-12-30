@@ -1,7 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Logo from '../../components/Logo.astro';
-import { languages, ui, type Lang } from '../../i18n/ui';
+import monogram from '../../assets/logo-monogram.jpg';
+import poster from '../../assets/linkedin-banner-poster.jpg';
+import banner from '../../assets/linkedin-banner.mp4';
+import { languages, ui, contact, tagline, type Lang } from '../../i18n/ui';
 
 export function getStaticPaths() {
   return Object.keys(languages).map((lang) => ({ params: { lang } }));
@@ -9,32 +12,185 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
-
-// Temporary: shown on staging and in local dev only, never on the live site.
-const showQuestionnaire = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+// Working links to the questionnaire and assets pages: staging and local dev only.
+const staging = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX;
 ---
-<Base lang={lang} title={`${t.title} — ${t.tagline}`}>
-  <h1><Logo /></h1>
-  <p>{t.tagline}</p>
-  <p>{t.soon}</p>
-  {showQuestionnaire && <p><a class="mom" href={`${base}questionnaire/`}>Mom click here</a></p>}
-  {showQuestionnaire && <p><a href={`${base}palette/`}>Colour palette</a></p>}
+<Base lang={lang} title={t.metaTitle}>
+  {staging && (
+    <aside class="staging" aria-label="Staging tools">
+      <span>Staging draft</span>
+      <a class="btn btn-small btn-sky" href={`${base}questionnaire/`}>Questionnaire</a>
+      <a class="btn btn-small btn-ghost" href={`${base}assets/`}>Assets</a>
+    </aside>
+  )}
+
+  <header class="site-header">
+    <a class="brand" href={`${base}${lang}/`} aria-label="MpConseil"><Logo /></a>
+    <nav aria-label="Main">
+      <a href="#services">{t.nav.services}</a>
+      <a href="#approach">{t.nav.approach}</a>
+      <a href="#about">{t.nav.about}</a>
+      <a href="#contact">{t.nav.contact}</a>
+    </nav>
+    <nav class="langs" aria-label="Language">
+      {Object.entries(languages).map(([l, name]) => (
+        <a href={`${base}${l}/`} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined} title={name}>{l.toUpperCase()}</a>
+      ))}
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <video class="hero-video" src={banner} poster={poster.src} autoplay muted loop playsinline aria-hidden="true"></video>
+      <div class="hero-text">
+        <h1 lang="en">{tagline.map((line) => <span>{line} </span>)}</h1>
+        <p>{t.hero.intro}</p>
+        <div class="actions">
+          <a class="btn btn-sky" href={`mailto:${contact.email}`}>{t.hero.primary}</a>
+          <a class="btn btn-ghost" href="#services">{t.hero.secondary}</a>
+        </div>
+      </div>
+      <!-- Stylised mountains: three ridges, the front one in the page's white -->
+      <svg class="mountains" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+        <path class="ridge far" d="M0 220 L0 150 L130 96 L250 140 L400 60 L520 122 L640 84 L800 150 L960 50 L1090 118 L1210 78 L1340 132 L1440 100 L1440 220 Z" />
+        <path class="ridge mid" d="M0 220 L0 176 L160 128 L300 170 L470 104 L610 162 L760 122 L900 176 L1060 108 L1200 160 L1330 126 L1440 164 L1440 220 Z" />
+        <path class="ridge near" d="M0 220 L0 200 L200 164 L380 198 L560 150 L740 196 L920 160 L1100 200 L1280 166 L1440 196 L1440 220 Z" />
+      </svg>
+    </section>
+
+    <section id="services" class="band">
+      <p class="eyebrow reveal">{t.services.eyebrow}</p>
+      <h2 class="reveal">{t.services.title}</h2>
+      <ol class="cards">
+        {t.services.items.map((s, i) => (
+          <li class="card reveal" style={`--d:${i * 0.08}s`}>
+            <span class="num">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="approach" class="band tinted">
+      <p class="eyebrow reveal">{t.approach.eyebrow}</p>
+      <h2 class="reveal">{t.approach.title}</h2>
+      <div class="points">
+        {t.approach.items.map((p, i) => (
+          <div class="point reveal" style={`--d:${i * 0.1}s`}>
+            <h3>{p.title}</h3>
+            <p>{p.text}</p>
+          </div>
+        ))}
+      </div>
+      <ol class="cycle reveal">
+        {t.approach.cycle.map((step) => <li>{step}</li>)}
+      </ol>
+    </section>
+
+    <section id="about" class="band about">
+      <div class="reveal">
+        <p class="eyebrow">{t.about.eyebrow}</p>
+        <h2>{t.about.title}</h2>
+        <p>{t.about.text}</p>
+        <a class="btn btn-blue" href={contact.linkedin} rel="noopener">{t.about.linkedin}</a>
+      </div>
+      <img class="reveal" src={monogram.src} alt="" width="1280" height="1280" loading="lazy" />
+    </section>
+
+    <section id="contact" class="contact">
+      <p class="eyebrow reveal">{t.contactSection.eyebrow}</p>
+      <h2 class="reveal">{t.contactSection.title}</h2>
+      <p class="reveal">{t.contactSection.text}</p>
+      <div class="actions reveal">
+        <a class="btn btn-sky" href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
+        <a class="btn btn-ghost" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© {new Date().getFullYear()} MpConseil</span>
+    <span class="links"><a href="#">{t.footer.legal}</a><a href="#">{t.footer.privacy}</a></span>
+  </footer>
 </Base>
 
 <style>
-  .mom {
-    display: inline-block;
-    margin-top: 1.5rem;
-    padding: 0.9rem 2rem;
-    border-radius: 999px;
-    background: #0c61c2;
-    color: #fff;
-    font-size: 1.15rem;
-    font-weight: 600;
-    text-decoration: none;
-    box-shadow: 0 6px 20px rgb(12 97 194 / 0.3);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  /* Staging bar */
+  .staging { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.5rem 1rem; background: var(--night); color: var(--sky); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .staging .btn { text-transform: none; letter-spacing: 0; }
+
+  /* Header */
+  .site-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 2rem; padding: 0.75rem clamp(1rem, 4vw, 3rem); background: rgb(255 255 255 / 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid #e4e7ec; }
+  .brand { display: block; margin-right: auto; }
+  .brand :global(.logo) { width: clamp(8.5rem, 22vw, 11.5rem); }
+  .site-header nav { display: flex; gap: 1.5rem; }
+  .site-header nav a { color: var(--brand-grey); text-decoration: none; font-weight: 500; font-size: 0.95rem; }
+  .site-header nav a:hover { color: var(--brand-blue); }
+  .langs { gap: 0.6rem !important; font-size: 0.85rem; }
+  .langs a[aria-current='true'] { color: var(--brand-blue); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; background: var(--gradient-night); color: var(--white); padding: clamp(4rem, 12vw, 8rem) clamp(1rem, 4vw, 3rem) clamp(9rem, 20vw, 14rem); }
+  /* The banner is 4:1 with its own text on the left; showing only its right
+     end in a tall box crops that text away and keeps the network graphic. */
+  .hero-video { position: absolute; inset: 0 0 0 auto; width: 55%; height: 100%; max-width: none; object-fit: cover; object-position: right center; opacity: 0.9; -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 45%); mask-image: linear-gradient(90deg, transparent 0%, #000 45%); }
+  .hero-text { position: relative; max-width: 40rem; }
+  .hero h1 { margin: 0 0 1.5rem; font-size: clamp(2.2rem, 6.2vw, 4.2rem); line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; }
+  .hero h1 span { display: block; }
+  .hero h1 span:last-child { color: var(--sky); }
+  .hero p { margin: 0 0 2rem; font-size: clamp(1rem, 1.6vw, 1.2rem); color: rgb(255 255 255 / 0.85); max-width: 34rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .mountains { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(6rem, 15vw, 13rem); max-width: none; display: block; }
+  .ridge.far { fill: var(--deep); opacity: 0.75; }
+  .ridge.mid { fill: var(--steel); opacity: 0.55; }
+  .ridge.near { fill: var(--white); }
+
+  /* Content bands */
+  .band { padding: clamp(3.5rem, 8vw, 6rem) clamp(1rem, 4vw, 3rem); max-width: 72rem; margin: 0 auto; }
+  .tinted { max-width: none; background: var(--paper); }
+  .tinted > * { max-width: 72rem; margin-left: auto; margin-right: auto; }
+  .eyebrow { margin: 0 0 0.5rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--brand-blue); }
+  h2 { margin: 0 0 2.5rem; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.15; letter-spacing: -0.01em; color: var(--brand-grey); }
+  h3 { margin: 0 0 0.5rem; font-size: 1.15rem; line-height: 1.3; color: var(--ink); }
+
+  .cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.25rem; }
+  .card { padding: 1.75rem; border: 1px solid #e4e7ec; border-radius: 16px; background: var(--white); transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+  .card:hover { border-color: var(--sky); box-shadow: 0 10px 30px rgb(12 97 194 / 0.1); }
+  .card p { margin: 0; color: #4a5562; }
+  .num { display: block; margin-bottom: 1rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.1em; color: var(--brand-blue); }
+
+  .points { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2.5rem; }
+  .point { border-top: 3px solid var(--brand-blue); padding-top: 1.25rem; }
+  .point p { margin: 0; color: #4a5562; }
+  .cycle { list-style: none; padding: 0; margin-top: 3rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+  .cycle li { position: relative; padding: 0.5rem 1.2rem; border-radius: 999px; background: var(--navy); color: var(--white); font-weight: 600; font-size: 0.95rem; }
+  .cycle li + li { margin-left: 1.9rem; }
+  .cycle li + li::before { content: '→'; position: absolute; left: -1.95rem; color: var(--brand-blue); }
+
+  .about { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .about h2 { margin-bottom: 1.25rem; }
+  .about p:not(.eyebrow) { margin: 0 0 1.75rem; font-size: 1.1rem; color: #4a5562; }
+  .about img { width: 100%; height: auto; border-radius: 20px; }
+
+  /* Contact */
+  .contact { background: var(--gradient-night); color: var(--white); text-align: center; padding: clamp(4rem, 9vw, 7rem) 1rem; }
+  .contact .eyebrow { color: var(--sky); }
+  .contact h2 { color: var(--white); margin-bottom: 1rem; }
+  .contact p:not(.eyebrow) { margin: 0 auto 2rem; max-width: 30rem; color: rgb(255 255 255 / 0.85); }
+  .contact .actions { justify-content: center; }
+
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 1.5rem clamp(1rem, 4vw, 3rem); background: var(--night); color: var(--steel); font-size: 0.85rem; }
+  footer .links { display: flex; gap: 1.5rem; }
+  footer a { color: var(--sky); text-decoration: none; }
+
+  @media (max-width: 48rem) {
+    .site-header { gap: 1rem; }
+    .site-header nav:not(.langs) { display: none; }
+    .hero-video { width: 100%; opacity: 0.35; -webkit-mask-image: none; mask-image: none; }
+    .about { grid-template-columns: 1fr; }
+    .about img { max-width: 16rem; }
   }
-  .mom:hover, .mom:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 26px rgb(12 97 194 / 0.4); }
 </style>
