@@ -87,6 +87,23 @@ Fontsource packages for every family named in the three `tokens.md` files are in
 
 **`LogoIntro.astro` props:** `mark?: 'wordmark' | 'monogram'` (default `'wordmark'`), `monogramSrc?: string` (required for `monogram`), `href?: string` (default `'#top'`). CSS hooks: `--intro` (0 to 1, on `<html>`; write `var(--intro, 1)`), `html[data-intro="start|moving|done"]`, and the settable `--intro-x`, `--intro-y`, `--intro-corner-width`, `--intro-mono-width`, `--intro-sheet`, `--intro-z`. The component reserves the first screen itself; see the comment at the top of the file.
 
+**`LogoIntro.astro` options added in the fix round** (details in the component's header comment; use these instead of styling `.li-*` classes):
+
+| Option | Effect |
+|---|---|
+| `after="stay" \| "leave"` | `leave`: the docked logo scrolls away once the opening has left the screen. Keyboard focus brings it back |
+| `leaveBelow="64rem"` | with `after="leave"`: leave only on narrower viewports |
+| `html[data-intro-return]` | set by a theme to fade a departed logo back in |
+| `--intro-away` | on `<html>`: px the departed logo has moved up |
+| `--intro-backing`, `-pad`, `-radius`, `-shadow` | tile behind the docked logo |
+| `--intro-start-y`, `--intro-start-width` | position and width of the large logo |
+| `--intro-focus` | focus ring colour, default `#0c61c2` |
+| `--intro-mono-image` | replaces the monogram image, for example per colour set |
+| `html[data-intro="done"]` | means docked (also with motion off, where the logo is a static block) |
+| `logointro:phase` | event on `window`, `{ phase, docked }`, when the logo arrives or leaves |
+
+**Shared theme helpers** (`src/themes/shared/`): `scroll.ts` (`onScroll(update, still)`: one scroll listener and animation frame, rests in a hidden tab, calls only `still` with motion off; `between`, `elementProgress`, `clamp`) and `links.ts` (`keepSettings(selector)` for language links).
+
 **Colour set and font pairing ids** (first is the default):
 
 | Theme | `data-colors` | `data-fonts` |

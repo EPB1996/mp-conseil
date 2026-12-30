@@ -126,3 +126,14 @@ A pane in the background delivers animation frames only now and then, and its an
 | Endless loop | Stop after the merge, restart when scrolling back |
 
 Match dots to ridge points by sorting both from left to right; otherwise they cross the whole screen.
+
+## Fix round, 2026-12-30
+
+Newer than the sections above where they differ.
+
+- `LogoIntro` now has options for everything the themes used to override (build contract, "As built"). Do not style `.li-*` classes. Theme 4 will likely want `mark="monogram"`, `--intro-focus` for the dark page and, if the corner is not free on phones, `after="leave"`.
+- Use `themes/shared/scroll.ts` for scroll progress and `themes/shared/links.ts` for language links. With motion off `onScroll` calls only `still`, so put the finished state back there.
+- A tile or ring on a scaled logo link is scaled with it. The tile is therefore a separate unscaled element; the ring width is divided by the current scale.
+- `--intro-mono-image` (CSS `content: url()`) swaps the monogram per colour set. Swap only at `data-intro="done"` if the new one is too pale for the white sheet. `themes/connected-network/assets/monogram-reversed.svg` is the version for mid and brand blues.
+- A one-line-per-sentence tagline: `container-type: inline-size` on the panel and `min(size, 100cqi / N)`, where N is the longest sentence's width in ems, per font.
+- Testing: an empty or half-painted big logo in a background pane is the stalled paint-in animation; run `document.getAnimations().forEach(a => a.finish())` before the screenshot.

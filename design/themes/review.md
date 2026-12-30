@@ -183,3 +183,33 @@ Nothing is ever cut, the logo is back for the rest of the page, and there is no 
 - Print, forced-colours mode and screen readers.
 - Every colour set and font pairing was measured, but not every combination was looked at. French was checked for overflow only. Hover states were not checked.
 - Contrast on theme 3's hero includes an estimated share for the gradient, because the page's final pixels cannot be read from script.
+
+## Fix round
+
+2026-12-30, branch `themes`. "Browser" means the built-in Chromium pane in the background, at the reviewer's viewport unless stated; the big logo's paint-in animation was finished by script where the pane had stalled it.
+
+| Finding | Status | What was done, or why not | How verified |
+|---|---|---|---|
+| T1.1 cover cuts the headline | fixed | `after="leave"`: logo and cover leave with the opening; at 64rem and wider they fade back once the headline has passed the top (`data-intro-return`) | Browser 1440 x 900, scrollY 1040 (headline whole) and 1450 (logo back) |
+| T1.2 invisible focus ring | fixed | `LogoIntro` default ring is `#0c61c2`, scaled so it stays 3 px; theme overrides removed | Browser, `?colors=c`, Tab on arrival and while docking |
+| T1.3 line before the logo | fixed | first pieces fade in over the last 10 % of `--intro` | Browser, `?fonts=3` at `--intro` 0.78: no line |
+| T1.4 logo off screen in tab order | fixed | focus clears the translate | Browser 390 x 844, Shift+Tab far down the page: logo appears with ring |
+| T1.5 return line early | fixed | loop draws when the tip has passed its whole height | Code; the finished state was seen at 390 |
+| T1.6 arrowhead touches the dot | fixed | moved up 4 px | Browser 390 |
+| T2.1 tile covers text | fixed | `after="leave" leaveBelow="86rem"`. 86rem rather than 80rem: at 1280 the tile still reaches past the sheet's text edge | Browser 390 at scrollY 960 and 3290; measured at 1024, 1280 (leaves), 1376, 1440 (tile ends left of the text) |
+| T2.2 tagline in four lines | fixed | one sentence per line, size follows the sheet's width, one divisor per font pairing (about 63 px at 1440 in Figtree, was 68) | Browser 1440, all three pairings; 390 |
+| T2.3 language links drop settings | fixed | `keepSettings()` | Link's query read back |
+| T2.4 shared token names | fixed | aliases added | Code |
+| T2.5 `season.ts` guard | fixed | wrapped in `if (scene)` | Build; dusk at page end, reset on motion off |
+| T3.1 no language switch | fixed | plain section and DE / FR / EN links at the top right of the opening, no bar, scrolling away with it. English aria-labels `Main`, `Language` | Browser 1440, 1024 (fr), 390 (de, en) |
+| T3.2 line in the air | fixed | thread fades in over `--intro` 0.85 to 1 | Browser 1440, scrollY 300 |
+| T3.3 weak blue "p" | fixed | new `assets/monogram-reversed.svg` (on-blue colours, no square) in "Deep brand blue", swapped at docking because the arrival sheet is white. "Banner night" keeps the dark monogram, as suggested | Browser, `?colors=deep-brand-blue`, corner and About |
+| T3.4 corner logo target differs | left open | owner's choice for all themes; unchanged | |
+| T3.5 drawing behind the sheet | fixed | no draw while `data-intro="start"` | Code |
+| Two tab stops without JavaScript | fixed | `Untabbed.astro` removes the SVG's `tabindex` at build time. | Sandboxed frame without scripts: no `tabindex` in any theme |
+| Panel focus ring on blue | fixed | white outer ring | Code |
+| Shared optimisation 1 | done | see build contract, "As built". `--intro-docked` not added: `--intro` covers it | |
+| Shared optimisation 3 | partly | `shared/scroll.ts` used by themes 1 and 2. Theme 3's line is stepped by the network's frame loop and has no scroll listener, so it was not moved | |
+| Shared optimisations 2, 4 to 8 | left open | 2 planned separately; the rest not in scope (4 partly met by `shared/links.ts`) | |
+
+Regression: no horizontal scrolling at 360 and 390 px in any theme and language, with and without `?motion=off`; no console errors apart from those of the script-free test frames. Not tested: real devices, Safari, Firefox, smoothness.
