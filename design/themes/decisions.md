@@ -8,6 +8,7 @@ Decisions taken after the four concepts were written. Where a decision contradic
 |---|---|---|
 | D1 | **No white header bar.** The site opens with only the logo, shown large; on scroll the logo is placed somewhere on the page. | Required for theme 4. Optional for themes 1–3. |
 | D2 | **Theme 4 ends in a pink dawn tone.** | Theme 4 |
+| D3 | **No pause button; the background keeps drifting gently the whole time.** Taken knowingly: this does not meet WCAG 2.2.2 (movement that starts by itself and lasts more than 5 seconds should be pausable). Visitors whose device is set to reduced motion still get a still background. | Themes 3, 4. Overrides the pause button in theme 4's `build-notes.md` and the settle-after-5-seconds behaviour in theme 3. |
 
 ## Heard on the call, to confirm
 
@@ -16,7 +17,6 @@ These were said during the same voice call but reached me only as a rough speech
 | # | As understood | Applies to | Note |
 |---|---|---|---|
 | C1 | A page without mountains or pictures is acceptable. | Theme 1 | |
-| C2 | No pause button for the background movement; the movement is not a video and need not be pausable. | Themes 3, 4 | The agents proposed a pause button because accessibility rules (WCAG 2.2.2) ask for one when something moves by itself for more than 5 seconds. Ways to respect both: movement that settles within 5 seconds and wakes on scroll (theme 3's approach), and no movement at all for visitors with reduced-motion settings. |
 | C3 | Peaks may be real or invented, as long as they look good. Colourfulness: no clear answer heard. | Theme 2 | |
 | C4 | A dark, technology-leaning look is acceptable. | Themes 3, 4 | |
 | C5 | A landscape photo at the end is acceptable. | Theme 4 | Implied by D2. |
@@ -47,4 +47,4 @@ The constraint behind the old white bar still holds: the wordmark's grey letteri
 
 - Where exactly the small mark sits on phones, and whether section links are needed at all without a bar (the page is short).
 - Theme 4: contrast of the grey wordmark against the dawn sky, to be measured on the chosen photo.
-- C2 needs a clear yes or no before theme 3 or 4 is built.
+- D3: keep the drift slow and low-contrast so it does not distract from reading; revisit if the site ever has to meet a formal accessibility standard.
