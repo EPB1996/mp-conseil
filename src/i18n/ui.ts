@@ -2,7 +2,6 @@
 export const languages = {
   de: 'Deutsch',
   fr: 'Français',
-  it: 'Italiano',
   en: 'English',
 } as const;
 
@@ -21,11 +20,6 @@ export const ui: Record<Lang, { title: string; tagline: string; soon: string }> 
     title: 'MP Conseil',
     tagline: 'Conseil',
     soon: 'Le nouveau site est en préparation.',
-  },
-  it: {
-    title: 'MP Conseil',
-    tagline: 'Consulenza',
-    soon: 'Il nuovo sito è in preparazione.',
   },
   en: {
     title: 'MP Conseil',

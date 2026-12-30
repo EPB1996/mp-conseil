@@ -16,6 +16,7 @@ const abs = (path: string) => (Astro.site ? new URL(base + path, Astro.site).hre
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
     <title>{title}</title>
     {import.meta.env.PUBLIC_NOINDEX && <meta name="robots" content="noindex, nofollow" />}
     {Object.keys(languages).map((l) => <link rel="alternate" hreflang={l} href={abs(`${l}/`)} />)}

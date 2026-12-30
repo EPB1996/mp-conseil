@@ -1,6 +1,6 @@
 # MP Conseil — website
 
-Static site built with [Astro](https://astro.build), in German, French, Italian and English, deployed to GitHub Pages.
+Static site built with [Astro](https://astro.build), in German, French and English, deployed to GitHub Pages.
 
 - `main` is the live site: `https://<account>.github.io/<repo>/`
 - `dev` is the staging version: `https://<account>.github.io/<repo>/dev/` (not indexed by search engines, but public)

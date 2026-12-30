@@ -13,6 +13,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
     <title>MpConseil — questions for the new website</title>
   </head>
   <body>
@@ -80,6 +81,8 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   main li { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
   main li:last-child { border-bottom: 0; }
   main li.key { font-weight: 600; }
+  /* Recorded answers: the italic text after the arrow */
+  main li em { font-style: normal; font-weight: 400; color: var(--blue); }
   main li.key strong:first-child { color: var(--blue); margin-right: 0.25rem; }
   main li input[type='checkbox'] { margin-right: 0.6rem; transform: scale(1.2); accent-color: var(--blue); }
   main ul + p { margin: 0.6rem 0.25rem 0; font-size: 0.9rem; font-style: italic; color: #999; }
