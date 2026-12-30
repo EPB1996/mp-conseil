@@ -9,9 +9,31 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Lang;
 const t = ui[lang];
+
+// Temporary: shown on staging and in local dev only, never on the live site.
+const showQuestionnaire = import.meta.env.DEV || import.meta.env.PUBLIC_NOINDEX;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 <Base lang={lang} title={`${t.title} — ${t.tagline}`}>
   <h1><Logo /></h1>
   <p>{t.tagline}</p>
   <p>{t.soon}</p>
+  {showQuestionnaire && <p><a class="mom" href={`${base}questionnaire/`}>Mom click here</a></p>}
 </Base>
+
+<style>
+  .mom {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.9rem 2rem;
+    border-radius: 999px;
+    background: #0c61c2;
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgb(12 97 194 / 0.3);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .mom:hover, .mom:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 26px rgb(12 97 194 / 0.4); }
+</style>

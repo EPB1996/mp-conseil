@@ -1,0 +1,85 @@
+---
+// Temporary page for the call with the owner: renders specs/site-questionnaire.md.
+// Edit that file and push to dev; the staging site updates. Remove this page
+// (and the button on the home page) before merging dev into main.
+import { Content } from '../../specs/site-questionnaire.md';
+import logo from '../assets/logo.svg';
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>MpConseil — questions for the new website</title>
+  </head>
+  <body>
+    <header>
+      <a href={base} aria-label="Back to the home page"><img src={logo.src} alt="MpConseil" width="604" height="128" /></a>
+    </header>
+    <main>
+      <Content />
+    </main>
+    <script is:inline>
+      // Mark the must-answer questions (those starting with ★) so they can be highlighted.
+      document.querySelectorAll('main li').forEach(function (li) {
+        if (li.textContent.trim().charAt(0) === '★') li.classList.add('key');
+      });
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --blue: #0c61c2;
+    --grey: #666;
+    --ink: #2b2b2b;
+    --line: #e4e7ec;
+    color-scheme: light;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    line-height: 1.55;
+    color: var(--ink);
+    background: #f5f6f8;
+  }
+  body { margin: 0; padding: 0 1rem 4rem; }
+  header { display: flex; justify-content: center; padding: 2.5rem 0 1rem; }
+  header img { display: block; width: min(60vw, 16rem); height: auto; }
+  main { max-width: 46rem; margin: 0 auto; counter-reset: none; }
+
+  main h1 { font-size: clamp(1.5rem, 4vw, 2rem); text-align: center; margin: 0.5rem 0 0.75rem; color: var(--grey); font-weight: 600; }
+  main > p:first-of-type { text-align: center; color: var(--grey); max-width: 36rem; margin: 0 auto 0.5rem; }
+  main > p { color: var(--grey); }
+  main hr { border: 0; height: 0; margin: 1.5rem 0 0; }
+
+  /* Each section: a heading followed by its card of questions */
+  main h2 {
+    margin: 2.5rem 0 0.75rem;
+    font-size: 1.2rem;
+    color: var(--blue);
+    letter-spacing: 0.01em;
+  }
+  main ul {
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 1.5rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.04);
+  }
+  main li { padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+  main li:last-child { border-bottom: 0; }
+  main li.key { font-weight: 600; }
+  main li.key strong:first-child { color: var(--blue); margin-right: 0.25rem; }
+  main li input[type='checkbox'] { margin-right: 0.6rem; transform: scale(1.2); accent-color: var(--blue); }
+  main ul + p { margin: 0.6rem 0.25rem 0; font-size: 0.9rem; font-style: italic; color: #999; }
+
+  main table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+  main th { text-align: left; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--grey); background: #fafbfc; }
+  main th, main td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); height: 1.5rem; }
+  main tr:last-child td { border-bottom: 0; }
+
+  @media print { :root { background: #fff; } main ul, main table { box-shadow: none; } }
+</style>

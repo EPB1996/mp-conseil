@@ -4,5 +4,7 @@ dist/
 .DS_Store
 .env*
 
-# Internal working documents: never published
-specs/
+# Internal working documents: never published...
+specs/*
+# ...except the questionnaire, shown on the staging site at /questionnaire/
+!specs/site-questionnaire.md
