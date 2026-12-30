@@ -8,3 +8,6 @@ dist/
 specs/*
 # ...except the questionnaire, shown on the staging site at /questionnaire/
 !specs/site-questionnaire.md
+
+# Agent workspaces
+.claude/worktrees/
