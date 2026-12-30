@@ -52,6 +52,11 @@ html[data-theme="swiss-minimal"] {
   --intro-corner-width: clamp(8.5rem, 12vw, 11rem);
   --logo-h: calc(var(--intro-corner-width) * 0.212);
   --stem-x: calc(var(--intro-corner-width) * 0.198);
+
+  /* On arrival the wordmark fills the grid's width. */
+  --intro-start-width: min(100vw - 2 * var(--page-margin), var(--content-width));
+  /* White tile behind the docked logo in the dark colour sets. */
+  --intro-backing: var(--logo-plate);
 }
 
 html[data-theme="swiss-minimal"][data-colors="b"] {
@@ -107,8 +112,6 @@ html[data-theme="swiss-minimal"][data-motion="full"] { scroll-behavior: smooth; 
   transition: color calc(var(--duration-fast) * var(--motion)), background-color calc(var(--duration-fast) * var(--motion));
 }
 [data-theme="swiss-minimal"] a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-[data-theme="swiss-minimal"] a.li-link:focus-visible { outline-width: max(2px, calc(2px / var(--li-k, 1))); }
-[data-theme="swiss-minimal"] .li .logo:focus-visible { outline: none; }
 
 [data-theme="swiss-minimal"] .sm-link {
   color: var(--accent);
@@ -203,6 +206,8 @@ html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-openin
 [data-theme="swiss-minimal"] .sm-opening { display: flex; flex-direction: column; }
 [data-theme="swiss-minimal"] .sm-from-p { left: var(--stem-x); top: var(--p-y); height: calc(var(--turn-y) - var(--p-y)); }
 [data-theme="swiss-minimal"] .sm-from-turn { left: -1px; top: var(--turn-y); width: calc(var(--stem-x) + 2px); }
+/* The line starts at the logo: nothing of it shows until the logo has docked. */
+[data-theme="swiss-minimal"] :is(.sm-from-p, .sm-from-turn, .sm-into-first, .sm-past-top) { opacity: calc((var(--intro, 1) - 0.9) * 10); }
 
 [data-theme="swiss-minimal"] .sm-top {
   position: relative;
@@ -365,7 +370,7 @@ html[data-theme="swiss-minimal"].sm-armed .sm-services li:not(.is-drawn)::after 
   content: "";
   position: absolute;
   left: calc(var(--dot-size) / 2 - 4px);
-  top: calc(var(--stop) / 2 - var(--dot-size) / 2 - 9px);
+  top: calc(var(--stop) / 2 - var(--dot-size) / 2 - 13px);
   width: 6px;
   height: 6px;
   border: solid var(--accent);
@@ -418,20 +423,6 @@ html[data-theme="swiss-minimal"].sm-armed .sm-return:not(.is-drawn) ~ ol li:firs
 
 /* ---------- Logo ---------- */
 
-html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .li-word {
-  /* On arrival the wordmark fills the grid's width. */
-  --li-w: min(100vw - 2 * var(--page-margin), var(--content-width));
-}
-/* Without the intro (no script, or motion off) the dark sets need the white
-   tile around the logo itself; with it, .sm-plate below does the job. */
-html[data-theme="swiss-minimal"]:is([data-colors="c"], [data-colors="d"]):is(:not([data-intro]), [data-motion="off"]) .li-link {
-  box-sizing: content-box;
-  width: var(--intro-corner-width);
-  padding: 0.75rem;
-  margin: calc(var(--intro-y) - 0.75rem) calc(var(--intro-x) - 0.75rem) var(--intro-y);
-  background: var(--logo-plate);
-}
-
 [data-theme="swiss-minimal"] .sm-mask { display: none; }
 html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-mask {
   display: block;
@@ -440,26 +431,23 @@ html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-mask {
   left: 0;
   z-index: calc(var(--intro-z) - 1);
   width: 0;
-  /* Ends at the logo's foot when it docks, so the line is seen leaving the "p",
-     then grows to its full margin as the page scrolls on. */
-  height: calc(var(--intro-y) + var(--logo-h) - 0.1rem + min(var(--sm-away, 0px), var(--intro-y)));
+  /* Ends at the logo's foot, so the line is seen leaving the "p". */
+  height: calc(var(--intro-y) + var(--logo-h) - 0.1rem);
 }
-[data-theme="swiss-minimal"] .sm-plate {
-  position: absolute;
-  left: calc(var(--intro-x) - 0.75rem);
-  top: calc(var(--intro-y) - 0.75rem);
-  width: calc(var(--intro-corner-width) + 1.5rem);
-  height: calc(var(--logo-h) + 1.5rem);
-  background: var(--logo-plate);
+/* The cover leaves with the logo (LogoIntro after="leave") ... */
+html[data-theme="swiss-minimal"][data-intro="done"]:not([data-motion="off"]):not([data-intro-return]) .sm-mask {
+  translate: 0 calc(-1 * var(--intro-away, 0px));
 }
+/* ... and on wide screens both return once the headline is past (line.ts). */
+html[data-theme="swiss-minimal"][data-intro][data-intro-return]:not([data-motion="off"]) .sm-mask {
+  height: calc(2 * var(--intro-y) + var(--logo-h) - 0.1rem);
+  animation: sm-return 200ms ease-out;
+}
+@keyframes sm-return { from { opacity: 0; } }
 
 /* ---------- Narrow screens ---------- */
 
 @media (max-width: 63.99rem) {
-  /* No room for a fixed corner: the docked logo scrolls away with the page. */
-  html[data-theme="swiss-minimal"][data-intro="done"]:not([data-motion="off"]) :is(.li-link, .sm-mask) {
-    translate: 0 calc(-1 * var(--sm-away, 0px));
-  }
   html[data-theme="swiss-minimal"] { --intro-y: 1.25rem; }
   /* Header row is in the flow; the line reaches from the turn past it to dot one. */
   [data-theme="swiss-minimal"] h1 { padding-top: 3rem; }
@@ -566,5 +554,5 @@ html[data-theme="swiss-minimal"][data-intro]:not([data-motion="off"]) .sm-mask {
   [data-theme="swiss-minimal"] .sm-return::after { forced-color-adjust: none; background: CanvasText; border-color: CanvasText; }
 }
 @media print {
-  [data-theme="swiss-minimal"] :is(.li-sheet, .li-space, .sm-mask) { display: none !important; }
+  [data-theme="swiss-minimal"] .sm-mask { display: none !important; }
 }

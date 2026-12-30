@@ -3,11 +3,13 @@
 // into other themes' pages; it does nothing there.
 import { createNetwork, type Motion } from './network';
 import { createThread } from './thread';
+import { keepSettings } from '../shared/links';
 
 const root = document.documentElement;
 
 function init() {
   root.classList.add('cn-js');
+  keepSettings('.cn-langs a');
   const wrap = document.querySelector<HTMLElement>('.cn-page')!;
   const canvas = document.querySelector<HTMLCanvasElement>('.cn-canvas')!;
   const frame = wrap.querySelector<HTMLElement>('.cn-hero-art')!;

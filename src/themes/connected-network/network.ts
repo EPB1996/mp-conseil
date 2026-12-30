@@ -171,7 +171,8 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     hooks.forEach((hook) => hook(dt));
     // Calm drift does not need every frame.
     skip = energy < 0.03 && !skip;
-    if (!skip) draw();
+    // Nothing to see behind the opaque arrival sheet.
+    if (!skip && document.documentElement.dataset.intro !== 'start') draw();
   }
 
   function stop() {

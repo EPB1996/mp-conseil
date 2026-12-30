@@ -7,7 +7,7 @@ import '@fontsource-variable/source-sans-3';
 import '@fontsource-variable/lexend';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import LogoIntro from '../../components/LogoIntro.astro';
-import { contact, tagline, type Lang, type Texts } from '../../i18n/ui';
+import { contact, languages, tagline, type Lang, type Texts } from '../../i18n/ui';
 import wordmark from '../../assets/logo.svg';
 import monogram from './assets/monogram-dark.svg';
 import HeroNet from './HeroNet.astro';
@@ -18,7 +18,9 @@ interface Props {
   lang: Lang;
   t: Texts;
 }
-const { t } = Astro.props;
+const { lang, t } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const sections = ['services', 'approach', 'about', 'contact'] as const;
 ---
 <canvas class="cn-canvas" aria-hidden="true"></canvas>
 
@@ -32,6 +34,17 @@ const { t } = Astro.props;
 
   <main>
     <section class="cn-hero">
+      {/* Plain links in the opening's top corner, no bar; they scroll away with it. */}
+      <div class="cn-top">
+        <nav aria-label="Main">
+          {sections.map((id) => <a href={`#${id}`}>{t.nav[id]}</a>)}
+        </nav>
+        <nav class="cn-langs" aria-label="Language">
+          {Object.entries(languages).map(([l, name]) => (
+            <a href={`${base}themes/connected-network/${l}/`} lang={l} hreflang={l} title={name} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+          ))}
+        </nav>
+      </div>
       <div class="cn-inner">
         <div class="cn-hero-art" aria-hidden="true">
           <HeroNet layout={WIDE} class="cn-still cn-still-wide" />

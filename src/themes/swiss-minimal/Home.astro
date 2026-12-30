@@ -22,9 +22,9 @@ const { lang, t } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const nav = Object.entries(t.nav);
 ---
-<LogoIntro mark="wordmark" href="#top" />
-<!-- Page-coloured cover under the docked logo, plus a white tile for the dark colour sets. -->
-<div class="sm-mask" aria-hidden="true"><i class="sm-plate"></i></div>
+<LogoIntro mark="wordmark" href="#top" after="leave" />
+<!-- Page-coloured cover under the docked logo. -->
+<div class="sm-mask" aria-hidden="true"></div>
 
 <main class="sm-page">
   <section class="sm-opening">

@@ -10,6 +10,9 @@
 // data-draw="rule"     adds .is-drawn once, as soon as it is on screen.
 // data-draw="loop"     adds .is-drawn once, when the tip has passed it.
 
+import { keepSettings } from '../shared/links';
+import { clamp, onScroll, type ScrollState } from '../shared/scroll';
+
 const root = document.documentElement;
 const page = document.querySelector<HTMLElement>('main.sm-page');
 
@@ -22,18 +25,14 @@ if (page) {
     length: 1,
     p: '',
   }));
-  let frame = 0;
-  let maxScroll = 0;
+  const headline = page.querySelector<HTMLElement>('h1')!;
+  // The grid's breakpoint: below it there is no free corner, so the logo stays away.
+  const wide = window.matchMedia('(min-width: 64rem)');
+  let headlineEnd = 0;
 
-  const clamp = (v: number) => Math.min(1, Math.max(0, v));
-
-  const update = () => {
-    frame = 0;
-    const y = window.scrollY;
-    const vh = window.innerHeight;
-    // Narrow screens: the docked logo leaves with the page (see theme.css).
-    root.style.setProperty('--sm-away', `${Math.max(0, y - vh)}px`);
-    if (root.dataset.motion === 'off') return;
+  const update = ({ y, vh, max: maxScroll }: ScrollState) => {
+    // The logo left with the opening; it returns once it can no longer cut the headline.
+    root.toggleAttribute('data-intro-return', wide.matches && y >= headlineEnd);
     // Subtle: the tip sits low, so the line is nearly always already there.
     let tip = y + vh * (root.dataset.motion === 'subtle' ? 0.92 : 0.6);
     // Rules are not part of the line: they draw as soon as they come into view.
@@ -46,7 +45,7 @@ if (page) {
       const passed = tip - item.top - item.lag;
       if (item.type === 'dot') item.el.classList.toggle('is-on', passed >= item.length / 2);
       else if (item.type === 'rule' || item.type === 'loop') {
-        const seen = item.type === 'rule' ? entry > item.top : passed > 0;
+        const seen = item.type === 'rule' ? entry > item.top : passed >= item.length;
         if (seen) item.el.classList.add('is-drawn');
       } else {
         const p = clamp(passed / item.length).toFixed(3);
@@ -61,9 +60,11 @@ if (page) {
       item.top = box.top + window.scrollY;
       item.length = item.el.dataset.run ? Number(item.el.dataset.run) : Math.max(1, box.height - item.lag);
     }
-    maxScroll = root.scrollHeight - window.innerHeight;
-    update();
+    headlineEnd = headline.getBoundingClientRect().bottom + window.scrollY;
+    refresh();
   };
+
+  const refresh = onScroll(update, () => root.removeAttribute('data-intro-return'));
 
   const arm = () => {
     const on = root.dataset.motion !== 'off';
@@ -78,8 +79,6 @@ if (page) {
     measure();
   };
 
-  const schedule = () => { frame ||= requestAnimationFrame(update); };
-  window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', measure);
   // Fonts, language and layout changes all change the page height.
   new ResizeObserver(measure).observe(document.body);
@@ -87,8 +86,5 @@ if (page) {
   window.addEventListener('themepanel:change', arm);
   arm();
 
-  // Keep colour set, font pairing and motion when changing language on the page.
-  document.querySelectorAll<HTMLAnchorElement>('.sm-languages a').forEach((link) => {
-    link.addEventListener('click', () => { link.search = location.search; });
-  });
+  keepSettings('.sm-languages a');
 }

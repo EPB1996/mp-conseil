@@ -134,8 +134,12 @@ html[data-theme="connected-network"] h2 { font-size: var(--size-h2); font-weight
 html[data-theme="connected-network"] h3 { font-size: var(--size-h3); font-weight: 600; line-height: 1.3; }
 html[data-theme="connected-network"] p { margin: 0 0 1rem; }
 html[data-theme="connected-network"] :is(a, button):focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
-/* The arrival sheet and the sign-off card are white: the glow would vanish there. */
-html[data-theme="connected-network"] .li-word:focus-visible { outline-color: var(--brand); }
+/* The logo's ring is brand blue on the white arrival sheet, the glow once docked. */
+html[data-theme="connected-network"][data-intro="done"] { --intro-focus: var(--glow); }
+/* The dark monogram's blue "p" is too weak on brand blue: reversed colours there.
+   Only once docked, because the arrival sheet is white. */
+html[data-theme="connected-network"][data-colors="deep-brand-blue"][data-intro="done"] { --intro-mono-image: url('./assets/monogram-reversed.svg'); }
+html[data-theme="connected-network"][data-colors="deep-brand-blue"] .cn-about-art img { content: url('./assets/monogram-reversed.svg'); }
 
 html[data-theme="connected-network"] .cn-canvas {
   display: none;
@@ -230,7 +234,9 @@ html[data-theme="connected-network"]:not(.cn-live) .cn-dot { background: var(--a
 html[data-theme="connected-network"][data-motion="off"] .cn-dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent); }
 html[data-theme="connected-network"] [data-node="contact"] { background: var(--glow) !important; border-color: var(--glow) !important; }
 
-html[data-theme="connected-network"] .cn-thread { position: absolute; left: 0; top: 0; overflow: visible; z-index: 0; pointer-events: none; }
+html[data-theme="connected-network"] .cn-thread { position: absolute; left: 0; top: 0; overflow: visible; z-index: 0; pointer-events: none;
+  /* The line starts at the logo: it appears as the logo arrives. */
+  opacity: calc((var(--intro, 1) - 0.85) / 0.15); }
 html[data-theme="connected-network"] .cn-thread path { fill: none; stroke: var(--line-strong); stroke-width: var(--wire-width); stroke-linecap: round; stroke-linejoin: round; }
 html[data-theme="connected-network"] .cn-loop path { opacity: 0; transition: opacity var(--duration); }
 html[data-theme="connected-network"] .cn-loop.is-lit path:not(.cn-loop-pulse) { opacity: 1; }
@@ -255,7 +261,21 @@ html[data-theme="connected-network"] .cn-hero::before {
   -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 65%, transparent);
   mask-image: linear-gradient(transparent, #000 18%, #000 65%, transparent);
 }
-html[data-theme="connected-network"] .cn-hero-art { position: relative; aspect-ratio: 360 / 200; width: 100%; margin-top: 3.5rem; }
+html[data-theme="connected-network"] .cn-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: 2rem;
+  padding: 0.75rem var(--pad-end) 0 var(--pad-start);
+  font-size: var(--size-small);
+}
+html[data-theme="connected-network"] .cn-top nav { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: 1.25rem; }
+html[data-theme="connected-network"] .cn-top a { display: inline-flex; align-items: center; justify-content: center; min-height: 2.5rem; min-width: 1.5rem; color: var(--text-muted); text-decoration: none; }
+html[data-theme="connected-network"] .cn-top a:hover { color: var(--glow); }
+html[data-theme="connected-network"] .cn-langs a[aria-current] { color: var(--text); text-decoration: underline; text-underline-offset: 0.4em; }
+html[data-theme="connected-network"] .cn-hero-art { position: relative; aspect-ratio: 360 / 200; width: 100%; margin-top: 1.5rem; }
 html[data-theme="connected-network"] .cn-still { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 html[data-theme="connected-network"] .cn-still-wide { display: none; }
 html[data-theme="connected-network"] .cn-still line { stroke: var(--line-strong); stroke-width: 2; }
@@ -282,6 +302,7 @@ html[data-theme="connected-network"] .cn-lead { font-size: var(--size-lead); col
 @media (min-width: 64rem) {
   html[data-theme="connected-network"] .cn-hero { display: grid; align-content: center; min-height: 100vh; min-height: 100svh; padding-block: 3rem; }
   html[data-theme="connected-network"] .cn-hero .cn-inner { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2rem; align-items: center; width: 100%; }
+  html[data-theme="connected-network"] .cn-top { position: absolute; top: 0.25rem; right: 0; padding-right: 2rem; }
   html[data-theme="connected-network"] .cn-hero-text { grid-row: 1; grid-column: 1; }
   html[data-theme="connected-network"] .cn-hero-art { grid-row: 1; grid-column: 2; aspect-ratio: 720 / 640; max-width: none; margin: 0; }
   /* The tagline must stay inside its column, or it runs into the network. */
