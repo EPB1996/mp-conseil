@@ -1,0 +1,202 @@
+---
+// The "logo first" opening (decision D1, design/themes/decisions.md).
+//
+// On arrival a white full-screen sheet shows only the large animated wordmark.
+// Scrolling the first 70 % of a viewport height fades the sheet out while the
+// logo shrinks into the top-left corner. Scrolling back reverses it.
+//
+// PROPS
+//   mark         "wordmark" (default): the corner logo stays the wordmark.
+//                "monogram": it cross-fades into `monogramSrc` on the way.
+//   monogramSrc  image URL, required for mark="monogram" (e.g. import m from '../../assets/monogram/monogram-flat.svg'; m.src)
+//   href         link of the corner logo (default "#top")
+//
+// PLACEMENT
+//   Put it first in the theme's Home.astro, outside any wrapper that has a
+//   transform, filter or overflow clipping. It reserves one viewport height in
+//   the flow itself, so the content after it starts below the sheet; the theme
+//   adds nothing for that. Use it once per page, and do not render a second
+//   <Logo /> on the same page (its SVG ids would repeat); use
+//   src/assets/logo.svg as an <img> instead.
+//
+// CSS HOOKS
+//   --intro            on <html>, 0 (arrival) to 1 (logo in the corner). 1 when
+//                      motion is off. Unset without JavaScript, so write
+//                      var(--intro, 1).
+//   html[data-intro]   "start" | "moving" | "done" (absent without JavaScript)
+//   Set these on html[data-theme="<id>"]:
+//     --intro-x, --intro-y      corner inset (1.25rem, 1rem)
+//     --intro-corner-width      final wordmark width (clamp(9rem, 12vw, 11rem))
+//     --intro-mono-width        final monogram size (3rem)
+//     --intro-sheet             sheet colour (#fff; the wordmark needs a light one)
+//     --intro-z                 stacking level of the sheet (1000; logo is +1)
+//   The corner logo is fixed above the content: keep that corner clear of text
+//   (or give sections enough left or top padding, and scroll-margin-top for
+//   anchor targets). On a dark page use mark="monogram": the grey wordmark is
+//   too faint there.
+//
+// FALLBACKS
+//   JavaScript disabled, or data-motion="off": no sheet, no travel, no reserved
+//   screen. The small logo (the monogram if mark="monogram") sits in the
+//   top-left corner as an ordinary block and scrolls away with the page, so it
+//   never covers text. With motion off the paint-in animation is skipped too.
+import Logo from './Logo.astro';
+
+interface Props {
+  mark?: 'wordmark' | 'monogram';
+  monogramSrc?: string;
+  href?: string;
+}
+const { mark = 'wordmark', monogramSrc, href = '#top' } = Astro.props;
+if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monogram" needs monogramSrc');
+---
+<div class="li" data-mark={mark}>
+  <div class="li-sheet" aria-hidden="true"></div>
+  <a class="li-link li-word" href={href} aria-label="MpConseil"><Logo /></a>
+  {mark === 'monogram' && (
+    <a class="li-link li-mono" href={href} aria-label="MpConseil"><img src={monogramSrc} alt="" /></a>
+  )}
+  <div class="li-target" aria-hidden="true"></div>
+  <div class="li-space" aria-hidden="true"></div>
+</div>
+<script is:inline>
+  // Before first paint, so the sheet does not flash in after the content.
+  document.documentElement.setAttribute('data-intro', 'start');
+</script>
+
+<style is:global>
+  /* Zero-specificity defaults, so a theme can simply set them. */
+  :where(html) {
+    --intro-x: 1.25rem;
+    --intro-y: 1rem;
+    --intro-corner-width: clamp(9rem, 12vw, 11rem);
+    --intro-mono-width: 3rem;
+    --intro-sheet: #fff;
+    --intro-z: 1000;
+  }
+
+  /* Static state: no JavaScript or motion off. */
+  .li-sheet, .li-space, .li-target { display: none; }
+  .li-link { display: block; line-height: 0; margin: var(--intro-y) var(--intro-x); }
+  .li-word { width: var(--intro-corner-width); }
+  .li-mono { width: var(--intro-mono-width); }
+  .li[data-mark='monogram'] .li-word { display: none; }
+  .li-mono img { width: 100%; height: auto; }
+  .li .li-word .logo { width: 100%; }
+  html[data-motion='off'] .li .brush { animation: none; stroke-dashoffset: 0; }
+  html[data-motion='off'] .li .solid { animation: none; opacity: 1; }
+
+  /* Moving state. */
+  html[data-intro]:not([data-motion='off']) {
+    .li-space { display: block; height: 100vh; height: 100svh; }
+    .li-sheet {
+      display: block; position: fixed; inset: 0; z-index: var(--intro-z);
+      background: var(--intro-sheet);
+      opacity: calc(1 - var(--intro, 0));
+    }
+    .li-target {
+      display: block; position: fixed; visibility: hidden;
+      left: var(--intro-x); top: var(--intro-y);
+      width: var(--intro-corner-width); height: 0;
+    }
+    .li[data-mark='monogram'] .li-target { width: var(--intro-mono-width); }
+    .li-link {
+      position: fixed; margin: 0; z-index: calc(var(--intro-z) + 1);
+      transform-origin: 0 0;
+    }
+    .li-word {
+      display: block;
+      --li-w: min(60vw, 44rem);
+      width: var(--li-w);
+      left: 50%; top: 50%;
+      margin-left: calc(var(--li-w) / -2);
+      margin-top: calc(var(--li-w) * -64 / 604); /* half of the 604 x 128 logo */
+      transform:
+        translate(calc(var(--intro, 0) * var(--li-dx, 0px)), calc(var(--intro, 0) * var(--li-dy, 0px)))
+        scale(calc(1 + var(--intro, 0) * (var(--li-k, 1) - 1)));
+    }
+    .li-mono {
+      left: var(--intro-x); top: var(--intro-y);
+      transform:
+        translate(calc((1 - var(--intro, 0)) * var(--li-mx, 0px)), calc((1 - var(--intro, 0)) * var(--li-my, 0px)))
+        scale(calc(1 + (1 - var(--intro, 0)) * (var(--li-mk, 1) - 1)));
+      opacity: calc((var(--intro, 0) - 0.35) / 0.3);
+    }
+    .li[data-mark='monogram'] .li-word { opacity: calc((0.65 - var(--intro, 0)) / 0.3); }
+  }
+  html[data-intro='done']:not([data-motion='off']) .li-sheet { visibility: hidden; }
+  html[data-intro='moving'] .li-sheet { pointer-events: none; }
+  /* The faded-out layer must not catch clicks. */
+  html[data-intro='start']:not([data-motion='off']) .li-mono,
+  html[data-intro='done']:not([data-motion='off']) .li[data-mark='monogram'] .li-word { visibility: hidden; }
+</style>
+
+<script>
+  const li = document.querySelector<HTMLElement>('.li');
+  if (li) {
+    const root = document.documentElement;
+    const word = li.querySelector<HTMLElement>('.li-word')!;
+    const mono = li.querySelector<HTMLElement>('.li-mono');
+    const target = li.querySelector<HTMLElement>('.li-target')!;
+    // The link wraps the logo, so the logo itself should not be a second tab stop.
+    word.querySelector('.logo')?.removeAttribute('tabindex');
+
+    let frame = 0;
+    let height = 0;
+
+    const update = () => {
+      frame = 0;
+      const off = root.dataset.motion === 'off';
+      const p = off ? 1 : Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.7)));
+      root.style.setProperty('--intro', p.toFixed(4));
+      const phase = p <= 0 ? 'start' : p >= 1 ? 'done' : 'moving';
+      if (root.dataset.intro !== phase) root.dataset.intro = phase;
+    };
+
+    // Start and end geometry; only needed on load and when the layout changes.
+    const measure = () => {
+      if (root.dataset.motion !== 'off') {
+        const w = word.offsetWidth;
+        const h = (w * 128) / 604;
+        const x = target.offsetLeft;
+        const y = target.offsetTop;
+        const tw = target.offsetWidth;
+        if (mono) {
+          // Both marks share one path for their centres and, on the way, one height.
+          const mh = mono.offsetHeight || tw;
+          const endX = x + tw / 2;
+          const endY = y + mh / 2;
+          const startX = word.offsetLeft + w / 2;
+          const startY = word.offsetTop + h / 2;
+          const k = mh / h;
+          li.style.setProperty('--li-k', String(k));
+          li.style.setProperty('--li-dx', `${endX - (w * k) / 2 - word.offsetLeft}px`);
+          li.style.setProperty('--li-dy', `${endY - mh / 2 - word.offsetTop}px`);
+          const mk = h / mh;
+          li.style.setProperty('--li-mk', String(mk));
+          li.style.setProperty('--li-mx', `${startX - (tw * mk) / 2 - x}px`);
+          li.style.setProperty('--li-my', `${startY - (mh * mk) / 2 - y}px`);
+        } else {
+          li.style.setProperty('--li-k', String(tw / w));
+          li.style.setProperty('--li-dx', `${x - word.offsetLeft}px`);
+          li.style.setProperty('--li-dy', `${y - word.offsetTop}px`);
+        }
+      }
+      height = li.offsetHeight;
+      update();
+    };
+
+    window.addEventListener('scroll', () => { frame ||= requestAnimationFrame(update); }, { passive: true });
+    window.addEventListener('resize', measure);
+    mono?.querySelector('img')?.addEventListener('load', measure);
+    window.addEventListener('themepanel:change', () => {
+      // Keep the reader's place when the reserved screen appears or disappears.
+      const before = height;
+      const y = window.scrollY;
+      const delta = li.offsetHeight - before;
+      if (delta && y > 0) window.scrollTo({ top: Math.max(0, y + delta), behavior: 'instant' });
+      measure();
+    });
+    measure();
+  }
+</script>

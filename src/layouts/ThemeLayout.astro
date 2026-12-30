@@ -1,0 +1,65 @@
+---
+// The <html> shell for theme pages: data attributes, noindex, a minimal reset
+// and the switch panel. All visual styling belongs to the theme.
+import ThemePanel from '../components/ThemePanel.astro';
+import type { Lang } from '../i18n/ui';
+import type { ThemeMeta } from '../themes/types';
+
+interface Props {
+  meta: ThemeMeta;
+  lang: Lang;
+  title: string;
+}
+const { meta, lang, title } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const options = JSON.stringify({
+  colors: meta.colorSets.map((o) => o.id),
+  fonts: meta.fontPairings.map((o) => o.id),
+  motion: ['off', 'subtle', 'full'],
+});
+---
+<!doctype html>
+<html
+  lang={lang}
+  data-theme={meta.id}
+  data-colors={meta.colorSets[0].id}
+  data-fonts={meta.fontPairings[0].id}
+  data-motion="full"
+  style="--motion: 1"
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href={`${base}favicon.png`} />
+    <title>{title}</title>
+    <script is:inline data-options={options}>
+      // Apply ?colors=&fonts=&motion= before first paint. Unknown values are ignored.
+      (function () {
+        var root = document.documentElement;
+        var allowed = JSON.parse(document.currentScript.dataset.options);
+        var query = new URLSearchParams(location.search);
+        var pick = function (key, fallback) {
+          var value = query.get(key);
+          return allowed[key].indexOf(value) > -1 ? value : fallback;
+        };
+        var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var motion = pick('motion', reduced ? 'off' : 'full');
+        root.dataset.colors = pick('colors', allowed.colors[0]);
+        root.dataset.fonts = pick('fonts', allowed.fonts[0]);
+        root.dataset.motion = motion;
+        root.style.setProperty('--motion', { off: '0', subtle: '0.5', full: '1' }[motion]);
+      })();
+    </script>
+    <style is:global>
+      :where(*, *::before, *::after) { box-sizing: border-box; }
+      :where(body) { margin: 0; }
+      :where(img, video, canvas, svg) { max-width: 100%; }
+      :where(img, video) { height: auto; }
+    </style>
+  </head>
+  <body>
+    <slot />
+    <ThemePanel meta={meta} lang={lang} />
+  </body>
+</html>

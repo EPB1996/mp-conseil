@@ -82,3 +82,41 @@ Fontsource packages for every family named in the three `tokens.md` files are in
 3. No horizontal scrolling; no text over text; focus outlines visible; the panel never covers the primary button permanently.
 4. JavaScript disabled: all content readable.
 5. `learnings.md` written: techniques that worked, pitfalls, measurements (page weight, anything about performance), ideas useful for theme 4, and "Needed from the shared parts".
+
+## As built
+
+**`LogoIntro.astro` props:** `mark?: 'wordmark' | 'monogram'` (default `'wordmark'`), `monogramSrc?: string` (required for `monogram`), `href?: string` (default `'#top'`). CSS hooks: `--intro` (0 to 1, on `<html>`; write `var(--intro, 1)`), `html[data-intro="start|moving|done"]`, and the settable `--intro-x`, `--intro-y`, `--intro-corner-width`, `--intro-mono-width`, `--intro-sheet`, `--intro-z`. The component reserves the first screen itself; see the comment at the top of the file.
+
+**Colour set and font pairing ids** (first is the default):
+
+| Theme | `data-colors` | `data-fonts` |
+|---|---|---|
+| `swiss-minimal` | `a`, `b`, `c`, `d` | `1`, `2`, `3` |
+| `alpine` | `four-seasons`, `one-day`, `glacier`, `granite` | `figtree`, `poster`, `journal` |
+| `connected-network` | `banner-night`, `graphite`, `deep-brand-blue` | `red-hat`, `sora`, `lexend` |
+
+**Font imports** (CSS family name is the package's, for example `'Inter Variable'`, `'IBM Plex Mono'`):
+
+```js
+import '@fontsource-variable/inter';
+import '@fontsource-variable/archivo';
+import '@fontsource-variable/hanken-grotesk';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource-variable/figtree';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/source-sans-3';
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/red-hat-display';
+import '@fontsource-variable/red-hat-text';
+import '@fontsource-variable/sora';
+import '@fontsource-variable/lexend';
+import '@fontsource-variable/atkinson-hyperlegible-next';
+```
+
+**Deviations and things to know:**
+
+- `meta.ts` uses a default export. `registry.ts` finds themes with `import.meta.glob` and orders them by `number`, so a new theme folder needs no registry edit.
+- Colour sets have an optional `swatches: string[]`, used only on the overview page.
+- All themes share one route, so Astro puts every theme's CSS (including `@font-face` rules) on every theme page. Font files are still only downloaded when used. Unscoped CSS in one theme would reach the others.
+- The panel lives in a shadow root, so theme CSS cannot style it.
+- `LogoIntro`: do not render a second `<Logo />` on the same page (repeated SVG ids); use `src/assets/logo.svg` as an image.

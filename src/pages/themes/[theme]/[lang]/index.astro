@@ -1,0 +1,17 @@
+---
+// One theme of the home page in one language.
+import ThemeLayout from '../../../../layouts/ThemeLayout.astro';
+import { languages, ui, type Lang } from '../../../../i18n/ui';
+import { themes, getTheme } from '../../../../themes/registry';
+
+export function getStaticPaths() {
+  return themes.flatMap(({ meta }) => Object.keys(languages).map((lang) => ({ params: { theme: meta.id, lang } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = ui[lang];
+const { meta, Home } = getTheme(Astro.params.theme!)!;
+---
+<ThemeLayout meta={meta} lang={lang} title={`${t.metaTitle} · ${meta.name}`}>
+  <Home lang={lang} t={t} />
+</ThemeLayout>

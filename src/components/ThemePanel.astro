@@ -1,0 +1,180 @@
+---
+// Floating switch panel for theme pages (see design/themes/build-contract.md).
+// Lives in a shadow root, so no theme style can reach it and none of its styles
+// leak out. Sizes are in px so a theme's root font size does not change it.
+// Theme and language are links (keeping only ?motion=); colours, fonts and
+// motion change <html> in place, update the address and dispatch
+// `themepanel:change` on window.
+import { languages, type Lang } from '../i18n/ui';
+import { themes } from '../themes/registry';
+import type { ThemeMeta } from '../themes/types';
+
+interface Props {
+  meta: ThemeMeta;
+  lang: Lang;
+}
+const { meta, lang } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+
+const groups = [
+  { name: 'colors', legend: 'Colours', options: meta.colorSets },
+  { name: 'fonts', legend: 'Fonts', options: meta.fontPairings },
+  { name: 'motion', legend: 'Motion', options: [{ id: 'off', label: 'Off' }, { id: 'subtle', label: 'Subtle' }, { id: 'full', label: 'Full' }] },
+];
+---
+<theme-panel>
+  <template shadowrootmode="open">
+    <style is:inline>
+      :host { all: initial !important; position: fixed !important; right: 16px !important; bottom: 16px !important; z-index: 2147483000 !important; }
+      *, *::before, *::after { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      .tp-root { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; font: 400 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; color: #1c2530; text-align: left; color-scheme: light; }
+      .tp-toggle { width: 60px; height: 60px; border-radius: 50%; border: 2px solid #fff; background: #1c2530; color: #fff; font: 600 13px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); }
+      .tp-panel { width: 300px; max-height: calc(100vh - 100px); overflow-y: auto; overscroll-behavior: contain; padding: 16px; background: #fff; border: 1px solid #c9d0d8; border-radius: 14px; box-shadow: 0 10px 40px rgb(0 0 0 / 0.3); }
+      .tp-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+      fieldset { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; }
+      legend, .tp-legend { display: block; padding: 0; margin: 0 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #5a6470; }
+      .tp-group { margin-top: 12px; }
+      .tp-row { display: flex; flex-wrap: wrap; gap: 6px; }
+      .tp-chip, label span { display: inline-block; padding: 5px 10px; border: 1px solid #c9d0d8; border-radius: 8px; background: #fff; color: #1c2530; font: inherit; text-decoration: none; cursor: pointer; }
+      .tp-chip:hover, label span:hover { border-color: #1c2530; }
+      a.tp-chip[aria-current], input:checked + span { background: #1c2530; border-color: #1c2530; color: #fff; }
+      label { position: relative; }
+      input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+      .tp-toggle:focus-visible, .tp-chip:focus-visible, input:focus-visible + span, .tp-url:focus-visible { outline: 3px solid #0c61c2; outline-offset: 2px; }
+      .tp-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e4e7ec; }
+      .tp-status { margin: 6px 0 0; min-height: 1.4em; color: #1f6b3a; }
+      .tp-url { width: 100%; margin-top: 6px; font: inherit; padding: 4px; }
+      @media (max-width: 479px) {
+        .tp-panel { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-height: 60vh; max-height: 60dvh; border-radius: 14px 14px 0 0; }
+        .tp-root.tp-open .tp-toggle { display: none; }
+      }
+    </style>
+    <div class="tp-root" hidden>
+      <section class="tp-panel" id="tp-panel" aria-label="Version settings" hidden>
+        <div class="tp-head">
+          <span>Try the versions</span>
+          <button type="button" class="tp-chip tp-close">Close</button>
+        </div>
+        <nav class="tp-group" aria-label="Theme">
+          <span class="tp-legend">Theme</span>
+          <div class="tp-row">
+            {themes.map((theme) => (
+              <a class="tp-chip tp-nav" href={`${base}themes/${theme.meta.id}/${lang}/`} aria-current={theme.meta.id === meta.id ? 'page' : undefined}>
+                {theme.meta.number} {theme.meta.name}
+              </a>
+            ))}
+          </div>
+        </nav>
+        <nav class="tp-group" aria-label="Language">
+          <span class="tp-legend">Language</span>
+          <div class="tp-row">
+            {Object.entries(languages).map(([l, name]) => (
+              <a class="tp-chip tp-nav" href={`${base}themes/${meta.id}/${l}/`} lang={l} hreflang={l} aria-current={l === lang ? 'true' : undefined}>{name}</a>
+            ))}
+          </div>
+        </nav>
+        {groups.map((group) => (
+          <fieldset>
+            <legend>{group.legend}</legend>
+            <div class="tp-row">
+              {group.options.map((option) => (
+                <label><input type="radio" name={group.name} value={option.id} autocomplete="off" /><span>{option.label}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div class="tp-foot">
+          <div class="tp-row">
+            <button type="button" class="tp-chip tp-copy">Copy link</button>
+            <a class="tp-chip" href={`${base}themes/`}>All versions</a>
+          </div>
+          <p class="tp-status" role="status"></p>
+          <input class="tp-url" type="text" readonly aria-label="Link to this combination" hidden />
+        </div>
+      </section>
+      <button type="button" class="tp-toggle" aria-expanded="false" aria-controls="tp-panel">Theme</button>
+    </div>
+  </template>
+</theme-panel>
+
+<script>
+  const shadow = document.querySelector('theme-panel')?.shadowRoot;
+  if (shadow) {
+    const root = document.documentElement;
+    const $ = <T extends Element = HTMLElement>(selector: string) => shadow.querySelector(selector) as unknown as T;
+    const wrap = $('.tp-root');
+    const panel = $('.tp-panel');
+    const toggle = $<HTMLButtonElement>('.tp-toggle');
+    const status = $('.tp-status');
+    const urlField = $<HTMLInputElement>('.tp-url');
+    const radios = shadow.querySelectorAll<HTMLInputElement>('input[type="radio"]');
+    const motionValue: Record<string, string> = { off: '0', subtle: '0.5', full: '1' };
+    const state = () => ({ colors: root.dataset.colors!, fonts: root.dataset.fonts!, motion: root.dataset.motion! });
+
+    const address = () => {
+      const url = new URL(location.href);
+      for (const [key, value] of Object.entries(state())) url.searchParams.set(key, value);
+      return url.href;
+    };
+
+    const sync = () => {
+      const current = state() as Record<string, string>;
+      radios.forEach((radio) => (radio.checked = current[radio.name] === radio.value));
+      // Theme and language links keep the motion setting only.
+      shadow.querySelectorAll<HTMLAnchorElement>('.tp-nav').forEach((link) => {
+        const url = new URL(link.href);
+        url.search = `?motion=${current.motion}`;
+        link.href = url.pathname + url.search;
+      });
+    };
+
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open;
+      wrap.classList.toggle('tp-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      try { sessionStorage.setItem('tp-open', open ? '1' : '0'); } catch { /* storage blocked */ }
+    };
+    const close = () => { setOpen(false); toggle.focus(); };
+
+    radios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        root.dataset[radio.name] = radio.value;
+        if (radio.name === 'motion') root.style.setProperty('--motion', motionValue[radio.value]);
+        history.replaceState(history.state, '', address());
+        status.textContent = '';
+        urlField.hidden = true;
+        sync();
+        window.dispatchEvent(new CustomEvent('themepanel:change', { detail: state() }));
+      });
+    });
+
+    $('.tp-copy').addEventListener('click', async () => {
+      const url = address();
+      try {
+        await navigator.clipboard.writeText(url);
+        status.textContent = 'Link copied';
+        setTimeout(() => (status.textContent = ''), 2500);
+      } catch {
+        // No clipboard access (for example plain http): show the link to copy by hand.
+        status.textContent = 'Copy the link below';
+        urlField.value = url;
+        urlField.hidden = false;
+        urlField.select();
+      }
+    });
+
+    toggle.addEventListener('click', () => setOpen(panel.hidden === true));
+    $('.tp-close').addEventListener('click', close);
+    shadow.addEventListener('keydown', (e) => {
+      if ((e as KeyboardEvent).key === 'Escape' && !panel.hidden) close();
+    });
+
+    let remembered = false;
+    try { remembered = sessionStorage.getItem('tp-open') === '1'; } catch { /* storage blocked */ }
+    sync();
+    wrap.hidden = false;
+    setOpen(remembered);
+    window.addEventListener('pageshow', sync);
+  }
+</script>

@@ -1,0 +1,6 @@
+/* Placeholder. The theme builder replaces this file. Keep every selector under
+   html[data-theme="swiss-minimal"]. Font import lines are listed in meta.ts. */
+html[data-theme="swiss-minimal"] body { background: #fff; color: #1c2530; font: 1rem/1.55 system-ui, sans-serif; }
+html[data-theme="swiss-minimal"] main, html[data-theme="swiss-minimal"] footer { max-width: 40rem; margin: 0 auto; padding: 1rem 1rem 5rem; }
+html[data-theme="swiss-minimal"] main { padding-top: 5rem; } /* room for the fixed corner logo */
+html[data-theme="swiss-minimal"] footer { padding-top: 0; }

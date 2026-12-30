@@ -1,0 +1,69 @@
+---
+// Plain placeholder with all shared content; the theme builder replaces it.
+// Font import lines for each pairing are listed in meta.ts.
+import Logo from '../../components/Logo.astro';
+import { contact, tagline, type Lang, type Texts } from '../../i18n/ui';
+import './theme.css';
+
+interface Props {
+  lang: Lang;
+  t: Texts;
+}
+const { t } = Astro.props;
+---
+<div style="padding: 1rem 1.25rem; width: 12.5rem">
+  <Logo />
+</div>
+
+<main>
+  <section>
+    <h1 lang="en">{tagline.join(' ')}</h1>
+    <p>{t.hero.intro}</p>
+    <p>
+      <a href={`mailto:${contact.email}`}>{t.hero.primary}</a>
+      <a href="#services">{t.hero.secondary}</a>
+    </p>
+  </section>
+
+  <section id="services">
+    <p>{t.services.eyebrow}</p>
+    <h2>{t.services.title}</h2>
+    <ol>
+      {t.services.items.map((s) => (
+        <li><h3>{s.title}</h3><p>{s.text}</p></li>
+      ))}
+    </ol>
+  </section>
+
+  <section id="approach">
+    <p>{t.approach.eyebrow}</p>
+    <h2>{t.approach.title}</h2>
+    {t.approach.items.map((p) => (
+      <div><h3>{p.title}</h3><p>{p.text}</p></div>
+    ))}
+    <ol>{t.approach.cycle.map((step) => <li>{step}</li>)}</ol>
+  </section>
+
+  <section id="about">
+    <p>{t.about.eyebrow}</p>
+    <h2>{t.about.title}</h2>
+    <p>{t.about.text}</p>
+    <p><a href={contact.linkedin} rel="noopener">{t.about.linkedin}</a></p>
+  </section>
+
+  <section id="contact">
+    <p>{t.contactSection.eyebrow}</p>
+    <h2>{t.contactSection.title}</h2>
+    <p>{t.contactSection.text}</p>
+    <p>
+      <a href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
+      <a href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <span>© {new Date().getFullYear()} MpConseil</span>
+  <a href="#">{t.footer.legal}</a>
+  <a href="#">{t.footer.privacy}</a>
+</footer>
