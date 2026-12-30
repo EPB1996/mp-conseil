@@ -1,0 +1,50 @@
+---
+// Still picture of the hero network, drawn at build time from the same data as
+// the canvas. Shown without JavaScript and with motion off.
+import { links, type Layout } from './network-data';
+
+interface Props {
+  layout: Layout;
+  class: string;
+}
+const { layout } = Astro.props;
+const W = 1000;
+const H = Math.round(W * layout.aspect);
+const at = (i: number) => ({ x: Math.round(layout.nodes[i].x * W), y: Math.round(layout.nodes[i].y * H) });
+const hub = layout.nodes.findIndex((n) => n.bright);
+// viewBox units per CSS pixel, so radii look like the canvas ones.
+const k = layout.aspect > 0.7 ? 1.55 : 2.7;
+const beams = layout.beams.map((i) => {
+  const a = at(hub);
+  const b = at(i);
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const ox = Math.round((-(b.y - a.y) / len) * 4 * k);
+  const oy = Math.round(((b.x - a.x) / len) * 4 * k);
+  return `M${a.x + ox} ${a.y + oy}L${b.x} ${b.y}L${a.x - ox} ${a.y - oy}Z`;
+});
+const id = `cn-soft-${layout.nodes.length}`;
+---
+<svg class={Astro.props.class} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id={id}>
+      <stop offset="0" class="soft" />
+      <stop offset="0.6" class="soft" stop-opacity="0.55" />
+      <stop offset="1" class="soft" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  {links(layout).map((l) => {
+    const a = at(l.a);
+    const b = at(l.b);
+    const depth = layout.nodes[l.a].depth + layout.nodes[l.b].depth;
+    const far = layout.nodes[l.a].depth === 0 || layout.nodes[l.b].depth === 0;
+    return (
+      <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} class={far ? 'far' : depth >= 3 ? 'near' : 'mid'} opacity={(l.strength * (far ? 0.2 : 0.75)).toFixed(2)} />
+    );
+  })}
+  {beams.map((d) => <path class="beam" d={d} />)}
+  {layout.nodes.map((node, i) => (
+    node.depth === 0
+      ? <circle cx={at(i).x} cy={at(i).y} r={Math.round(node.r * k * 1.4)} fill={`url(#${id})`} opacity="0.34" />
+      : <circle cx={at(i).x} cy={at(i).y} r={Math.round(node.r * k)} class={node.bright ? 'bright' : node.depth === 2 ? 'near' : 'mid'} />
+  ))}
+</svg>
