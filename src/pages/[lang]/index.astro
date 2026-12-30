@@ -19,6 +19,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
   <p>{t.tagline}</p>
   <p>{t.soon}</p>
   {showQuestionnaire && <p><a class="mom" href={`${base}questionnaire/`}>Mom click here</a></p>}
+  {showQuestionnaire && <p><a href={`${base}palette/`}>Colour palette</a></p>}
 </Base>
 
 <style>

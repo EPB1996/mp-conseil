@@ -1,0 +1,26 @@
+/* MpConseil colour palette — first version.
+   Sources: the original logo (grey and blue) and the LinkedIn banner video
+   (src/assets/linkedin-banner.mp4), whose frames were sampled for the
+   dark-to-light blue range. Preview: /palette/ on the staging site. */
+:root {
+  /* From the logo */
+  --brand-blue: #0c61c2;  /* the "p"; links, buttons, accents on light backgrounds */
+  --brand-grey: #666666;  /* the lettering; headings and secondary text on light */
+
+  /* From the LinkedIn banner, darkest to lightest */
+  --night:  #050c13;      /* banner's left edge; darkest background */
+  --navy:   #0d1f38;      /* banner's main tone; dark section background */
+  --deep:   #18365a;      /* gradient end, cards on dark */
+  --steel:  #3d6488;      /* blurred lines; borders and muted text on dark */
+  --signal: #42a0d2;      /* the connecting lines; accents on dark */
+  --sky:    #68b7d9;      /* the nodes; highlights and links on dark */
+  --glow:   #9cf0fc;      /* brightest node cores; sparing use only */
+
+  /* Neutrals */
+  --ink:   #1c2530;       /* body text on light */
+  --paper: #f5f7fa;       /* soft light background */
+  --white: #ffffff;
+
+  /* Ready-made gradient, as in the banner */
+  --gradient-night: linear-gradient(100deg, var(--night) 0%, var(--navy) 55%, var(--deep) 100%);
+}
