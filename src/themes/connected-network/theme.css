@@ -450,17 +450,24 @@ html[data-theme="connected-network"] .cn-step-text { margin: 0; max-width: 17rem
 }
 /* Upper labels sit above their node, lower labels below, so the loop stays clear. */
 html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 2) { flex-direction: column-reverse; }
-/* Wide screens: the four steps in one line, with one return line over them. */
+/* Wide screens: the four steps in one line. Each text stands above its dot,
+   the name below it, and one return line runs round under the names. */
 @media (min-width: 60rem) {
   html[data-theme="connected-network"] .cn-cycle {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-areas: none;
     column-gap: 1.5rem;
-    max-width: 68rem;
-    margin-top: clamp(11rem, 18vw, 15rem);
+    max-width: 62rem;
+    margin: clamp(15rem, 24vw, 20rem) auto 7.5rem;
   }
-  html[data-theme="connected-network"] .cn-cycle li:nth-child(n) { grid-area: auto; flex-direction: column; }
-  html[data-theme="connected-network"] .cn-step-text { max-width: 15rem; }
+  html[data-theme="connected-network"] .cn-cycle li:nth-child(n) {
+    grid-area: auto;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    justify-items: center;
+    row-gap: 1.45rem;
+  }
+  html[data-theme="connected-network"] .cn-step-text { order: -1; align-self: end; max-width: 14.5rem; }
 }
 /* Without the script there is no drawn line: a plain ring joins the four. */
 html[data-theme="connected-network"]:not(.cn-js) .cn-cycle { position: relative; }
