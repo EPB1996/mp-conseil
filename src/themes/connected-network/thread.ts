@@ -135,7 +135,7 @@ export function createThread(wrap: HTMLElement) {
         return [node, best * STEP];
       }),
     );
-    slowCrossing(samples, service);
+    slowCrossing(samples, service, wrap.querySelector('.cn-wire')!.getBoundingClientRect().bottom - base.top);
     buildLoop(cycle);
     aim();
     if (!animate) drawn = goal;
@@ -145,24 +145,31 @@ export function createThread(wrap: HTMLElement) {
 
   /**
    * The five service dots sit on one row, so without this the line would cross
-   * the whole row in one small scroll. Here the crossing is spread over a
-   * stretch of scrolling, with a short pause after each dot (a checkpoint).
+   * the whole row in one small scroll. Here the crossing starts as soon as all
+   * five cards are on screen and is spread over a short stretch of scrolling,
+   * with a brief pause after each dot, so it is across while the section's
+   * title is still in view.
    * Only depths[] changes: for each sample, how far the reader must have
-   * scrolled before the line may reach it.
+   * scrolled (as the page's 72% line) before the line may reach it.
    */
-  function slowCrossing(samples: Point[], service: Point[]) {
+  function slowCrossing(samples: Point[], service: Point[], cardsBottom: number) {
     if (Math.abs(service[4].y - service[0].y) > 140) return; // stacked (narrow screens): already paced by scrolling
     const at = [0, 1, 2, 3, 4].map((i) => lengths.get(wrap.querySelector<HTMLElement>(`[data-node="service-${i}"]`)!) ?? 0);
     const from = Math.max(0, at[0] - 160);
     const to = Math.min(total, at[4] + 40);
     if (to <= from) return;
-    const stretch = window.innerHeight * 0.42; // scrolling the whole crossing takes
-    const pause = 26; // scrolling held at each dot
+    const vh = window.innerHeight;
+    // All five cards are in view when the screen's bottom edge has passed them;
+    // the 72% line is then 28% of the screen higher. Never later than the dots' own height.
+    const start = Math.min(service[0].y, cardsBottom + 16 - vh * 0.28);
+    const stretch = vh * 0.2; // scrolling the whole crossing takes
+    const pause = 8; // scrolling held at each dot
     const rate = Math.max(0, stretch - pause * 5) / (to - from);
     let reached = -Infinity;
     depths = samples.map((p, i) => {
       const s = i * STEP;
-      let need = Math.max(reached, p.y);
+      // The run down to the row may finish early, so the crossing can begin at `start`.
+      let need = Math.max(reached, s <= to ? Math.min(p.y, start) : p.y);
       if (s > from && s <= to) need = Math.max(need, reached + rate * STEP);
       if (at.some((dot) => dot + STEP === s)) need += pause;
       reached = need;
