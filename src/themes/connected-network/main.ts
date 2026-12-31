@@ -18,6 +18,7 @@ function init() {
   network.onFrame(thread.step);
   // Wide screens: the line's edge runs are drawn through the floating side network.
   network.setRails(thread.rails);
+  network.setAnchors(thread.anchors);
   const column = wrap.querySelector<HTMLElement>('.cn-wire')!;
   network.setMargin(() => column.getBoundingClientRect().left - 16);
 

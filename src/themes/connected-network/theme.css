@@ -251,9 +251,6 @@ html[data-theme="connected-network"] .cn-ring.is-lit circle.entry { fill: var(--
   /* The line ends in the ring, so the dot above the closing block is not needed. */
   html.cn-js[data-theme="connected-network"] .cn-converge { display: none; }
 }
-/* The droplet: a short bright piece where the line has got to. The line behind it stays quiet. */
-html[data-theme="connected-network"] .cn-thread path.cn-drop { stroke: var(--glow); stroke-width: 3; opacity: 0; transition: opacity 300ms; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--glow) 70%, transparent)); }
-html.cn-live[data-theme="connected-network"]:not([data-motion="off"]) .cn-thread-line { opacity: 0.6; }
 /* Arrival at a section dot: one small ripple from the dot, and a soft bump of its card. */
 html[data-theme="connected-network"] .cn-dot.is-ripple { outline: 1.5px solid var(--glow); animation: cn-ripple 1200ms ease-out both; }
 html[data-theme="connected-network"] li.is-ripple > :is(.cn-plate, .cn-step) { animation: cn-bump 900ms ease-out; }

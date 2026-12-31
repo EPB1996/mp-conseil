@@ -10,9 +10,7 @@
 //                 SVG. They are reported through rails() and drawn by the
 //                 canvas (network.ts) from node to node through the floating
 //                 side network. The SVG path has gaps there.
-//   droplet       only a short bright piece marks where the line has got to;
-//                 the line behind it stays quiet.
-//   section dots  the droplet slows down near each dot and the dot gives one
+//   section dots  the line slows down near each dot and the dot gives one
 //                 small ripple when it arrives.
 //   closing ring  nodes round the contact block. They close in as the block
 //                 scrolls into view (scroll position only), and the line ends
@@ -37,12 +35,21 @@ interface Rail {
 }
 export interface RailNow {
   x: number;
-  /** Viewport y of the run's top and of its end (the end may be below the screen). */
+  /** Viewport y of the run's top and of its end (either may be off screen). */
   top: number;
   end: number;
   /** 0 to 1: how far the line has travelled down this run. */
   f: number;
   left: boolean;
+  /** Viewport y the line may not be drawn above (the fixed corner logo), or null. */
+  clip: number | null;
+  /** The run starts at the fixed logo, so its side network floats while the line comes down it. */
+  floating: boolean;
+}
+/** Scroll positions from which each side network moves with the page (null: it always floats). */
+export interface Anchors {
+  left: number | null;
+  right: number | null;
 }
 interface RingNode extends Point {
   /** Unit vector away from the centre and how far out the node starts. */
@@ -80,11 +87,8 @@ export function createThread(wrap: HTMLElement) {
   ringGroup.setAttribute('class', 'cn-ring');
   svg.insertBefore(ringGroup, path);
 
-  const drop = document.createElementNS(SVG, 'path');
-  drop.setAttribute('class', 'cn-drop');
-  svg.append(drop);
   let rails: Rail[] = [];
-  /** Path lengths of the visible section dots: the droplet slows down there. */
+  /** Path lengths of the visible section dots: the line slows down there. */
   let stops: number[] = [];
   let left0 = 0; // viewport x of the wrapper
   let ring: RingNode[] = [];
@@ -200,7 +204,6 @@ export function createThread(wrap: HTMLElement) {
       d = rounded(dedupe(points));
     }
     path.setAttribute('d', d);
-    drop.setAttribute('d', d);
 
     total = path.getTotalLength();
     depths = [];
@@ -323,13 +326,26 @@ export function createThread(wrap: HTMLElement) {
     const off = origin - window.scrollY;
     return rails
       .filter((r) => drawn >= r.at - 2)
-      .map((r) => ({
+      .map((r, i) => ({
         x: r.x + left0,
-        top: r.left && pinned !== null ? Math.max(r.y0 + off, pinned) : Math.max(r.y0 + off, -30),
+        top: r.y0 + off,
         end: r.y1 + off,
         f: Math.min(1, Math.max(0, (limit - r.y0) / Math.max(1, r.y1 - r.y0))),
         left: r.left,
+        clip: r.left ? pinned : null,
+        floating: i === 0 && pinned !== null,
       }));
+  }
+
+  /**
+   * When each side network lets go of the screen and moves with the page:
+   * the left one once the line has come down it and turns in to the first
+   * section, the right one when the line arrives on that side.
+   */
+  function anchorsNow(): Anchors {
+    if (!animate || rails.length < 2) return { left: null, right: null };
+    const hold = origin - window.innerHeight * 0.72;
+    return { left: pinned === null ? 0 : rails[0].y1 + hold, right: rails[1].y0 + hold };
   }
 
   /** The fourth side of the cycle (back to Definition), arrowheads and the pulse. */
@@ -374,14 +390,6 @@ export function createThread(wrap: HTMLElement) {
 
   function paint(arriving = false) {
     path.style.strokeDasharray = animate ? `${drawn} ${total + 1}` : 'none';
-    // The droplet: a short bright piece at the end of what is drawn. While the
-    // line is travelling down an edge run, the canvas shows it instead.
-    const onRail = railsNow().some((r) => r.f < 1 && rails.some((own) => Math.abs(own.at - drawn) < 3 && own.left === r.left));
-    const length = Math.min(170, Math.max(90, window.innerHeight * 0.16));
-    const from = Math.max(0, drawn - length);
-    drop.style.strokeDasharray = `0 ${from} ${drawn - from} ${total + 1}`;
-    drop.style.opacity = animate && !onRail && drawn > 1 ? '1' : '0';
-
     let current: HTMLElement | null = null;
     let currentAt = -1;
     const fresh: HTMLElement[] = [];
@@ -409,6 +417,7 @@ export function createThread(wrap: HTMLElement) {
     },
     /** The edge runs as they are on screen now (wide screens, motion on). */
     rails: railsNow,
+    anchors: anchorsNow,
     /** Called once per animation frame: the line eases towards its goal. */
     step(dt: number) {
       clip();
