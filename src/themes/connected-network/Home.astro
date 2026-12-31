@@ -118,12 +118,15 @@ const faces = [pierre, yvonne];
       </div>
     </section>
 
-    {/* Founder and owner: the page's line runs from one to the other. */}
-    <section class="cn-people" id="people">
+    {/* The page closes with the firm, its two people and the way to reach them.
+        The line runs from the founder through the mark to the owner, round the
+        outside and up into the dot beside the email button. */}
+    <section class="cn-about" id="contact">
       <div class="cn-inner">
-        <header class="cn-head cn-reveal">
-          <p class="cn-eyebrow">{t.people.eyebrow}</p>
-          <h2>{t.people.title}</h2>
+        <header class="cn-head cn-about-text cn-reveal">
+          <p class="cn-eyebrow">{t.contactSection.eyebrow}</p>
+          <h2>{t.about.title}</h2>
+          <p>{t.about.text}</p>
         </header>
         <ul class="cn-duo">
           {t.people.items.map((person, i) => (
@@ -139,28 +142,15 @@ const faces = [pierre, yvonne];
               </div>
             </li>
           ))}
+          <li class="cn-between cn-reveal" aria-hidden="true">
+            <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
+          </li>
         </ul>
-      </div>
-    </section>
-
-    {/* About closes the page: the line ends at the dot beside the email button. */}
-    <section class="cn-about" id="contact">
-      <div class="cn-inner">
-        <div class="cn-about-text">
-          <div class="cn-reveal">
-            <p class="cn-eyebrow">{t.contactSection.eyebrow}</p>
-            <h2>{t.about.title}</h2>
-            <p>{t.about.text}</p>
-          </div>
-          <p class="cn-actions cn-reach">
-            <span class="cn-dot" data-node="contact" aria-hidden="true"></span>
-            <a class="cn-btn cn-btn-fill" href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
-            <a class="cn-btn" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
-          </p>
-        </div>
-        <div class="cn-about-art cn-reveal" aria-hidden="true">
-          <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
-        </div>
+        <p class="cn-actions cn-reach">
+          <span class="cn-dot" data-node="contact" aria-hidden="true"></span>
+          <a class="cn-btn cn-btn-fill" href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
+          <a class="cn-btn" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+        </p>
       </div>
     </section>
   </main>

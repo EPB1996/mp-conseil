@@ -177,7 +177,7 @@ html[data-theme="connected-network"][data-intro]:not([data-motion="off"]) .cn-to
 /* The dark monogram's blue "p" is too weak on brand blue: reversed colours there.
    Only once docked, because the arrival sheet is white. */
 html[data-theme="connected-network"][data-colors="deep-brand-blue"][data-intro="done"] { --intro-mono-image: url('./assets/monogram-reversed.svg'); }
-html[data-theme="connected-network"][data-colors="deep-brand-blue"] .cn-about-art img { content: url('./assets/monogram-reversed.svg'); }
+html[data-theme="connected-network"][data-colors="deep-brand-blue"] .cn-between img { content: url('./assets/monogram-reversed.svg'); }
 
 html[data-theme="connected-network"] .cn-canvas {
   display: none;
@@ -517,18 +517,28 @@ html[data-theme="connected-network"] .cn-duo p:not(.cn-role) { color: var(--text
 }
 
 /* ---------- About ---------- */
-html[data-theme="connected-network"] .cn-about .cn-inner { display: grid; gap: 2rem; align-items: center; }
 /* No card: plain text on the background, like the Approach section. */
-html[data-theme="connected-network"] .cn-about-text .cn-reveal > p:not(.cn-eyebrow) { color: var(--text-muted); max-width: 34rem; }
-/* The closing row: the line's last dot, then the two ways to get in touch. */
-html[data-theme="connected-network"] .cn-reach { align-items: center; margin-top: 2rem; }
-html[data-theme="connected-network"] .cn-reach .cn-dot { flex: none; margin-right: 0.35rem; }
-html[data-theme="connected-network"] .cn-about-text > :last-child { margin-bottom: 0; }
-html[data-theme="connected-network"] .cn-about-art { position: relative; aspect-ratio: 400 / 320; width: 100%; max-width: 28rem; margin-inline: auto; }
-html[data-theme="connected-network"] .cn-about-art img { position: absolute; left: 22%; top: 18%; width: 56%; height: auto; }
-@media (min-width: 52rem) {
-  html[data-theme="connected-network"] .cn-about .cn-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html[data-theme="connected-network"] .cn-about-text { display: block; margin-bottom: 3.5rem; }
+html[data-theme="connected-network"] .cn-about-text h2 { margin-bottom: 1rem; }
+html[data-theme="connected-network"] .cn-about-text > p:not(.cn-eyebrow) { color: var(--text-muted); max-width: 34rem; margin-bottom: 0; }
+/* The mark stands between the two, resting on the line that joins them. */
+html[data-theme="connected-network"] .cn-duo .cn-between { display: none; }
+@media (min-width: 64rem) {
+  html[data-theme="connected-network"] .cn-duo { position: relative; }
+  html[data-theme="connected-network"] .cn-duo .cn-between {
+    --w: clamp(6rem, 9vw, 7.5rem);
+    display: block;
+    position: absolute;
+    width: var(--w);
+    left: calc(50% - var(--w) / 2);
+    /* Bottom edge just above the line through the two dots. */
+    top: calc(clamp(11.5rem, 21vw, 15.5rem) * 4 / 3 - 1.1rem - var(--w) * 508 / 640);
+  }
+  html[data-theme="connected-network"] .cn-between img { display: block; width: 100%; height: auto; }
 }
+/* The closing row: the line's last dot, then the two ways to get in touch. */
+html[data-theme="connected-network"] .cn-reach { align-items: center; justify-content: center; margin: 4rem 0 0; }
+html[data-theme="connected-network"] .cn-reach .cn-dot { flex: none; margin-right: 0.35rem; }
 
 /* ---------- Contact ---------- */
 html[data-theme="connected-network"] .cn-contact { text-align: center; padding-top: 2rem; }
