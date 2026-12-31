@@ -358,7 +358,10 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
             });
             const leg = d - ring.r;
             const far = next >= 0 && best < reach ? best : 0;
-            const t = ((clock * (0.1 + k * 0.013) + k * 0.31 + side * 0.17) % 1) * (leg + far);
+            // Two links carry light outwards; the middle one brings it back in
+            // from the network to the portrait.
+            const phase = (clock * (0.1 + k * 0.013) + k * 0.31 + side * 0.17) % 1;
+            const t = (k === 1 ? 1 - phase : phase) * (leg + far);
             if (t < leg) {
               const f = (ring.r + t) / d;
               spark(ring.x + (p.x - ring.x) * f, ring.y + (p.y - ring.y) * f, 10, 0.7);
