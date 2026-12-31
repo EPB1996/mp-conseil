@@ -86,10 +86,11 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     // under it on narrow ones) and joins the page when the section gets there.
     const rest = layout === WIDE ? (height - rect.height) / 2 : height * 0.56;
     const top = Math.min(rect.top, rest);
-    // The spread to the edges begins soon after the section has settled and
-    // takes a long stretch of scrolling.
-    const raw = Math.min(1, Math.max(0, (height * 0.1 - rect.top) / Math.max(1, rect.height * 1.5)));
-    const mix = raw * raw * (3 - 2 * raw); // smoothstep
+    // The spread to the edges begins with the very first scroll, slowly, and is
+    // complete a little after the opening section has left the top of the screen.
+    const end = rect.top + window.scrollY - height * 0.1 + rect.height * 1.2;
+    const raw = Math.min(1, Math.max(0, window.scrollY / Math.max(1, end)));
+    const mix = Math.pow(raw, 1.6); // gentle at first, then quicker
     const amount = motion === 'subtle' ? 0.5 : 1;
 
     const points = layout.nodes.map((node, i) => {
