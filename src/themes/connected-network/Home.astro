@@ -119,13 +119,9 @@ const faces = [pierre, yvonne];
     </section>
 
     {/* The page closes with the firm, its two people and the way to reach them.
-        The line runs from the founder through the mark to the owner, round the
-        outside and up into the dot beside the email button. */}
+        The line runs from the founder to the owner, round the outside and up
+        into the dot beside the email button; the mark stands below the two. */}
     <section class="cn-about" id="contact">
-      {/* Trial layouts for the closing text: ?closing=a|b|c (to be removed once one is chosen). */}
-      <script is:inline>
-        document.currentScript.parentElement.dataset.closing = new URLSearchParams(location.search).get('closing') || '';
-      </script>
       <div class="cn-inner">
         <header class="cn-head cn-about-text cn-reveal">
           <p class="cn-eyebrow">{t.contactSection.eyebrow}</p>
@@ -146,11 +142,10 @@ const faces = [pierre, yvonne];
               </div>
             </li>
           ))}
-          <li class="cn-between cn-reveal" aria-hidden="true">
+          <li class="cn-mark cn-reveal" aria-hidden="true">
             <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
           </li>
         </ul>
-        <p class="cn-about-late cn-reveal">{t.about.text}</p>
         <p class="cn-actions cn-reach">
           <span class="cn-dot" data-node="contact" aria-hidden="true"></span>
           <a class="cn-btn cn-btn-fill" href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
