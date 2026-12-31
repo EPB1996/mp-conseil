@@ -291,7 +291,9 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       const stops = [y, closing.mark.top - 14, closing.mark.bottom + 12, closing.end.y - 10];
       const first = Math.max(0, stops[1] - stops[0]);
       const second = Math.max(0, stops[3] - stops[2]);
-      const grown = Math.min(1, Math.max(0, (height * 0.97 - closing.end.y) / (height * 0.2))) * (first + second);
+      // Quick: it starts as the end point comes into view and has arrived a few
+      // scrolls later, while both portraits are still on screen.
+      const grown = Math.min(1, Math.max(0, (height * 1.08 - closing.end.y) / (height * 0.17))) * (first + second);
       ctx.strokeStyle = colour.accent;
       ctx.lineWidth = 1.8;
       ctx.globalAlpha = 0.9 * near;
@@ -325,6 +327,46 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
           else py = stops[2] + (at - half - first);
           ctx.globalAlpha = 0.9;
           ctx.drawImage(sprites.halo, px - 11, py - 11, 22, 22);
+        });
+        // Smaller lights answer: back up from the end point to each portrait, and
+        // from each portrait out along its links into the rest of the network.
+        const spark = (x: number, y: number, size: number, alpha: number) => {
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(sprites.halo, x - size / 2, y - size / 2, size, size);
+        };
+        [0, 1].forEach((side) => {
+          const at = (1 - ((clock * 0.12 + side * 0.5 + 0.27) % 1)) * whole;
+          let px = mid;
+          let py = y;
+          if (at < half) px = side === 0 ? a.x + a.r + at : b.x - b.r - at;
+          else if (at < half + first) py = stops[0] + (at - half);
+          else py = stops[2] + (at - half - first);
+          spark(px, py, 12, 0.75);
+        });
+        closing.rings.forEach((ring, side) => {
+          tied![side].forEach((i, k) => {
+            const p = points[i];
+            const d = Math.hypot(p.x - ring.x, p.y - ring.y) || 1;
+            // Onwards from the tied node to the nearest other node on its side.
+            let next = -1;
+            let best = Infinity;
+            points.forEach((q, j) => {
+              if (j === i || layout.nodes[j].depth === 0 || tied![side].includes(j) || q.x < width / 2 !== (side === 0)) return;
+              const dq = Math.hypot(q.x - p.x, q.y - p.y);
+              if (dq < best) [best, next] = [dq, j];
+            });
+            const leg = d - ring.r;
+            const far = next >= 0 && best < reach ? best : 0;
+            const t = ((clock * (0.1 + k * 0.013) + k * 0.31 + side * 0.17) % 1) * (leg + far);
+            if (t < leg) {
+              const f = (ring.r + t) / d;
+              spark(ring.x + (p.x - ring.x) * f, ring.y + (p.y - ring.y) * f, 10, 0.7);
+            } else {
+              const q = points[next];
+              const f = (t - leg) / far;
+              spark(p.x + (q.x - p.x) * f, p.y + (q.y - p.y) * f, 8, 0.55 * (1 - f * 0.6));
+            }
+          });
         });
       }
     } else if (getClosing && layout !== WIDE) {

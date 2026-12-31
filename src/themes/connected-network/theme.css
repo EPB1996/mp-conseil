@@ -466,7 +466,8 @@ html[data-theme="connected-network"] .cn-duo {
   max-width: 56rem;
 }
 html[data-theme="connected-network"] .cn-duo li { display: flex; flex-direction: column; align-items: center; text-align: center; }
-html[data-theme="connected-network"] .cn-duo { --d: clamp(11.5rem, 21vw, 15.5rem); }
+/* Smaller on low screens, so the two and the email button fit in one view. */
+html[data-theme="connected-network"] .cn-duo { --d: max(9.5rem, min(clamp(11.5rem, 21vw, 15.5rem), 27svh)); }
 html[data-theme="connected-network"] .cn-face {
   position: relative;
   width: var(--d);
@@ -518,12 +519,12 @@ html[data-theme="connected-network"] .cn-about-text > p:not(.cn-eyebrow) { color
 html[data-theme="connected-network"] .cn-duo .cn-mark {
   display: block;
   grid-column: 1 / -1;
-  width: clamp(6.5rem, 10vw, 8.5rem);
-  margin: 4.5rem auto 0;
+  width: clamp(5.5rem, 8vw, 6.75rem);
+  margin: 2.75rem auto 0;
 }
 html[data-theme="connected-network"] .cn-mark img { display: block; width: 100%; height: auto; }
 /* The closing row: the line's last dot, then the two ways to get in touch. */
-html[data-theme="connected-network"] .cn-end { margin: 3.25rem auto 0; }
+html[data-theme="connected-network"] .cn-end { margin: 2.25rem auto 0; }
 html[data-theme="connected-network"] .cn-reach { align-items: center; justify-content: center; margin: 1.25rem 0 0; }
 
 /* ---------- Contact ---------- */
