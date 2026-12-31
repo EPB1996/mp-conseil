@@ -301,6 +301,10 @@ html[data-theme="alpine"] .al-top {
 }
 /* with script and motion it stays; without, it scrolls away like the static logo */
 html[data-theme="alpine"][data-intro]:not([data-motion="off"]) .al-top { position: fixed; }
+/* The menu and the languages arrive only once the logo has settled in its corner.
+   Keyboard focus shows them at once. */
+html[data-theme="alpine"][data-intro]:not([data-motion="off"]) .al-top:not(:focus-within) { opacity: calc((var(--intro, 1) - 0.9) / 0.1); }
+html[data-theme="alpine"][data-intro]:not([data-intro="done"]):not([data-motion="off"]) .al-top:not(:focus-within) nav { pointer-events: none; }
 html[data-theme="alpine"] .al-top nav { display: flex; pointer-events: auto; }
 html[data-theme="alpine"] .al-menu { grid-column: 2; column-gap: clamp(1rem, 2.4vw, 2.25rem); }
 html[data-theme="alpine"] .al-langs { grid-column: 3; justify-self: end; column-gap: 0.9rem; font-size: 0.9375rem; }
@@ -424,7 +428,6 @@ html[data-theme="alpine"] .al-footer a:focus-visible { outline-color: #fff; }
   html[data-theme="alpine"] .al-langs { grid-area: 1 / 1; }
   html[data-theme="alpine"] .al-menu { grid-area: 2 / 1; justify-self: center; }
   /* the logo crosses this line on its way to the corner: make room for it */
-  html[data-theme="alpine"] .al-menu:not(:focus-within) { opacity: max(1 - var(--intro, 1) * 4, var(--intro, 1) * 10 - 9); }
   /* show a little more of the left, so the blue summit is not at the very edge */
   html[data-theme="alpine"] .al-scene svg { width: calc(100% + 6rem); }
   /* the logo stands right above; no need to repeat the mark */
