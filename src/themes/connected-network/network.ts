@@ -45,7 +45,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
    * rearranges. The right side reaches further into the page (titles sit on
    * the left); the left side stays close to its edge.
    */
-  function rightSet(k: number) {
+  function rightSet(k: number, last = false) {
     if (k === 0) return edges;
     if (!rightSets[k]) {
       const rand = seeded(100 + k * 17);
@@ -57,7 +57,9 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       const rows = new Map([...shuffle(true), ...shuffle(false)]);
       rightSets[k] = edges.map((e, i) => {
         const y = (rows.get(i) ?? 0) + rand() * 0.11;
-        return e.x < 0.5 ? { x: 0.02 + rand() * 0.13, y } : { x: 1 - (0.03 + rand() * 0.27), y };
+        // The last section has the large monogram on its right: stay in the strip beside it.
+        const reach = last ? 0.02 + rand() * 0.1 : 0.03 + rand() * 0.27;
+        return e.x < 0.5 ? { x: 0.02 + rand() * 0.13, y } : { x: 1 - reach, y };
       });
     }
     return rightSets[k];
@@ -135,12 +137,12 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       const tops = getSections();
       const centre = window.scrollY + height * 0.5;
       const passed = tops.filter((y) => y <= centre).length;
-      from = rightSet(passed);
+      from = rightSet(passed, passed === tops.length);
       if (passed < tops.length) {
         const span = height * 0.55;
         const t = Math.min(1, Math.max(0, (centre - (tops[passed] - span)) / span));
         blend = t * t * (3 - 2 * t);
-        to = rightSet(passed + 1);
+        to = rightSet(passed + 1, passed + 1 === tops.length);
       } else {
         to = from;
       }
