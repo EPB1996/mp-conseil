@@ -81,7 +81,6 @@ export function createThread(wrap: HTMLElement) {
     const at = (name: string) => centre(wrap.querySelector(`[data-node="${name}"]`)!, base);
     const service = [0, 1, 2, 3, 4].map((i) => at(`service-${i}`));
     const cycle = [0, 1, 2, 3].map((i) => at(`cycle-${i}`));
-    const contact = at('contact');
     const start = logoPoint(base);
     const rail = start.x;
     const wide = window.matchMedia('(min-width: 64rem)').matches;
@@ -94,24 +93,8 @@ export function createThread(wrap: HTMLElement) {
       const right = base.width - rail;
       points.push({ x: right, y: service[4].y }, { x: right, y: above }, { x: side, y: above });
     }
-    points.push(
-      { x: side, y: cycle[0].y },
-      ...cycle,
-      { x: side, y: cycle[3].y },
-      { x: side, y: cycle[3].y + 72 },
-      { x: rail, y: cycle[3].y + 72 },
-    );
-    if (wide) {
-      // From the founder to the owner, down the far side, under the closing
-      // block and up into the last dot, beside the email button.
-      const person = [0, 1].map((i) => at(`person-${i}`));
-      const right = base.width - rail;
-      const under = Math.max(contact.y + 60, wrap.querySelector('.cn-about .cn-inner')!.getBoundingClientRect().bottom - base.top + 36);
-      points.push({ x: rail, y: person[0].y }, ...person, { x: right, y: person[1].y }, { x: right, y: under }, { x: contact.x, y: under }, contact);
-    } else {
-      // In from the edge to the last dot, beside the email button.
-      points.push({ x: rail, y: contact.y }, contact);
-    }
+    // The line ends in the cycle; from there on the network carries the page.
+    points.push({ x: side, y: cycle[0].y }, ...cycle);
     // Drop repeated points (on narrow screens the side is the rail itself).
     for (let i = points.length - 1; i > 0; i--) {
       if (Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y) < 1) points.splice(i, 1);

@@ -495,8 +495,6 @@ html[data-theme="connected-network"] .cn-face img {
     radial-gradient(circle calc(var(--d) / 2 - 5px) at 50% calc(100% - var(--d) / 2 + 5px), #000 99%, transparent 100%),
     linear-gradient(#000 0 0) top / 100% 48% no-repeat;
 }
-/* The dot sits on the ring's lowest point; the line passes through both. */
-html[data-theme="connected-network"] .cn-duo .cn-dot { margin-top: calc(var(--node-size) / -2); position: relative; }
 html[data-theme="connected-network"] .cn-duo h3 { margin: 1.4rem 0 0.15rem; font-size: 1.45rem; }
 html[data-theme="connected-network"] .cn-role {
   margin-bottom: 0.8rem;
@@ -510,10 +508,6 @@ html[data-theme="connected-network"] .cn-role {
 html[data-theme="connected-network"] .cn-duo p:not(.cn-role) { color: var(--text-muted); max-width: 22rem; margin: 0 auto; }
 @media (min-width: 44rem) {
   html[data-theme="connected-network"] .cn-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
-}
-/* The line only visits the two on wide screens. */
-@media (max-width: 63.99rem) {
-  html[data-theme="connected-network"] .cn-duo .cn-dot { display: none; }
 }
 
 /* ---------- About ---------- */
@@ -529,8 +523,8 @@ html[data-theme="connected-network"] .cn-duo .cn-mark {
 }
 html[data-theme="connected-network"] .cn-mark img { display: block; width: 100%; height: auto; }
 /* The closing row: the line's last dot, then the two ways to get in touch. */
-html[data-theme="connected-network"] .cn-reach { align-items: center; justify-content: center; margin: 2.5rem 0 0; }
-html[data-theme="connected-network"] .cn-reach .cn-dot { flex: none; margin-right: 0.35rem; }
+html[data-theme="connected-network"] .cn-end { margin: 3.25rem auto 0; }
+html[data-theme="connected-network"] .cn-reach { align-items: center; justify-content: center; margin: 1.25rem 0 0; }
 
 /* ---------- Contact ---------- */
 html[data-theme="connected-network"] .cn-contact { text-align: center; padding-top: 2rem; }

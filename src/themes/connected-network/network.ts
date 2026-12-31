@@ -16,6 +16,20 @@ import { WIDE, NARROW, ambient, seeded, type Layout } from './network-data';
 
 export type Motion = 'off' | 'subtle' | 'full';
 
+interface Ring {
+  x: number;
+  y: number;
+  r: number;
+}
+/** The closing block, in viewport coordinates: two rings, the mark between bond and end point. */
+export interface Closing {
+  rings: [Ring, Ring];
+  mark: { top: number; bottom: number };
+  end: { x: number; y: number };
+  /** Called every frame: has the lead reached the end point? */
+  arrived: (on: boolean) => void;
+}
+
 const MAX_DPR = 2;
 const SPRITE = 128;
 
@@ -37,7 +51,24 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
   let lastScroll = window.scrollY;
   let skip = false;
   let getSections: (() => number[]) | null = null;
-  let getAnchors: (() => { x: number; y: number; r: number }[]) | null = null;
+  let getClosing: (() => Closing | null) | null = null;
+  /** Per ring: the network nodes that stay with it (indices), chosen once per layout. */
+  let tied: number[][] | null = null;
+  // Where the tied nodes sit around their ring, in ring radii: different
+  // lengths on each side, all clear of the name and text under the ring.
+  const AROUND = [
+    [
+      { x: -1.75, y: -1.15 },
+      { x: -3.2, y: 0.05 },
+      { x: -2.3, y: 1.4 },
+    ],
+    [
+      { x: 2.45, y: -1.3 },
+      { x: 1.8, y: 0.35 },
+      { x: 3.3, y: 1.05 },
+    ],
+  ];
+
   /** Arrangements of the ambient nodes, one per section passed (index 0: the first one). */
   const rightSets: { x: number; y: number }[][] = [];
 
@@ -108,6 +139,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       layout = next;
       edges = ambient(layout.nodes.length);
       rightSets.length = 0;
+      tied = null;
     }
   }
 
@@ -138,12 +170,14 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     let blend = 0;
     if (layout === WIDE && getSections) {
       const tops = getSections();
-      const centre = window.scrollY + height * 0.5;
-      const passed = tops.filter((y) => y <= centre).length;
+      // The last change waits: both sides hold through the Approach section and
+      // only rearrange once the closing block is well on screen.
+      const line = (k: number) => window.scrollY + height * (k === tops.length - 1 ? 0.32 : 0.5);
+      const passed = tops.filter((y, k) => y <= line(k)).length;
       from = rightSet(passed, passed === tops.length);
       if (passed < tops.length) {
-        const span = height * 0.55;
-        const t = Math.min(1, Math.max(0, (centre - (tops[passed] - span)) / span));
+        const span = height * (passed === tops.length - 1 ? 0.42 : 0.55);
+        const t = Math.min(1, Math.max(0, (line(passed) - (tops[passed] - span)) / span));
         blend = t * t * (3 - 2 * t);
         to = rightSet(passed + 1, passed + 1 === tops.length);
       } else {
@@ -166,6 +200,31 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
         y: fy + (ey * height - fy) * mix + Math.cos(t * 0.83 + i * 1.7) * reach,
       };
     });
+
+    // The closing block: three nodes on each side leave the ambient layout and
+    // stay with their portrait ring, so the rings are part of the network and
+    // their links neither swing nor fade while the page scrolls.
+    const closing = layout === WIDE && getClosing ? getClosing() : null;
+    let near = 0;
+    if (closing) {
+      if (!tied) {
+        const pick = (left: boolean) =>
+          layout.nodes.map((_, i) => i).filter((i) => layout.nodes[i].depth > 0 && edges[i].x < 0.5 === left).slice(0, 3);
+        tied = [pick(true), pick(false)];
+      }
+      const t = Math.min(1, Math.max(0, (height * 0.98 - closing.rings[0].y) / (height * 0.36)));
+      near = t * t * (3 - 2 * t);
+      closing.rings.forEach((ring, side) => {
+        tied![side].forEach((i, k) => {
+          // They keep drifting, each at its own pace, so the bond stays alive.
+          const sway = 12 * amount;
+          const tx = ring.x + AROUND[side][k].x * ring.r + Math.sin(clock * (0.34 + k * 0.07) + i * 2.1) * sway;
+          const ty = ring.y + AROUND[side][k].y * ring.r + Math.cos(clock * (0.29 + k * 0.05) + i * 1.3) * sway;
+          points[i].x += (tx - points[i].x) * near;
+          points[i].y += (ty - points[i].y) * near;
+        });
+      });
+    }
 
     ctx.clearRect(0, 0, width, height);
     // Quiet behind the content; a little dimmer on arrival, beside the logo.
@@ -194,29 +253,82 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       }
     }
 
-    // Anchors (the portrait rings) are nodes too: each links to the nodes within
-    // reach on its own side, by the same distance rule, from the ring's edge.
-    if (layout === WIDE && getAnchors) {
-      const span = width * 0.3;
-      for (const anchor of getAnchors()) {
-        if (anchor.y < -anchor.r - span || anchor.y > height + anchor.r + span) continue;
-        const left = anchor.x < width / 2;
-        points.forEach((p, i) => {
-          if (layout.nodes[i].depth === 0 || p.x < anchor.x !== left) return;
-          // Not downwards: the name and text sit under the ring.
-          if (p.y > anchor.y + anchor.r * 0.55) return;
-          const d = Math.hypot(p.x - anchor.x, p.y - anchor.y);
-          const gap = d - anchor.r;
-          if (gap <= 0 || gap >= span) return;
-          ctx.globalAlpha = Math.min(1, (1 - gap / span) * 2.2) * 0.85 * dim;
-          ctx.strokeStyle = colour.line;
-          ctx.lineWidth = 1.4;
+    if (closing && tied && near > 0) {
+      const [a, b] = closing.rings;
+      // Each ring to its own nodes, from the ring's edge.
+      ctx.strokeStyle = colour.line;
+      ctx.lineWidth = 1.4;
+      ctx.globalAlpha = 0.8 * near;
+      closing.rings.forEach((ring, side) => {
+        for (const i of tied![side]) {
+          const p = points[i];
+          const d = Math.hypot(p.x - ring.x, p.y - ring.y) || 1;
+          if (d <= ring.r) continue;
           ctx.beginPath();
-          ctx.moveTo(anchor.x + ((p.x - anchor.x) / d) * anchor.r, anchor.y + ((p.y - anchor.y) / d) * anchor.r);
+          ctx.moveTo(ring.x + ((p.x - ring.x) / d) * ring.r, ring.y + ((p.y - ring.y) / d) * ring.r);
           ctx.lineTo(p.x, p.y);
           ctx.stroke();
+        }
+      });
+
+      // The bond between the two: a strong line with a soft glow under it.
+      const mid = (a.x + b.x) / 2;
+      const y = (a.y + b.y) / 2;
+      const bond = (w: number, alpha: number, tint: string) => {
+        ctx.strokeStyle = tint;
+        ctx.lineWidth = w;
+        ctx.globalAlpha = alpha * near;
+        ctx.beginPath();
+        ctx.moveTo(a.x + a.r, a.y);
+        ctx.lineTo(b.x - b.r, b.y);
+        ctx.stroke();
+      };
+      bond(10, 0.14, colour.glow);
+      bond(2.6, 0.95, colour.accent);
+
+      // The lead: from the middle of the bond down to the mark, and from the
+      // mark on to the end point above the buttons. It grows with the scroll.
+      const stops = [y, closing.mark.top - 14, closing.mark.bottom + 12, closing.end.y - 10];
+      const first = Math.max(0, stops[1] - stops[0]);
+      const second = Math.max(0, stops[3] - stops[2]);
+      const grown = Math.min(1, Math.max(0, (height * 0.97 - closing.end.y) / (height * 0.2))) * (first + second);
+      ctx.strokeStyle = colour.accent;
+      ctx.lineWidth = 1.8;
+      ctx.globalAlpha = 0.9 * near;
+      ctx.beginPath();
+      ctx.moveTo(mid, stops[0]);
+      ctx.lineTo(mid, stops[0] + Math.min(first, grown));
+      if (grown > first) {
+        ctx.moveTo(mid, stops[2]);
+        ctx.lineTo(mid, stops[2] + (grown - first));
+      }
+      ctx.stroke();
+      // The junction on the bond.
+      ctx.fillStyle = colour.glow;
+      ctx.globalAlpha = near;
+      ctx.beginPath();
+      ctx.arc(mid, y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      const done = grown >= first + second - 0.5;
+      closing.arrived(done);
+      // Once the way is open, a small light travels it from each portrait.
+      if (done && motion !== 'off') {
+        const half = mid - (a.x + a.r);
+        const whole = half + first + second;
+        [0, 1].forEach((side) => {
+          const at = ((clock * 0.16 + side * 0.5) % 1) * whole;
+          let px = mid;
+          let py = y;
+          if (at < half) px = side === 0 ? a.x + a.r + at : b.x - b.r - at;
+          else if (at < half + first) py = stops[0] + (at - half);
+          else py = stops[2] + (at - half - first);
+          ctx.globalAlpha = 0.9;
+          ctx.drawImage(sprites.halo, px - 11, py - 11, 22, 22);
         });
       }
+    } else if (getClosing && layout !== WIDE) {
+      getClosing()?.arrived(true);
     }
 
     // Tapered beams: wide at the bright node, ending in a point.
@@ -305,8 +417,8 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     refreshColours,
     /** Document y of each section's top, in page order (wide screens: the right side rearranges at each). */
     setSections: (sections: () => number[]) => void (getSections = sections),
-    /** Large nodes that live in the page (viewport position and radius); the network links to them. */
-    setAnchors: (anchors: () => { x: number; y: number; r: number }[]) => void (getAnchors = anchors),
+    /** The closing block's rings, mark and end point; the network bonds and leads through them. */
+    setClosing: (closing: () => Closing | null) => void (getClosing = closing),
     /** Run something else in the same animation frame (dt in seconds). */
     onFrame: (hook: (dt: number) => void) => void hooks.push(hook),
   };

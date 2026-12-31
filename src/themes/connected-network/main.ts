@@ -18,14 +18,26 @@ function init() {
   network.onFrame(thread.step);
   const marks = [...wrap.querySelectorAll<HTMLElement>('#services, #approach, #contact')];
   network.setSections(() => marks.map((el) => el.getBoundingClientRect().top + window.scrollY));
-  // The two portrait rings count as nodes: the network links to them.
+  // The closing block: the two portrait rings are nodes of the network.
   const faces = [...wrap.querySelectorAll<HTMLElement>('.cn-face')];
-  network.setAnchors(() =>
-    faces.map((el) => {
+  const mark = wrap.querySelector<HTMLElement>('.cn-mark');
+  const end = wrap.querySelector<HTMLElement>('.cn-end');
+  if (faces.length === 2 && mark && end) {
+    const ring = (el: HTMLElement) => {
       const r = el.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.bottom - r.width / 2, r: r.width / 2 };
-    }),
-  );
+    };
+    network.setClosing(() => {
+      const m = mark.getBoundingClientRect();
+      const e = end.getBoundingClientRect();
+      return {
+        rings: [ring(faces[0]), ring(faces[1])],
+        mark: { top: m.top, bottom: m.bottom },
+        end: { x: e.left + e.width / 2, y: e.top + e.height / 2 },
+        arrived: (on) => end.classList.toggle('is-lit', on),
+      };
+    });
+  }
 
   // Short fade for text as it arrives.
   const reveal = new IntersectionObserver(

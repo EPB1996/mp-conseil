@@ -119,8 +119,8 @@ const faces = [pierre, yvonne];
     </section>
 
     {/* The page closes with the firm, its two people and the way to reach them.
-        The line runs from the founder to the owner, round the outside and up
-        into the dot beside the email button; the mark stands below the two. */}
+        No drawn line here: the two portraits are nodes of the network, bonded to
+        each other, and the bond leads down through the mark to the email point. */}
     <section class="cn-about" id="contact">
       <div class="cn-inner">
         <header class="cn-head cn-about-text cn-reveal">
@@ -134,7 +134,6 @@ const faces = [pierre, yvonne];
               <div class="cn-face cn-reveal">
                 <img src={faces[i].src} alt={`${person.name}, ${person.role}`} width="720" height="960" loading="lazy" decoding="async" />
               </div>
-              <span class="cn-dot" data-node={`person-${i}`} aria-hidden="true"></span>
               <div class="cn-reveal">
                 <h3>{person.name}</h3>
                 <p class="cn-role">{person.role}</p>
@@ -146,10 +145,9 @@ const faces = [pierre, yvonne];
             <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
           </li>
         </ul>
+        <span class="cn-dot cn-end" aria-hidden="true"></span>
         <p class="cn-actions cn-reach">
-          <span class="cn-dot" data-node="contact" aria-hidden="true"></span>
           <a class="cn-btn cn-btn-fill" href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
-          <a class="cn-btn" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
         </p>
       </div>
     </section>
@@ -158,6 +156,7 @@ const faces = [pierre, yvonne];
   <footer class="cn-footer">
     <div class="cn-inner">
       <span>© {new Date().getFullYear()} MpConseil</span>
+      <a href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
       <nav aria-label="Legal">
         <a href={`${base}themes/connected-network/${lang}/legal/`}>{t.footer.legal}</a>
         <a href={`${base}themes/connected-network/${lang}/privacy/`}>{t.footer.privacy}</a>
