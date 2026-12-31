@@ -543,8 +543,18 @@ html[data-theme="connected-network"] .cn-reach .cn-dot { flex: none; margin-righ
 /* Trial layouts for the closing text (?closing=a|b|c). */
 html[data-theme="connected-network"] .cn-about-late { display: none; }
 /* a: everything on the centre axis */
-html[data-theme="connected-network"] .cn-about:is([data-closing="a"], [data-closing="c"]) .cn-about-text { text-align: center; }
-html[data-theme="connected-network"] .cn-about[data-closing="a"] .cn-about-text > p:not(.cn-eyebrow) { margin-inline: auto; }
+html[data-theme="connected-network"] .cn-about:is([data-closing="a"], [data-closing="c"], [data-closing="d"]) .cn-about-text { text-align: center; }
+html[data-theme="connected-network"] .cn-about:is([data-closing="a"], [data-closing="d"]) .cn-about-text > p:not(.cn-eyebrow) { margin-inline: auto; }
+/* d: as a, with the mark below the two people and the buttons under it */
+html[data-theme="connected-network"] .cn-about[data-closing="d"] .cn-duo .cn-between {
+  display: block;
+  position: static;
+  grid-column: 1 / -1;
+  width: clamp(6.5rem, 10vw, 8.5rem);
+  margin: 1.5rem auto 0;
+}
+html[data-theme="connected-network"] .cn-about[data-closing="d"] .cn-between img { display: block; width: 100%; height: auto; }
+html[data-theme="connected-network"] .cn-about[data-closing="d"] .cn-reach { margin-top: 2.5rem; }
 /* c: centred title above, the description below the two, leading into the buttons */
 html[data-theme="connected-network"] .cn-about[data-closing="c"] .cn-about-text > p:not(.cn-eyebrow) { display: none; }
 html[data-theme="connected-network"] .cn-about[data-closing="c"] .cn-about-text h2 { margin-bottom: 0; }
