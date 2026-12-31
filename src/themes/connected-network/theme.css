@@ -135,18 +135,45 @@ html[data-theme="connected-network"] h3 { font-size: var(--size-h3); font-weight
 html[data-theme="connected-network"] p { margin: 0 0 1rem; }
 html[data-theme="connected-network"] :is(a, button):focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
 /* ---------- Arrival ---------- */
-/* A pale blue sheet, not white. While the logo travels it turns navy and stays
-   opaque; only then does it fade, so the page is never seen through grey. */
+/* Dark from the start, in the page's own colour: no sheet to fade away, only a
+   soft glow behind the logo. The network is already there, on the right. */
 html[data-theme="connected-network"] {
-  --intro-sheet: color-mix(in oklab, #0d1f38 calc(min(1, var(--intro, 0) * 2.2) * 100%), #dbe8f2);
-  --intro-sheet-opacity: calc((1 - var(--intro, 0)) * 2.4);
-  /* The grey letters hand over to the monogram early, while the sheet is still light. */
-  --intro-swap-at: 0.2;
+  --intro-sheet: radial-gradient(ellipse 55% 60% at var(--intro-start-x, 50%) 50%, color-mix(in srgb, var(--surface) 75%, transparent), transparent);
+  --intro-focus: var(--glow);
+  --intro-swap-at: 0.45;
   --intro-swap-span: 0.14;
+  --intro-start-y: 40%;
 }
-/* The menu waits until the sheet is dark. */
-html[data-theme="connected-network"][data-intro]:not([data-motion="off"]) .cn-top { opacity: calc((var(--intro, 1) - 0.55) / 0.2); }
-/* A small cue under the logo: there is more below. Gone with the first scroll. */
+@media (min-width: 64rem) {
+  html[data-theme="connected-network"] { --intro-start-x: 30%; --intro-start-y: 50%; --intro-start-width: min(40vw, 34rem); }
+}
+/* The wordmark in light letters for the dark screen: pale silver, a brighter blue "p". */
+html[data-theme="connected-network"] .li .logo [stroke="#666666"] { stroke: #d3dbe4; }
+html[data-theme="connected-network"] .li .logo [fill="#666666"] { fill: #d3dbe4; }
+html[data-theme="connected-network"] .li .logo [stroke="#0c61c2"] { stroke: #4a9be8; }
+html[data-theme="connected-network"] .li .logo [fill="#0c61c2"] { fill: #4a9be8; }
+/* Once the "p" is painted it lights up, like the first node of the network. */
+html[data-theme="connected-network"][data-intro]:not([data-motion="off"]) .li-word::after {
+  content: "";
+  position: absolute;
+  left: 23.2%;
+  top: 52%;
+  width: 34%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--glow) 38%, transparent), transparent 68%);
+  pointer-events: none;
+  animation: cn-wake 2400ms ease-out 1100ms both;
+}
+@keyframes cn-wake {
+  0% { opacity: 0; scale: 0.3; }
+  35% { opacity: 1; scale: 1; }
+  100% { opacity: 0.45; scale: 0.8; }
+}
+/* The menu comes in with the first scroll. */
+html[data-theme="connected-network"][data-intro]:not([data-motion="off"]) .cn-top { opacity: calc((var(--intro, 1) - 0.1) / 0.2); }
+/* A small cue at the bottom: there is more below. Gone with the first scroll. */
 html[data-theme="connected-network"] .cn-cue { display: none; }
 html[data-theme="connected-network"][data-intro]:not([data-motion="off"]) .cn-cue {
   display: block;
@@ -156,7 +183,7 @@ html[data-theme="connected-network"][data-intro]:not([data-motion="off"]) .cn-cu
   width: 1px;
   height: 2.75rem;
   z-index: calc(var(--intro-z) + 1);
-  background: color-mix(in srgb, var(--brand) 35%, transparent);
+  background: color-mix(in srgb, var(--glow) 30%, transparent);
   opacity: calc(1 - var(--intro, 1) * 8);
   pointer-events: none;
 }
@@ -168,7 +195,7 @@ html[data-theme="connected-network"] .cn-cue::after {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--brand);
+  background: var(--glow);
   animation: cn-cue 2200ms var(--ease) infinite;
 }
 @keyframes cn-cue {
@@ -178,8 +205,7 @@ html[data-theme="connected-network"] .cn-cue::after {
   100% { transform: translateY(2.75rem); opacity: 0; }
 }
 
-/* The logo's ring is brand blue on the white arrival sheet, the glow once docked. */
-html[data-theme="connected-network"][data-intro="done"] { --intro-focus: var(--glow); }
+/* (The focus ring is the glow colour throughout: the arrival is dark too.) */
 /* The dark monogram's blue "p" is too weak on brand blue: reversed colours there.
    Only once docked, because the arrival sheet is white. */
 html[data-theme="connected-network"][data-colors="deep-brand-blue"][data-intro="done"] { --intro-mono-image: url('./assets/monogram-reversed.svg'); }

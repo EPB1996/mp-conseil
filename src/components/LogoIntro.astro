@@ -51,6 +51,7 @@
 //     --intro-swap-at           mark="monogram": the point of the way (0 to 1) at
 //     --intro-swap-span         which wordmark and monogram cross-fade (0.5), and
 //                               how much of the way the cross-fade takes (0.3)
+//     --intro-start-x           horizontal position of the large logo's centre (50%)
 //     --intro-start-y           height of the large logo's centre (50%)
 //     --intro-start-width       width of the large wordmark (min(60vw, 44rem))
 //     --intro-backing           tile behind the docked logo (transparent); it
@@ -157,7 +158,7 @@ if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monog
       display: block;
       --li-w: var(--intro-start-width, min(60vw, 44rem));
       width: var(--li-w);
-      left: 50%; top: var(--intro-start-y, 50%);
+      left: var(--intro-start-x, 50%); top: var(--intro-start-y, 50%);
       margin-left: calc(var(--li-w) / -2);
       margin-top: calc(var(--li-w) * -64 / 604); /* half of the 604 x 128 logo */
       transform:

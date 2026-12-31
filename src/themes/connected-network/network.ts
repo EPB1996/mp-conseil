@@ -81,14 +81,21 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
 
   function draw() {
     const rect = frame.getBoundingClientRect();
-    const raw = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height * 0.9)));
+    // On arrival the opening section is still below the screen: the composition
+    // waits where that section will bring it (right of the logo on wide screens,
+    // under it on narrow ones) and joins the page when the section gets there.
+    const rest = layout === WIDE ? (height - rect.height) / 2 : height * 0.56;
+    const top = Math.min(rect.top, rest);
+    // The spread to the edges begins soon after the section has settled and
+    // takes a long stretch of scrolling.
+    const raw = Math.min(1, Math.max(0, (height * 0.1 - rect.top) / Math.max(1, rect.height * 1.5)));
     const mix = raw * raw * (3 - 2 * raw); // smoothstep
     const amount = motion === 'subtle' ? 0.5 : 1;
 
     const points = layout.nodes.map((node, i) => {
       const lag = [0.3, 0.14, 0][node.depth]; // far nodes scroll more slowly
       const fx = rect.left + node.x * rect.width;
-      const fy = rect.top + node.y * rect.height + Math.max(0, -rect.top) * lag;
+      const fy = top + node.y * rect.height + Math.max(0, -rect.top) * lag;
       const reach = (8 + node.depth * 4) * amount * (1 + energy * 0.8);
       const t = clock * (0.16 + (i % 5) * 0.021);
       return {
@@ -98,7 +105,9 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     });
 
     ctx.clearRect(0, 0, width, height);
-    const dim = 1 - mix * 0.62; // quiet behind the content
+    // Quiet behind the content; a little dimmer on arrival, beside the logo.
+    const arrived = parseFloat(document.documentElement.style.getPropertyValue('--intro'));
+    const dim = (1 - mix * 0.62) * (0.6 + 0.4 * (Number.isFinite(arrived) ? arrived : 1));
     const size = Math.min(1.35, Math.max(1, rect.width / 440)); // node size follows the frame
     const reach = layout.reach * (rect.width + (width - rect.width) * mix * 0.5) * 1.06;
 
@@ -171,8 +180,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     hooks.forEach((hook) => hook(dt));
     // Calm drift does not need every frame.
     skip = energy < 0.03 && !skip;
-    // Nothing to see behind the opaque arrival sheet.
-    if (!skip && document.documentElement.dataset.intro !== 'start') draw();
+    if (!skip) draw();
   }
 
   function stop() {
