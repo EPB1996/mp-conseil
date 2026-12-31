@@ -19,7 +19,7 @@ interface Props {
 }
 const { lang, t } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const sections = ['services', 'approach', 'about', 'contact'] as const;
+const sections = ['services', 'approach', 'contact'] as const;
 ---
 <canvas class="cn-canvas" aria-hidden="true"></canvas>
 
@@ -115,15 +115,15 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
     </section>
 
     {/* About closes the page: the line ends at the dot beside the email button. */}
-    <section class="cn-about" id="about">
+    <section class="cn-about" id="contact">
       <div class="cn-inner">
         <div class="cn-about-text">
           <div class="cn-reveal">
-            <p class="cn-eyebrow">{t.about.eyebrow}</p>
+            <p class="cn-eyebrow">{t.contactSection.eyebrow}</p>
             <h2>{t.about.title}</h2>
             <p>{t.about.text}</p>
           </div>
-          <p class="cn-actions cn-reach" id="contact">
+          <p class="cn-actions cn-reach">
             <span class="cn-dot" data-node="contact" aria-hidden="true"></span>
             <a class="cn-btn cn-btn-fill" href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
             <a class="cn-btn" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>

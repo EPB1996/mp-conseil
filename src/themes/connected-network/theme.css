@@ -422,7 +422,7 @@ html[data-theme="connected-network"] .cn-about .cn-inner { display: grid; gap: 2
 /* No card: plain text on the background, like the Approach section. */
 html[data-theme="connected-network"] .cn-about-text .cn-reveal > p:not(.cn-eyebrow) { color: var(--text-muted); max-width: 34rem; }
 /* The closing row: the line's last dot, then the two ways to get in touch. */
-html[data-theme="connected-network"] .cn-reach { align-items: center; margin-top: 2rem; scroll-margin-top: 40vh; }
+html[data-theme="connected-network"] .cn-reach { align-items: center; margin-top: 2rem; }
 html[data-theme="connected-network"] .cn-reach .cn-dot { flex: none; margin-right: 0.35rem; }
 html[data-theme="connected-network"] .cn-about-text > :last-child { margin-bottom: 0; }
 html[data-theme="connected-network"] .cn-about-art { position: relative; aspect-ratio: 400 / 320; width: 100%; max-width: 28rem; margin-inline: auto; }
