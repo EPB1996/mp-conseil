@@ -102,17 +102,16 @@ export function createThread(wrap: HTMLElement) {
       { x: rail, y: cycle[3].y + 72 },
     );
     if (wide) {
-      // From the founder to the owner, then round the outside and back to the edge.
+      // From the founder to the owner, down the far side, under the closing
+      // block and up into the last dot, beside the email button.
       const person = [0, 1].map((i) => at(`person-${i}`));
       const right = base.width - rail;
-      const below = wrap.querySelector('.cn-people')!.getBoundingClientRect().bottom - base.top;
-      points.push({ x: rail, y: person[0].y }, ...person, { x: right, y: person[1].y }, { x: right, y: below }, { x: rail, y: below });
-    }
-    points.push(
+      const under = Math.max(contact.y + 60, wrap.querySelector('.cn-about .cn-inner')!.getBoundingClientRect().bottom - base.top + 28);
+      points.push({ x: rail, y: person[0].y }, ...person, { x: right, y: person[1].y }, { x: right, y: under }, { x: contact.x, y: under }, contact);
+    } else {
       // In from the edge to the last dot, beside the email button.
-      { x: rail, y: contact.y },
-      contact,
-    );
+      points.push({ x: rail, y: contact.y }, contact);
+    }
     // Drop repeated points (on narrow screens the side is the rail itself).
     for (let i = points.length - 1; i > 0; i--) {
       if (Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y) < 1) points.splice(i, 1);
