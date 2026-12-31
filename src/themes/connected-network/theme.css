@@ -419,7 +419,9 @@ html[data-theme="connected-network"]:not(.cn-js) .cn-cycle::before {
 
 /* ---------- About ---------- */
 html[data-theme="connected-network"] .cn-about .cn-inner { display: grid; gap: 2rem; align-items: center; }
-html[data-theme="connected-network"] .cn-about .cn-plate { padding: 1.75rem; }
+/* No card: plain text on the background, like the Approach section. */
+html[data-theme="connected-network"] .cn-about-text > p:not(.cn-eyebrow, .cn-actions) { color: var(--text-muted); max-width: 34rem; }
+html[data-theme="connected-network"] .cn-about-text > :last-child { margin-bottom: 0; }
 html[data-theme="connected-network"] .cn-about-art { position: relative; aspect-ratio: 400 / 320; width: 100%; max-width: 28rem; margin-inline: auto; }
 html[data-theme="connected-network"] .cn-about-art img { position: absolute; left: 22%; top: 18%; width: 56%; height: auto; }
 @media (min-width: 52rem) {
