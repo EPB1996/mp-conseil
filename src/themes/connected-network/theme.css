@@ -280,7 +280,7 @@ html[data-theme="connected-network"] .cn-loop path { opacity: 0; transition: opa
 html[data-theme="connected-network"] .cn-loop.is-lit path:not(.cn-loop-pulse) { opacity: 1; }
 html[data-theme="connected-network"] .cn-thread .cn-loop-arrow { stroke: var(--accent); stroke-width: 2; }
 html[data-theme="connected-network"] .cn-thread .cn-loop-pulse { stroke: var(--glow); stroke-width: 3; stroke-dasharray: 7 93; }
-html[data-theme="connected-network"]:not([data-motion="off"]) .cn-loop.is-lit .cn-loop-pulse { animation: cn-pulse 2400ms var(--ease) 1 both; }
+html[data-theme="connected-network"]:not([data-motion="off"]) .cn-loop.is-lit .cn-loop-pulse { animation: cn-pulse 5200ms linear infinite both; }
 @keyframes cn-pulse {
   0% { stroke-dashoffset: 7; opacity: 0; }
   10%, 85% { opacity: 1; }
@@ -450,6 +450,18 @@ html[data-theme="connected-network"] .cn-step-text { margin: 0; max-width: 17rem
 }
 /* Upper labels sit above their node, lower labels below, so the loop stays clear. */
 html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 2) { flex-direction: column-reverse; }
+/* Wide screens: the four steps in one line, with one return line over them. */
+@media (min-width: 60rem) {
+  html[data-theme="connected-network"] .cn-cycle {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas: none;
+    column-gap: 1.5rem;
+    max-width: 68rem;
+    margin-top: clamp(11rem, 18vw, 15rem);
+  }
+  html[data-theme="connected-network"] .cn-cycle li:nth-child(n) { grid-area: auto; flex-direction: column; }
+  html[data-theme="connected-network"] .cn-step-text { max-width: 15rem; }
+}
 /* Without the script there is no drawn line: a plain ring joins the four. */
 html[data-theme="connected-network"]:not(.cn-js) .cn-cycle { position: relative; }
 html[data-theme="connected-network"]:not(.cn-js) .cn-cycle::before {

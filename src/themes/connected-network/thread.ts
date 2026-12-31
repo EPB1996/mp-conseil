@@ -12,6 +12,9 @@ const SVG = 'http://www.w3.org/2000/svg';
 const STEP = 6;
 
 /** A polyline with rounded corners. */
+/** How far above the row of steps the return line runs. */
+const RETURN = 58;
+
 function rounded(points: Point[], radius = 26): string {
   let d = `M${points[0].x} ${points[0].y}`;
   for (let i = 1; i < points.length - 1; i++) {
@@ -85,9 +88,11 @@ export function createThread(wrap: HTMLElement) {
     const rail = start.x;
     const wide = window.matchMedia('(min-width: 64rem)').matches;
     // The cycle is entered and left from its left side, so no label is crossed.
-    const above = wrap.querySelector('.cn-cycle')!.getBoundingClientRect().top - base.top - 68;
+    const row = Math.abs(cycle[0].y - cycle[3].y) < 4;
+    // In a row, the return line runs over the dots: come in above that.
+    const above = wrap.querySelector('.cn-cycle')!.getBoundingClientRect().top - base.top - (row ? RETURN + 64 : 68);
     // Clear of the step texts, which reach about 8.5rem to each side of a dot.
-    const side = wide ? cycle[0].x - 196 : rail;
+    const side = wide ? cycle[0].x - (row ? 96 : 196) : rail;
 
     const points: Point[] = [start, { x: rail, y: service[0].y }, ...service];
     if (wide) {
@@ -175,16 +180,27 @@ export function createThread(wrap: HTMLElement) {
       loop.append(el);
       return el;
     };
-    add('path', { class: 'cn-loop-back', d: `M${c[3].x} ${c[3].y}L${c[0].x} ${c[0].y}` });
-    c.forEach((from, i) => {
-      const to = c[(i + 1) % 4];
+    const arrow = (from: Point, to: Point) => {
       const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
       add('path', {
         class: 'cn-loop-arrow',
         d: 'M-5 -6L3 0L-5 6',
         transform: `translate(${(from.x + to.x) / 2} ${(from.y + to.y) / 2}) rotate(${angle})`,
       });
-    });
+    };
+    if (Math.abs(c[0].y - c[3].y) < 4) {
+      // The four in one line: a single line returns from the last step, over
+      // the row, to the first. The light keeps going round.
+      const up = c[0].y - RETURN;
+      const back = rounded([c[3], { x: c[3].x, y: up }, { x: c[0].x, y: up }, c[0]], 22);
+      add('path', { class: 'cn-loop-back', d: back });
+      [0, 1, 2].forEach((i) => arrow(c[i], c[i + 1]));
+      arrow({ x: c[3].x, y: up }, { x: c[0].x, y: up });
+      add('path', { class: 'cn-loop-pulse', d: `M${c[0].x} ${c[0].y}L${c[3].x} ${c[3].y}${back.replace(/^M[^LQ]+/, '')}`, pathLength: '100' });
+      return;
+    }
+    add('path', { class: 'cn-loop-back', d: `M${c[3].x} ${c[3].y}L${c[0].x} ${c[0].y}` });
+    c.forEach((from, i) => arrow(from, c[(i + 1) % 4]));
     add('path', { class: 'cn-loop-pulse', d: `M${c.map((p) => `${p.x} ${p.y}`).join('L')}Z`, pathLength: '100' });
   }
 
