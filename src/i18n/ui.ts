@@ -31,7 +31,8 @@ export interface Texts {
   nav: { services: string; approach: string; about: string; contact: string };
   hero: { intro: string; primary: string; secondary: string };
   services: { eyebrow: string; title: string; items: Item[] };
-  approach: { eyebrow: string; title: string; items: Item[]; cycle: string[] };
+  // cycle: the short labels (themes 1, 2, 5). steps: the consulting process, shown on the cycle in theme 3.
+  approach: { eyebrow: string; title: string; items: Item[]; cycle: string[]; steps: Item[] };
   // Founder first, current owner second. Draft texts: names, roles and wording to be confirmed.
   people: { eyebrow: string; title: string; items: { name: string; role: string; text: string }[] };
   about: { eyebrow: string; title: string; text: string; linkedin: string };
@@ -69,6 +70,12 @@ export const ui: Record<Lang, Texts> = {
         { title: 'Agile and evidence-based', text: 'We work in short cycles and let results, not assumptions, decide the next step.' },
       ],
       cycle: ['Definition', 'Test', 'Evidence', 'Adapt'],
+      steps: [
+        { title: 'Discovery & Diagnosis', text: 'Deep understanding through stakeholder interviews, data analysis and organisational assessment.' },
+        { title: 'Strategy & Design', text: 'Co-created, tailored solutions with detailed roadmaps and success metrics.' },
+        { title: 'Implementation', text: 'Hands-on support through training, coaching and change management.' },
+        { title: 'Optimisation', text: 'Measuring outcomes, gathering feedback and ensuring sustained improvement.' },
+      ],
     },
     people: {
       eyebrow: 'People',
@@ -122,6 +129,12 @@ export const ui: Record<Lang, Texts> = {
         { title: 'Agil und evidenzbasiert', text: 'Wir arbeiten in kurzen Zyklen. Ergebnisse, nicht Annahmen, bestimmen den nächsten Schritt.' },
       ],
       cycle: ['Definition', 'Test', 'Evidenz', 'Anpassung'],
+      steps: [
+        { title: 'Analyse & Diagnose', text: 'Tiefes Verständnis durch Stakeholder-Interviews, Datenanalyse und Organisationsanalyse.' },
+        { title: 'Strategie & Design', text: 'Gemeinsam entwickelte, massgeschneiderte Lösungen mit detaillierten Roadmaps und Erfolgskennzahlen.' },
+        { title: 'Umsetzung', text: 'Praktische Begleitung durch Training, Coaching und Change Management.' },
+        { title: 'Optimierung', text: 'Ergebnisse messen, Feedback einholen und nachhaltige Verbesserung sichern.' },
+      ],
     },
     people: {
       eyebrow: 'Menschen',
@@ -175,6 +188,12 @@ export const ui: Record<Lang, Texts> = {
         { title: 'Agile et fondé sur les preuves', text: 'Nous avançons par cycles courts. Ce sont les résultats, et non les suppositions, qui décident de l’étape suivante.' },
       ],
       cycle: ['Définition', 'Test', 'Preuve', 'Adaptation'],
+      steps: [
+        { title: 'Découverte & diagnostic', text: 'Une compréhension approfondie grâce aux entretiens avec les parties prenantes, à l’analyse des données et à l’évaluation de l’organisation.' },
+        { title: 'Stratégie & conception', text: 'Des solutions sur mesure, élaborées ensemble, avec feuilles de route détaillées et indicateurs de réussite.' },
+        { title: 'Mise en œuvre', text: 'Un accompagnement concret par la formation, le coaching et la conduite du changement.' },
+        { title: 'Optimisation', text: 'Mesurer les résultats, recueillir les retours et assurer une amélioration durable.' },
+      ],
     },
     people: {
       eyebrow: 'L’équipe',

@@ -108,10 +108,11 @@ const faces = [pierre, yvonne];
           ))}
         </div>
         <ol class="cn-cycle">
-          {t.approach.cycle.map((step, i) => (
+          {t.approach.steps.map((step, i) => (
             <li>
               <span class="cn-dot" data-node={`cycle-${i}`} aria-hidden="true"></span>
-              <span class="cn-step">{step}</span>
+              <span class="cn-step">{step.title}</span>
+              <p class="cn-step-text">{step.text}</p>
             </li>
           ))}
         </ol>

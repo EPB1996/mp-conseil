@@ -86,7 +86,8 @@ export function createThread(wrap: HTMLElement) {
     const wide = window.matchMedia('(min-width: 64rem)').matches;
     // The cycle is entered and left from its left side, so no label is crossed.
     const above = wrap.querySelector('.cn-cycle')!.getBoundingClientRect().top - base.top - 32;
-    const side = wide ? cycle[0].x - 110 : rail;
+    // Clear of the step texts, which reach about 8.5rem to each side of a dot.
+    const side = wide ? cycle[0].x - 168 : rail;
 
     const points: Point[] = [start, { x: rail, y: service[0].y }, ...service];
     if (wide) {
