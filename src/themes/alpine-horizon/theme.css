@@ -366,6 +366,15 @@ html[data-theme="alpine-horizon"] .ah-cycle li {
   font-size: clamp(0.8125rem, 0.6rem + 0.9vw, 1.25rem);
   font-weight: 600;
 }
+html[data-theme="alpine-horizon"] .ah-cycle ol { column-gap: clamp(0.5rem, 2vw, 1.75rem); }
+html[data-theme="alpine-horizon"] .ah-cycle li { text-align: center; text-wrap: balance; }
+html[data-theme="alpine-horizon"] .ah-cycle li strong { display: block; font-weight: 600; }
+html[data-theme="alpine-horizon"] .ah-cycle li p { margin: 0.5rem 0 0; font-size: 0.95rem; font-weight: 400; line-height: 1.5; color: var(--ink-soft); }
+/* Four narrow columns: the names stay, the descriptions need more room. */
+@media (max-width: 47.99rem) {
+  html[data-theme="alpine-horizon"] .ah-cycle li p { display: none; }
+  html[data-theme="alpine-horizon"] .ah-cycle li { font-size: 0.72rem; hyphens: auto; overflow-wrap: anywhere; }
+}
 html[data-theme="alpine-horizon"] .ah-cycle li::before {
   content: '';
   position: absolute;

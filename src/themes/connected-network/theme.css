@@ -415,7 +415,7 @@ html[data-theme="connected-network"] .cn-is-should .should { fill: var(--accent)
 html[data-theme="connected-network"] .cn-cycle {
   list-style: none;
   padding: 0;
-  margin: 7rem auto 1rem;
+  margin: clamp(9rem, 16vw, 13rem) auto 1rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-areas: "a b" "d c";

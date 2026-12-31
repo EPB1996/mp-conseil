@@ -87,8 +87,11 @@ const mail = `mailto:${contact.email}`;
           <polyline points="0,90 50,68 92,78 150,28 196,58 250,44 292,62 350,10 376,30 400,24" />
         </svg>
         <ol>
-          {t.approach.cycle.map((step, i) => (
-            <li style={`--y:${[68, 28, 44, 10][i]}px`}>{step}</li>
+          {t.approach.steps.map((step, i) => (
+            <li style={`--y:${[68, 28, 44, 10][i]}px`}>
+              <strong>{step.title}</strong>
+              <p>{step.text}</p>
+            </li>
           ))}
         </ol>
       </div>

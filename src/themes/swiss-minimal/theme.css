@@ -327,7 +327,7 @@ html[data-theme="swiss-minimal"].sm-armed .sm-services li:not(.is-drawn)::after 
 
 /* Four stops and a return line: vertical on narrow screens. */
 [data-theme="swiss-minimal"] .sm-cycle {
-  --stop: 3.25rem;
+  --stop: 7.25rem;
   --loop: 1.75rem;
   position: relative;
   margin-top: 4.5rem;
@@ -336,6 +336,8 @@ html[data-theme="swiss-minimal"].sm-armed .sm-services li:not(.is-drawn)::after 
 }
 [data-theme="swiss-minimal"] .sm-cycle li { position: relative; height: var(--stop); display: flex; align-items: center; padding-left: 1.75rem; }
 [data-theme="swiss-minimal"] .sm-cycle .sm-dot { left: calc(var(--dot-size) / 2); top: 50%; }
+[data-theme="swiss-minimal"] .sm-cycle li strong { display: block; font-weight: 500; }
+[data-theme="swiss-minimal"] .sm-cycle li p { margin: 0.35rem 0 0; max-width: 24em; font: 400 0.9rem / 1.45 var(--font-body, inherit); color: var(--text-muted); }
 [data-theme="swiss-minimal"] .sm-track {
   left: calc(var(--dot-size) / 2 - var(--line-width) / 2);
   top: calc(var(--loop) + var(--stop) / 2);
@@ -517,7 +519,7 @@ html[data-theme="swiss-minimal"][data-intro][data-intro-return]:not([data-motion
   /* Cycle on one horizontal line, return line above. */
   [data-theme="swiss-minimal"] .sm-cycle { --loop: 3rem; margin-top: 6rem; padding: var(--loop) 0 0; }
   [data-theme="swiss-minimal"] .sm-cycle ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  [data-theme="swiss-minimal"] .sm-cycle li { display: block; height: auto; padding: 1.5rem 0 0; }
+  [data-theme="swiss-minimal"] .sm-cycle li { display: block; height: auto; padding: 1.5rem 1.25rem 0 0; }
   [data-theme="swiss-minimal"] .sm-cycle .sm-dot { top: calc(var(--dot-size) / 2); }
   [data-theme="swiss-minimal"] .sm-track {
     left: calc(var(--dot-size) / 2);

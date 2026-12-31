@@ -107,8 +107,14 @@ const nav = Object.entries(t.nav);
         <i class="sm-return" data-draw="loop" data-lag="200" aria-hidden="true"></i>
         <i class="sm-seg sm-track" data-draw="track" data-run="260" aria-hidden="true"></i>
         <ol>
-          {t.approach.cycle.map((step) => (
-            <li><i class="sm-dot" data-draw="dot" aria-hidden="true"></i>{step}</li>
+          {t.approach.steps.map((step) => (
+            <li>
+              <i class="sm-dot" data-draw="dot" aria-hidden="true"></i>
+              <div>
+                <strong>{step.title}</strong>
+                <p>{step.text}</p>
+              </div>
+            </li>
           ))}
         </ol>
       </div>
