@@ -10,7 +10,7 @@ import LogoIntro from '../../components/LogoIntro.astro';
 import { contact, languages, tagline, type Lang, type Texts } from '../../i18n/ui';
 import monogram from './assets/monogram-dark.svg';
 import HeroNet from './HeroNet.astro';
-import { NARROW, WIDE } from './network-data';
+import { NARROW, WIDE, seeded } from './network-data';
 import './theme.css';
 
 interface Props {
@@ -20,6 +20,16 @@ interface Props {
 const { lang, t } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const sections = ['services', 'approach', 'contact'] as const;
+
+// Footer: a ridge of linked nodes across the page instead of a rule.
+// Fixed seed, so it is the same drawing on every build.
+const rand = seeded(41);
+const ridge = Array.from({ length: 17 }, (_, i) => ({ x: i * 100, y: 34 + rand() * 46, r: rand() < 0.3 ? 4.5 : 3 }));
+const far = Array.from({ length: 9 }, (_, i) => ({ x: 80 + i * 180 + rand() * 60, y: 4 + rand() * 26, r: 7 + rand() * 6 }));
+const farLinks = far.flatMap((f) =>
+  ridge.filter((n) => Math.abs(n.x - f.x) < 130).map((n) => ({ x1: f.x, y1: f.y, x2: n.x, y2: n.y })),
+);
+const bright = [4, 11];
 ---
 <canvas class="cn-canvas" aria-hidden="true"></canvas>
 
@@ -137,10 +147,18 @@ const sections = ['services', 'approach', 'contact'] as const;
   </main>
 
   <footer class="cn-footer">
+    <svg class="cn-ridge" viewBox="0 0 1600 90" aria-hidden="true" focusable="false">
+      {farLinks.map((l) => <line class="far" x1={l.x1.toFixed(1)} y1={l.y1.toFixed(1)} x2={l.x2.toFixed(1)} y2={l.y2.toFixed(1)} />)}
+      {far.map((f) => <circle class="far" cx={f.x.toFixed(1)} cy={f.y.toFixed(1)} r={f.r.toFixed(1)} />)}
+      <polyline points={ridge.map((n) => `${n.x},${n.y.toFixed(1)}`).join(' ')} />
+      {ridge.map((n, i) => <circle class={bright.includes(i) ? 'bright' : undefined} cx={n.x} cy={n.y.toFixed(1)} r={n.r} />)}
+    </svg>
     <div class="cn-inner">
       <span>© {new Date().getFullYear()} MpConseil</span>
-      <a href={`${base}themes/connected-network/${lang}/legal/`}>{t.footer.legal}</a>
-      <a href={`${base}themes/connected-network/${lang}/privacy/`}>{t.footer.privacy}</a>
+      <nav aria-label="Legal">
+        <a href={`${base}themes/connected-network/${lang}/legal/`}>{t.footer.legal}</a>
+        <a href={`${base}themes/connected-network/${lang}/privacy/`}>{t.footer.privacy}</a>
+      </nav>
     </div>
   </footer>
 </div>
