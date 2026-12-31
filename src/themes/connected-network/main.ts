@@ -9,11 +9,13 @@ const root = document.documentElement;
 
 function init() {
   root.classList.add('cn-js');
-  keepSettings('.cn-langs a');
+  keepSettings('.cn-langs a, .cn-footer a');
   const wrap = document.querySelector<HTMLElement>('.cn-page')!;
   const canvas = document.querySelector<HTMLCanvasElement>('.cn-canvas')!;
   const frame = wrap.querySelector<HTMLElement>('.cn-hero-art')!;
-  const network = createNetwork(canvas, frame);
+  // The network gathers around the closing block (text and buttons).
+  const closing = [...wrap.querySelectorAll<HTMLElement>('.cn-contact-card, .cn-contact-actions a')];
+  const network = createNetwork(canvas, frame, closing);
   const thread = createThread(wrap);
   network.onFrame(thread.step);
 

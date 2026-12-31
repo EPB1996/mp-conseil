@@ -139,10 +139,6 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
     <section class="cn-contact" id="contact">
       <div class="cn-inner">
         <div class="cn-converge" aria-hidden="true">
-          <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
-            <g class="far"><path d="M-10 20C300 20 420 190 600 190M1210 10C900 10 780 190 600 190" /></g>
-            <path d="M-10 90C260 90 420 190 600 190M-10 150C240 150 400 190 600 190M1210 70C940 70 780 190 600 190M1210 140C960 140 800 190 600 190" />
-          </svg>
           <span class="cn-dot" data-node="contact"></span>
         </div>
         <div class="cn-contact-card cn-plate">
@@ -164,8 +160,8 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
   <footer class="cn-footer">
     <div class="cn-inner">
       <span>© {new Date().getFullYear()} MpConseil</span>
-      <a href="#">{t.footer.legal}</a>
-      <a href="#">{t.footer.privacy}</a>
+      <a href={`${base}themes/connected-network/${lang}/legal/`}>{t.footer.legal}</a>
+      <a href={`${base}themes/connected-network/${lang}/privacy/`}>{t.footer.privacy}</a>
     </div>
   </footer>
 </div>

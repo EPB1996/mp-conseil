@@ -6,20 +6,22 @@
 //   morph     mix 0 = composition inside the frame, mix 1 = ambient layout;
 //             mix follows how far the frame has scrolled out of view.
 //             (A further layout, e.g. mountain ridges, is one more target.)
+//   gather    wide screens only: as the closing block scrolls in, the nodes
+//             leave the edges and form a loose ring around it (gatherRing)
 //   drift     slow sine movement per node, amplitude by depth and motion level
 //   energy    scrolling adds energy (faster, slightly wider drift), then decays
 //   links     drawn when two nodes are within reach, alpha falls with distance
 //   colours   read from CSS tokens; call refreshColours() after they change
 //   loop      one requestAnimationFrame; 30 fps when calm; stops when the tab
 //             is hidden or motion is off
-import { WIDE, NARROW, ambient, type Layout } from './network-data';
+import { WIDE, NARROW, ambient, gatherRing, type Layout } from './network-data';
 
 export type Motion = 'off' | 'subtle' | 'full';
 
 const MAX_DPR = 2;
 const SPRITE = 128;
 
-export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
+export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gatherAround: HTMLElement[] = []) {
   const ctx = canvas.getContext('2d')!;
   const colour = { accent: '#68b7d9', glow: '#9cf0fc', line: '#3d6488', far: '#3d6488' };
   const sprites: Record<'soft' | 'halo', HTMLCanvasElement> = { soft: document.createElement('canvas'), halo: document.createElement('canvas') };
@@ -29,6 +31,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
   let height = 0;
   let layout: Layout = WIDE;
   let edges = ambient(WIDE.nodes.length);
+  let ring = gatherRing(WIDE.nodes);
   let motion: Motion = 'full';
   let raf = 0;
   let last = 0;
@@ -76,6 +79,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     if (next !== layout) {
       layout = next;
       edges = ambient(layout.nodes.length);
+      ring = gatherRing(layout.nodes);
     }
   }
 
@@ -85,20 +89,45 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     const mix = raw * raw * (3 - 2 * raw); // smoothstep
     const amount = motion === 'subtle' ? 0.5 : 1;
 
+    // The closing block: one box around the given elements, in viewport pixels.
+    let gather = 0;
+    let gx = 0;
+    let gy = 0;
+    let grx = 0;
+    let gry = 0;
+    if (layout === WIDE && gatherAround.length) {
+      const boxes = gatherAround.map((el) => el.getBoundingClientRect());
+      const left = Math.min(...boxes.map((b) => b.left));
+      const right = Math.max(...boxes.map((b) => b.right));
+      const top = Math.min(...boxes.map((b) => b.top));
+      const bottom = Math.max(...boxes.map((b) => b.bottom));
+      // 0 while the block is still below the screen, 1 once its top has risen a little over half way.
+      const g = Math.min(1, Math.max(0, (height - top) / (height * 0.55)));
+      gather = g * g * (3 - 2 * g);
+      gx = (left + right) / 2;
+      gy = (top + bottom) / 2;
+      grx = Math.min((right - left) / 2 + 150, width / 2 - 40);
+      gry = (bottom - top) / 2 + 70;
+    }
+
     const points = layout.nodes.map((node, i) => {
       const lag = [0.3, 0.14, 0][node.depth]; // far nodes scroll more slowly
       const fx = rect.left + node.x * rect.width;
       const fy = rect.top + node.y * rect.height + Math.max(0, -rect.top) * lag;
       const reach = (8 + node.depth * 4) * amount * (1 + energy * 0.8);
       const t = clock * (0.16 + (i % 5) * 0.021);
+      const ax = fx + (edges[i].x * width - fx) * mix;
+      const ay = fy + (edges[i].y * height - fy) * mix;
+      const rx = gx + ring[i].x * grx;
+      const ry = gy + ring[i].y * gry;
       return {
-        x: fx + (edges[i].x * width - fx) * mix + Math.sin(t + i * 2.4) * reach,
-        y: fy + (edges[i].y * height - fy) * mix + Math.cos(t * 0.83 + i * 1.7) * reach,
+        x: ax + (rx - ax) * gather + Math.sin(t + i * 2.4) * reach,
+        y: ay + (ry - ay) * gather + Math.cos(t * 0.83 + i * 1.7) * reach,
       };
     });
 
     ctx.clearRect(0, 0, width, height);
-    const dim = 1 - mix * 0.62; // quiet behind the content
+    const dim = 1 - mix * 0.62 + gather * 0.5; // quiet behind the content, awake again around the closing block
     const size = Math.min(1.35, Math.max(1, rect.width / 440)); // node size follows the frame
     const reach = layout.reach * (rect.width + (width - rect.width) * mix * 0.5) * 1.06;
 
@@ -148,7 +177,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
         return;
       }
       if (node.bright) {
-        ctx.globalAlpha = 0.65 * dim * (1 - mix);
+        ctx.globalAlpha = 0.65 * dim * Math.max(1 - mix, gather);
         ctx.drawImage(sprites.halo, x - 36 * size, y - 36 * size, 72 * size, 72 * size);
       }
       ctx.globalAlpha = (node.depth === 2 ? 1 : 0.7) * dim;
