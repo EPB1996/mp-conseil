@@ -135,11 +135,39 @@ export function createThread(wrap: HTMLElement) {
         return [node, best * STEP];
       }),
     );
+    slowCrossing(samples, service);
     buildLoop(cycle);
     aim();
     if (!animate) drawn = goal;
     clip();
     paint();
+  }
+
+  /**
+   * The five service dots sit on one row, so without this the line would cross
+   * the whole row in one small scroll. Here the crossing is spread over a
+   * stretch of scrolling, with a short pause after each dot (a checkpoint).
+   * Only depths[] changes: for each sample, how far the reader must have
+   * scrolled before the line may reach it.
+   */
+  function slowCrossing(samples: Point[], service: Point[]) {
+    if (Math.abs(service[4].y - service[0].y) > 140) return; // stacked (narrow screens): already paced by scrolling
+    const at = [0, 1, 2, 3, 4].map((i) => lengths.get(wrap.querySelector<HTMLElement>(`[data-node="service-${i}"]`)!) ?? 0);
+    const from = Math.max(0, at[0] - 160);
+    const to = Math.min(total, at[4] + 40);
+    if (to <= from) return;
+    const stretch = window.innerHeight * 0.42; // scrolling the whole crossing takes
+    const pause = 26; // scrolling held at each dot
+    const rate = Math.max(0, stretch - pause * 5) / (to - from);
+    let reached = -Infinity;
+    depths = samples.map((p, i) => {
+      const s = i * STEP;
+      let need = Math.max(reached, p.y);
+      if (s > from && s <= to) need = Math.max(need, reached + rate * STEP);
+      if (at.some((dot) => dot + STEP === s)) need += pause;
+      reached = need;
+      return need;
+    });
   }
 
   /** The fourth side of the cycle (back to Definition), arrowheads and the pulse. */
