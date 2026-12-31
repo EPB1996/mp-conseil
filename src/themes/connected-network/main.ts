@@ -16,11 +16,6 @@ function init() {
   const network = createNetwork(canvas, frame);
   const thread = createThread(wrap);
   network.onFrame(thread.step);
-  // Wide screens: the line's edge runs are drawn through the floating side network.
-  network.setRails(thread.rails);
-  network.setAnchors(thread.anchors);
-  const column = wrap.querySelector<HTMLElement>('.cn-wire')!;
-  network.setMargin(() => column.getBoundingClientRect().left - 16);
 
   // Short fade for text as it arrives.
   const reveal = new IntersectionObserver(

@@ -84,23 +84,3 @@ export function ambient(count: number): { x: number; y: number }[] {
     return { x: side ? inset : 1 - inset, y: row + rand() * 0.11 };
   });
 }
-
-/**
- * The closing layout: the same nodes in a loose ring. Coordinates are in units
- * of the ring's radii (x = 1 is the right edge of the ring), so the caller
- * sizes it around whatever it should surround. Far discs sit further out.
- */
-export function gatherRing(nodes: NetNode[]): { x: number; y: number }[] {
-  const rand = seeded(23);
-  // Shuffle the seats so the depths are mixed evenly round the ring.
-  const seats = nodes.map((_, i) => i);
-  for (let i = seats.length - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1));
-    [seats[i], seats[j]] = [seats[j], seats[i]];
-  }
-  return nodes.map((node, i) => {
-    const angle = ((seats[i] + (rand() - 0.5) * 0.5) / nodes.length) * Math.PI * 2;
-    const radius = [1.22, 1.04, 0.92][node.depth] + (rand() - 0.5) * 0.12;
-    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius };
-  });
-}

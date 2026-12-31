@@ -238,31 +238,6 @@ html[data-theme="connected-network"] .cn-thread { position: absolute; left: 0; t
   /* The line starts at the logo: it appears as the logo arrives. */
   opacity: calc((var(--intro, 1) - 0.85) / 0.15); }
 html[data-theme="connected-network"] .cn-thread path { fill: none; stroke: var(--line-strong); stroke-width: var(--wire-width); stroke-linecap: round; stroke-linejoin: round; }
-/* The closing ring (wide screens). Dim until the line reaches it. */
-html[data-theme="connected-network"] .cn-ring line { stroke: var(--line-strong); stroke-width: 1.2; opacity: 0.3; transition: opacity 700ms, stroke 700ms; }
-html[data-theme="connected-network"] .cn-ring circle { fill: var(--accent); opacity: 0.35; transition: opacity 700ms, fill 700ms; }
-html[data-theme="connected-network"] .cn-ring circle.far { fill: var(--line-strong); opacity: 0.14; }
-html[data-theme="connected-network"] .cn-ring.is-lit line { stroke: var(--accent); opacity: 0.7; }
-html[data-theme="connected-network"] .cn-ring line.thin { stroke-width: 0.8; }
-html[data-theme="connected-network"] .cn-ring.is-lit circle { opacity: 0.95; }
-html[data-theme="connected-network"] .cn-ring.is-lit circle.far { opacity: 0.24; }
-html[data-theme="connected-network"] .cn-ring.is-lit circle.entry { fill: var(--glow); }
-@media (min-width: 64rem) {
-  /* The line ends in the ring, so the dot above the closing block is not needed. */
-  html.cn-js[data-theme="connected-network"] .cn-converge { display: none; }
-}
-/* Arrival at a section dot: one small ripple from the dot, and a soft bump of its card. */
-html[data-theme="connected-network"] .cn-dot.is-ripple { outline: 1.5px solid var(--glow); animation: cn-ripple 1200ms ease-out both; }
-html[data-theme="connected-network"] li.is-ripple > :is(.cn-plate, .cn-step) { animation: cn-bump 900ms ease-out; }
-@keyframes cn-ripple {
-  from { outline-offset: 0; outline-color: color-mix(in srgb, var(--glow) 70%, transparent); }
-  to { outline-offset: 22px; outline-color: transparent; }
-}
-@keyframes cn-bump {
-  0% { transform: none; box-shadow: 0 0 0 0 color-mix(in srgb, var(--glow) 22%, transparent); }
-  35% { transform: translateY(-2px) scale(1.01); }
-  100% { transform: none; box-shadow: 0 0 0 12px transparent; }
-}
 html[data-theme="connected-network"] .cn-loop path { opacity: 0; transition: opacity var(--duration); }
 html[data-theme="connected-network"] .cn-loop.is-lit path:not(.cn-loop-pulse) { opacity: 1; }
 html[data-theme="connected-network"] .cn-thread .cn-loop-arrow { stroke: var(--accent); stroke-width: 2; }
