@@ -8,7 +8,6 @@ import '@fontsource-variable/lexend';
 import '@fontsource-variable/atkinson-hyperlegible-next';
 import LogoIntro from '../../components/LogoIntro.astro';
 import { contact, languages, tagline, type Lang, type Texts } from '../../i18n/ui';
-import wordmark from '../../assets/logo.svg';
 import monogram from './assets/monogram-dark.svg';
 import HeroNet from './HeroNet.astro';
 import { NARROW, WIDE } from './network-data';
@@ -121,9 +120,6 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
           <p class="cn-eyebrow">{t.about.eyebrow}</p>
           <h2>{t.about.title}</h2>
           <p>{t.about.text}</p>
-          <p class="cn-actions">
-            <a class="cn-btn cn-btn-brand" href={contact.linkedin} rel="noopener">{t.about.linkedin}</a>
-          </p>
         </div>
         <div class="cn-about-art cn-reveal" aria-hidden="true">
           <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
@@ -144,9 +140,6 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
         <div class="cn-contact-actions">
           <a class="cn-btn cn-btn-fill cn-btn-large" data-end href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
           <a class="cn-btn" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
-        </div>
-        <div class="cn-signoff">
-          <img src={wordmark.src} alt="MpConseil" width="604" height="128" loading="lazy" />
         </div>
       </div>
     </section>
