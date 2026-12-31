@@ -8,7 +8,7 @@
   </defs>
   <rect width="1280" height="1280" fill="#ffffff"/>
   <g stroke="#fff" stroke-opacity="0.16" stroke-width="2" stroke-linejoin="round">
-    <path id="p" fill="url(#gp)" filter="url(#sh)" d="M641 560h53c0 50-60 40-60 90v70l24 100-81 48v-78c0-90 48-140 64-220zM716 428A169 169 0 1 1 686 746v-65h63A93 93 0 1 0 716 501z"/>
+    <path id="p" fill="url(#gp)" filter="url(#sh)" d="M638 598h23v183A84 84 0 0 1 577 865V695zM716 428A169 169 0 1 1 686 746v-65h63A93 93 0 1 0 716 501z"/>
     <path id="m" fill="url(#gm)" filter="url(#sh)" d="M350 761V424h78l105 157 101-157h60v153h-71l-89 136-110-164v212z"/>
     <path fill="none" stroke="url(#gh)" stroke-opacity="1" stroke-width="9" stroke-linecap="round" d="M850 579A101 101 0 0 1 784 683"/>
     <path id="c" fill="url(#gc)" fill-opacity="0.95" filter="url(#sh)" d="M797 612A120 120 0 1 0 797 796l-23-28A84 84 0 1 1 774 640z"/>

@@ -35,7 +35,7 @@ The gradient and filter ids (`gm`, `gp`, `gc`, `gh`, `sh`, `bg`) repeat across f
 The letters were drawn by hand as simple geometry, in the pixel space of the 1280 × 1280 render. The render was first split into per-letter masks by colour, and the edges were measured from those masks; the paths were then checked by overlaying their outlines on the JPEG.
 
 - **M**: a 13-point polygon with straight edges.
-- **P**: an open ring (outer circle centre 756, 592, radius 169; inner circle centre 749, 588, radius 93) and a curved stem blade.
+- **P**: an open ring (outer circle centre 756, 592, radius 169; inner circle centre 749, 588, radius 93) and an upright stem. The stem is a vertical bar (x 577 to 661, about the M's stroke width) with a straight left edge down to y 865, a bottom that sweeps up to the right in a quarter circle (centre 577, 781, radius 84), and a top-left corner cut parallel to the M's diagonal, leaving a channel of about 20 px between M and P as in the render.
 - **C**: a concentric arc (centre 720, 704, radii 120 and 84) open to the right by 50° either side of horizontal.
 
 ## Known differences from the 3D render
@@ -43,7 +43,7 @@ The letters were drawn by hand as simple geometry, in the pixel space of the 128
 - No extrusion, bevels or side walls; depth is a gradient, one highlight and one shadow per letter.
 - Corners are sharp; the render's are slightly rounded.
 - The M's right leg stops at the height of the inner V, as it does in the render, where the blue stem of the P carries on below it. The M is not completed down to the baseline.
-- The P's stem is partly a reconstruction: its top (under the M) and its right edge (under the C) are hidden in the render.
+- The P's stem follows the visible silhouette of the render (edges measured from the blue mask, within about 3 px). Its right edge (x 661) is hidden under the C and was read through the C's glass. As in the render, the stem and the ring are two separate pieces whose gap sits under the C.
 - The P's ring is two true circles; in the render it is slightly elliptical from perspective (up to about 4 px).
 - The C is an even 6 % translucent. The render's C has a clear left half and a glassy inner wall.
 - The render's long cast shadows to the lower left and its vignette are not reproduced; the navy background is a single diagonal gradient.
