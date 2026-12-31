@@ -46,6 +46,11 @@
 //     --intro-corner-width      final wordmark width (clamp(9rem, 12vw, 11rem))
 //     --intro-mono-width        final monogram size (3rem)
 //     --intro-sheet             sheet colour (#fff; the wordmark needs a light one)
+//     --intro-sheet-opacity     sheet opacity (calc(1 - var(--intro))); a theme can
+//                               hold it opaque longer, e.g. while it changes colour
+//     --intro-swap-at           mark="monogram": the point of the way (0 to 1) at
+//     --intro-swap-span         which wordmark and monogram cross-fade (0.5), and
+//                               how much of the way the cross-fade takes (0.3)
 //     --intro-start-y           height of the large logo's centre (50%)
 //     --intro-start-width       width of the large wordmark (min(60vw, 44rem))
 //     --intro-backing           tile behind the docked logo (transparent); it
@@ -136,7 +141,7 @@ if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monog
     .li-sheet {
       display: block; position: fixed; inset: 0; z-index: var(--intro-z);
       background: var(--intro-sheet);
-      opacity: calc(1 - var(--intro, 0));
+      opacity: var(--intro-sheet-opacity, calc(1 - var(--intro, 0)));
     }
     .li-target {
       display: block; position: fixed; visibility: hidden;
@@ -164,9 +169,9 @@ if (mark === 'monogram' && !monogramSrc) throw new Error('LogoIntro: mark="monog
       transform:
         translate(calc((1 - var(--intro, 0)) * var(--li-mx, 0px)), calc((1 - var(--intro, 0)) * var(--li-my, 0px)))
         scale(calc(1 + (1 - var(--intro, 0)) * (var(--li-mk, 1) - 1)));
-      opacity: calc((var(--intro, 0) - 0.35) / 0.3);
+      opacity: calc((var(--intro, 0) - (var(--intro-swap-at, 0.5) - var(--intro-swap-span, 0.3) / 2)) / var(--intro-swap-span, 0.3));
     }
-    .li[data-mark='monogram'] .li-word { opacity: calc((0.65 - var(--intro, 0)) / 0.3); }
+    .li[data-mark='monogram'] .li-word { opacity: calc((var(--intro-swap-at, 0.5) + var(--intro-swap-span, 0.3) / 2 - var(--intro, 0)) / var(--intro-swap-span, 0.3)); }
     .li-backing { display: block; position: fixed; z-index: var(--intro-z); }
     /* The link is scaled: divide, so the focus ring keeps its width on screen. */
     .li a.li-word:focus-visible {
