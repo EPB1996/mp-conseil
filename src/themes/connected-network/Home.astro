@@ -34,7 +34,7 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
 
   <main>
     <section class="cn-hero">
-      {/* Plain links in the opening's top corner, no bar; they scroll away with it. */}
+      {/* Plain links in the top corner, no bar. Wide screens: fixed there for the whole page. */}
       <div class="cn-top">
         <nav aria-label="Main">
           {sections.map((id) => <a href={`#${id}`}>{t.nav[id]}</a>)}
@@ -126,11 +126,6 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
           </p>
         </div>
         <div class="cn-about-art cn-reveal" aria-hidden="true">
-          <svg viewBox="0 0 400 320">
-            <path d="M0 40L70 92M400 290L332 240" />
-            <circle cx="70" cy="92" r="6" />
-            <circle cx="332" cy="240" r="6" />
-          </svg>
           <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
         </div>
       </div>

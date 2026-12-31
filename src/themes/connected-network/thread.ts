@@ -204,6 +204,13 @@ export function createThread(wrap: HTMLElement) {
       animate = on;
       drawn = on ? 0 : total;
     },
+    /** Viewport position of the line's moving end, or null while nothing is drawn. */
+    head(): { x: number; y: number } | null {
+      if (!animate || total <= 0 || drawn < 1) return null;
+      const p = path.getPointAtLength(Math.min(drawn, total));
+      const base = wrap.getBoundingClientRect();
+      return { x: p.x + base.left, y: p.y + base.top };
+    },
     /** Called once per animation frame: the line eases towards its goal. */
     step(dt: number) {
       clip();
