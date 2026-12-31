@@ -13,7 +13,7 @@ const STEP = 6;
 
 /** A polyline with rounded corners. */
 /** The return line of the row of steps: how far below the dots it runs, and how far out to each side. */
-const RETURN = 92;
+const RETURN = 54;
 const OUT = 166;
 
 function rounded(points: Point[], radius = 26): string {
@@ -189,14 +189,14 @@ export function createThread(wrap: HTMLElement) {
       });
     };
     if (Math.abs(c[0].y - c[3].y) < 4) {
-      // The four in one line: a single line returns from the last step, round
-      // under the names, to the first. The light keeps going round.
+      // The four in one line: a single line returns from the last step, straight
+      // under the row, to the first. The light keeps going round.
       const low = c[0].y + RETURN;
-      const turn = [c[3], { x: c[3].x + OUT, y: c[3].y }, { x: c[3].x + OUT, y: low }, { x: c[0].x - OUT, y: low }, { x: c[0].x - OUT, y: c[0].y }, c[0]];
+      const turn = [c[3], { x: c[3].x, y: low }, { x: c[0].x, y: low }, c[0]];
       const back = rounded(turn, 22);
       add('path', { class: 'cn-loop-back', d: back });
       [0, 1, 2].forEach((i) => arrow(c[i], c[i + 1]));
-      arrow(turn[2], turn[3]);
+      arrow(turn[1], turn[2]);
       add('path', { class: 'cn-loop-pulse', d: `M${c[0].x} ${c[0].y}L${c[3].x} ${c[3].y}${back.replace(/^M[^LQ]+/, '')}`, pathLength: '100' });
       return;
     }
