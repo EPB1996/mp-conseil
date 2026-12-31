@@ -493,7 +493,7 @@ html[data-theme="connected-network"] .cn-face img {
   /* Inside the ring, plus the strip above it where the head stands out. */
   mask:
     radial-gradient(circle calc(var(--d) / 2 - 5px) at 50% calc(100% - var(--d) / 2 + 5px), #000 99%, transparent 100%),
-    linear-gradient(#000 0 0) top / 100% 30% no-repeat;
+    linear-gradient(#000 0 0) top / 100% 48% no-repeat;
 }
 /* The dot sits on the ring's lowest point; the line passes through both. */
 html[data-theme="connected-network"] .cn-duo .cn-dot { margin-top: calc(var(--node-size) / -2); position: relative; }
@@ -525,7 +525,7 @@ html[data-theme="connected-network"] .cn-duo .cn-mark {
   display: block;
   grid-column: 1 / -1;
   width: clamp(6.5rem, 10vw, 8.5rem);
-  margin: 1.5rem auto 0;
+  margin: 4.5rem auto 0;
 }
 html[data-theme="connected-network"] .cn-mark img { display: block; width: 100%; height: auto; }
 /* The closing row: the line's last dot, then the two ways to get in touch. */
