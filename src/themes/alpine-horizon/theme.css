@@ -20,7 +20,8 @@ html[data-theme="alpine-horizon"] {
   --s1-sky: #eef4fa; --s1-far: #cfdff0; --s1-near: #5c82aa; --s1-ground: #f7fafd; --s1-trees: #35506e; --s1-disc: #ffffff; --s1-accent: #0c61c2;
   --s2-sky: #f0f6ee; --s2-far: #cbdce6; --s2-near: #7fa77f; --s2-ground: #a9c58f; --s2-trees: #3f6b4e; --s2-disc: #fbe7b0; --s2-accent: #3f7a4a;
   --s3-sky: #fbf6e6; --s3-far: #c9dbe8; --s3-near: #4f8a5a; --s3-ground: #7fae6a; --s3-trees: #2f5a41; --s3-disc: #f6c95c; --s3-accent: #8a6a12;
-  --s4-sky: #fbefe4; --s4-far: #d9d5df; --s4-near: #c77b45; --s4-ground: #dba860; --s4-trees: #b5541f; --s4-disc: #f0a25a; --s4-accent: #a8481f;
+  /* autumn: the land stays a greyed green; only the trees turn orange */
+  --s4-sky: #fbefe4; --s4-far: #d9d5df; --s4-near: #7f9279; --s4-ground: #aab691; --s4-trees: #c8601c; --s4-disc: #f0a25a; --s4-accent: #a8481f;
   --s5-sky: #e6ecf5; --s5-far: #b9c8e0; --s5-near: #3a5a85; --s5-ground: #12304f; --s5-trees: #0b2038; --s5-disc: #fdfdf8; --s5-accent: #0a4f9e;
   --s1-snow-low: 1;    --s1-snow-high: 1;
   --s2-snow-low: 0.25; --s2-snow-high: 1;
@@ -320,11 +321,8 @@ html[data-theme="alpine-horizon"] .ah-top a:is(:hover, [aria-current]) { color: 
 /* opening: low enough that the tagline appears once the range has nearly drawn back */
 html[data-theme="alpine-horizon"] .ah-hero { padding-top: 34svh; }
 
-/* services: left-aligned. On phones always one ruled list; wider screens have
-   three arrangements (html[data-services], set from ?services= in Home.astro):
-   a (default)  title on the left, holding still while the list passes beside it
-   b            a grid of six: the title, then the five services
-   c            title above, one ruled line per service: name left, text right */
+/* services: left-aligned. The title above, then one ruled line per service:
+   name on the left, text on the right. On phones one ruled list. */
 html[data-theme="alpine-horizon"] .ah-offer { text-align: left; }
 html[data-theme="alpine-horizon"] .ah-offer p { margin-inline: 0; }
 html[data-theme="alpine-horizon"] .ah-services { list-style: none; margin: 0; padding: 0; }
@@ -333,34 +331,13 @@ html[data-theme="alpine-horizon"] :is(.ah-services, .ah-points) p { margin-botto
 html[data-theme="alpine-horizon"] .ah-points p { text-wrap: balance; }
 
 @media (min-width: 48rem) {
-  html[data-theme="alpine-horizon"]:not([data-services]) .ah-offer {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    column-gap: clamp(2rem, 6vw, 5.5rem);
-    align-items: start;
-  }
-  html[data-theme="alpine-horizon"]:not([data-services]) .ah-offer-title { position: sticky; top: calc(var(--bar) + 2rem); }
-  html[data-theme="alpine-horizon"]:not([data-services]) .ah-services li:first-child { padding-top: 0; border-top: 0; }
-
-  html[data-theme="alpine-horizon"][data-services="b"] .ah-offer {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(2.25rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem);
-  }
-  html[data-theme="alpine-horizon"][data-services="b"] .ah-offer h2 { margin: 0; }
-  html[data-theme="alpine-horizon"][data-services="b"] .ah-services { display: contents; }
-  html[data-theme="alpine-horizon"][data-services="b"] .ah-services li { padding-block: 1.1rem 0; border-top: 2px solid var(--brand-blue); }
-
-  html[data-theme="alpine-horizon"][data-services="c"] .ah-services li {
+  html[data-theme="alpine-horizon"] .ah-services li {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: clamp(1.5rem, 4vw, 3.5rem);
     align-items: baseline;
   }
-  html[data-theme="alpine-horizon"][data-services="c"] .ah-services h3 { margin: 0; }
-}
-@media (min-width: 62rem) {
-  html[data-theme="alpine-horizon"][data-services="b"] .ah-offer { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html[data-theme="alpine-horizon"] .ah-services h3 { margin: 0; }
 }
 
 /* approach: three points and the four-step ridge */

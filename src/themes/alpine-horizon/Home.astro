@@ -41,14 +41,6 @@ const mail = `mailto:${contact.email}`;
   </nav>
 </header>
 
-{/* Three arrangements of the services to compare: ?services=a (default), b or c (theme.css). */}
-<script is:inline>
-  (function () {
-    var root = document.documentElement;
-    var choice = new URLSearchParams(location.search).get('services');
-    if (root.dataset.theme === 'alpine-horizon' && /^[bc]$/.test(choice)) root.dataset.services = choice;
-  })();
-</script>
 
 <main class="ah-page">
   <section class="ah-wrap ah-hero" aria-labelledby="ah-title">
