@@ -58,7 +58,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       rightSets[k] = edges.map((e, i) => {
         const y = (rows.get(i) ?? 0) + rand() * 0.11;
         // The last section has the large monogram on its right: stay in the strip beside it.
-        const reach = last ? 0.02 + rand() * 0.1 : 0.03 + rand() * 0.27;
+        const reach = last ? 0.02 + rand() * 0.145 : 0.03 + rand() * 0.27;
         return e.x < 0.5 ? { x: 0.02 + rand() * 0.13, y } : { x: 1 - reach, y };
       });
     }
