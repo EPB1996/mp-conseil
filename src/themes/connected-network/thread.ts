@@ -105,8 +105,12 @@ export function createThread(wrap: HTMLElement) {
       { x: rail, y: contact.y - 56 },
       { x: contact.x, y: contact.y - 56 },
       contact,
-      { x: button.left + button.width / 2 - base.left, y: button.top - base.top },
     );
+    // Down behind the card, then across to the email button (it may sit beside another button).
+    const buttonX = button.left + button.width / 2 - base.left;
+    const buttonY = button.top - base.top;
+    if (Math.abs(buttonX - contact.x) > 4) points.push({ x: contact.x, y: buttonY - 22 }, { x: buttonX, y: buttonY - 22 });
+    points.push({ x: buttonX, y: buttonY });
     // Drop repeated points (on narrow screens the side is the rail itself).
     for (let i = points.length - 1; i > 0; i--) {
       if (Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y) < 1) points.splice(i, 1);

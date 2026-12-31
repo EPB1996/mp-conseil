@@ -438,7 +438,9 @@ html[data-theme="connected-network"] .cn-converge .cn-dot { position: absolute; 
 }
 html[data-theme="connected-network"] .cn-contact-card { max-width: 34rem; margin: 0 auto; background: var(--surface); }
 html[data-theme="connected-network"] .cn-contact-card p:not(.cn-eyebrow) { color: var(--text-muted); }
-html[data-theme="connected-network"] .cn-contact-actions { display: flex; flex-direction: column; align-items: center; gap: 1rem; margin-top: 3rem; }
+html[data-theme="connected-network"] .cn-contact-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; margin-top: 2.5rem; }
+/* About and the closing block belong together: less air between them. */
+html[data-theme="connected-network"] .cn-about { padding-bottom: 1.5rem; }
 html[data-theme="connected-network"] .cn-signoff { display: inline-block; margin-top: 4.5rem; padding: 1.1rem 1.75rem; background: #fff; border-radius: var(--radius); line-height: 0; }
 html[data-theme="connected-network"] .cn-signoff img { width: 11rem; height: auto; }
 
