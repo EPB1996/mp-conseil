@@ -318,8 +318,9 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       if (done && motion !== 'off') {
         const half = mid - (a.x + a.r);
         const whole = half + first + second;
-        [0, 1].forEach((side) => {
-          const at = ((clock * 0.16 + side * 0.5) % 1) * whole;
+        // One at a time, from the two portraits in turn.
+        [Math.floor(clock * 0.13) % 2].forEach((side) => {
+          const at = ((clock * 0.13) % 1) * whole;
           let px = mid;
           let py = y;
           if (at < half) px = side === 0 ? a.x + a.r + at : b.x - b.r - at;
@@ -334,8 +335,8 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
           ctx.globalAlpha = alpha;
           ctx.drawImage(sprites.halo, x - size / 2, y - size / 2, size, size);
         };
-        [0, 1].forEach((side) => {
-          const at = (1 - ((clock * 0.12 + side * 0.5 + 0.27) % 1)) * whole;
+        [(Math.floor(clock * 0.09 + 0.5) + 1) % 2].forEach((side) => {
+          const at = (1 - ((clock * 0.09 + 0.5) % 1)) * whole;
           let px = mid;
           let py = y;
           if (at < half) px = side === 0 ? a.x + a.r + at : b.x - b.r - at;
