@@ -106,7 +106,7 @@ export function createThread(wrap: HTMLElement) {
       // block and up into the last dot, beside the email button.
       const person = [0, 1].map((i) => at(`person-${i}`));
       const right = base.width - rail;
-      const under = Math.max(contact.y + 60, wrap.querySelector('.cn-reach')!.getBoundingClientRect().bottom - base.top + 36);
+      const under = Math.max(contact.y + 60, wrap.querySelector('.cn-about .cn-inner')!.getBoundingClientRect().bottom - base.top + 36);
       points.push({ x: rail, y: person[0].y }, ...person, { x: right, y: person[1].y }, { x: right, y: under }, { x: contact.x, y: under }, contact);
     } else {
       // In from the edge to the last dot, beside the email button.

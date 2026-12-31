@@ -122,6 +122,10 @@ const faces = [pierre, yvonne];
         The line runs from the founder through the mark to the owner, round the
         outside and up into the dot beside the email button. */}
     <section class="cn-about" id="contact">
+      {/* Trial layouts for the closing text: ?closing=a|b|c (to be removed once one is chosen). */}
+      <script is:inline>
+        document.currentScript.parentElement.dataset.closing = new URLSearchParams(location.search).get('closing') || '';
+      </script>
       <div class="cn-inner">
         <header class="cn-head cn-about-text cn-reveal">
           <p class="cn-eyebrow">{t.contactSection.eyebrow}</p>
@@ -146,6 +150,7 @@ const faces = [pierre, yvonne];
             <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
           </li>
         </ul>
+        <p class="cn-about-late cn-reveal">{t.about.text}</p>
         <p class="cn-actions cn-reach">
           <span class="cn-dot" data-node="contact" aria-hidden="true"></span>
           <a class="cn-btn cn-btn-fill" href={`mailto:${contact.email}`}>{t.contactSection.email}</a>

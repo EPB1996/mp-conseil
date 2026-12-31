@@ -466,8 +466,8 @@ html[data-theme="connected-network"] .cn-duo {
   max-width: 56rem;
 }
 html[data-theme="connected-network"] .cn-duo li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+html[data-theme="connected-network"] .cn-duo { --d: clamp(11.5rem, 21vw, 15.5rem); }
 html[data-theme="connected-network"] .cn-face {
-  --d: clamp(11.5rem, 21vw, 15.5rem);
   position: relative;
   width: var(--d);
   aspect-ratio: 3 / 4;
@@ -532,13 +532,41 @@ html[data-theme="connected-network"] .cn-duo .cn-between { display: none; }
     width: var(--w);
     left: calc(50% - var(--w) / 2);
     /* Bottom edge just above the line through the two dots. */
-    top: calc(clamp(11.5rem, 21vw, 15.5rem) * 4 / 3 - 1.1rem - var(--w) * 508 / 640);
+    top: calc(var(--d) * 4 / 3 - 1.1rem - var(--w) * 508 / 640);
   }
   html[data-theme="connected-network"] .cn-between img { display: block; width: 100%; height: auto; }
 }
 /* The closing row: the line's last dot, then the two ways to get in touch. */
 html[data-theme="connected-network"] .cn-reach { align-items: center; justify-content: center; margin: 4rem 0 0; }
 html[data-theme="connected-network"] .cn-reach .cn-dot { flex: none; margin-right: 0.35rem; }
+
+/* Trial layouts for the closing text (?closing=a|b|c). */
+html[data-theme="connected-network"] .cn-about-late { display: none; }
+/* a: everything on the centre axis */
+html[data-theme="connected-network"] .cn-about:is([data-closing="a"], [data-closing="c"]) .cn-about-text { text-align: center; }
+html[data-theme="connected-network"] .cn-about[data-closing="a"] .cn-about-text > p:not(.cn-eyebrow) { margin-inline: auto; }
+/* c: centred title above, the description below the two, leading into the buttons */
+html[data-theme="connected-network"] .cn-about[data-closing="c"] .cn-about-text > p:not(.cn-eyebrow) { display: none; }
+html[data-theme="connected-network"] .cn-about[data-closing="c"] .cn-about-text h2 { margin-bottom: 0; }
+html[data-theme="connected-network"] .cn-about[data-closing="c"] .cn-about-late { display: block; text-align: center; color: var(--text-muted); max-width: 36rem; margin: 3.5rem auto 0; font-size: 1.1rem; }
+html[data-theme="connected-network"] .cn-about[data-closing="c"] .cn-reach { margin-top: 2rem; }
+/* b: text and buttons on the left, the two people on the right */
+@media (min-width: 64rem) {
+  html[data-theme="connected-network"] .cn-about[data-closing="b"] .cn-inner {
+    --db: clamp(9.5rem, 14vw, 12rem);
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas: "text duo" "reach duo";
+    /* The first row ends on the line through the two dots: text above it, buttons below. */
+    grid-template-rows: calc(var(--db) * 4 / 3) auto;
+    column-gap: 3rem;
+    align-items: start;
+  }
+  html[data-theme="connected-network"] .cn-about[data-closing="b"] .cn-about-text { grid-area: text; align-self: end; margin: 0; padding-bottom: 1.75rem; }
+  html[data-theme="connected-network"] .cn-about[data-closing="b"] .cn-reach { grid-area: reach; justify-content: flex-start; margin-top: 1.75rem; }
+  html[data-theme="connected-network"] .cn-about[data-closing="b"] .cn-duo { grid-area: duo; --d: var(--db); margin: 0; gap: 1.5rem; }
+  html[data-theme="connected-network"] .cn-about[data-closing="b"] .cn-between { --w: 4.5rem; }
+}
 
 /* ---------- Contact ---------- */
 html[data-theme="connected-network"] .cn-contact { text-align: center; padding-top: 2rem; }
