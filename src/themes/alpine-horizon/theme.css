@@ -1,0 +1,499 @@
+/* Theme 5, Alpine horizon. Tokens as in Alpine (design/themes/2-alpine/tokens.md).
+   Blue means "clickable"; season colours stay in the scenery and small labels;
+   text stands directly on the pale sky and passes behind the mountains. */
+
+html[data-theme="alpine-horizon"] {
+  /* constant */
+  --brand-blue: #0c61c2;
+  --brand-blue-deep: #0a4f9e;
+  --accent: var(--brand-blue);
+  --ridge-brand: #0c61c2;
+  --brand-grey: #666666;
+  --ink: #1c2530;
+  --text: var(--ink);
+  --ink-soft: #36414e;
+  --sheet: #ffffff;
+  --bg: #eef4fa;
+  --rule: rgb(18 48 79 / 0.16);
+
+  /* season stops: 1 winter, 2 spring, 3 summer, 4 autumn, 5 dusk (Four Seasons) */
+  --s1-sky: #eef4fa; --s1-far: #cfdff0; --s1-near: #5c82aa; --s1-ground: #f7fafd; --s1-trees: #35506e; --s1-disc: #ffffff; --s1-accent: #0c61c2;
+  --s2-sky: #f0f6ee; --s2-far: #cbdce6; --s2-near: #7fa77f; --s2-ground: #a9c58f; --s2-trees: #3f6b4e; --s2-disc: #fbe7b0; --s2-accent: #3f7a4a;
+  --s3-sky: #fbf6e6; --s3-far: #c9dbe8; --s3-near: #4f8a5a; --s3-ground: #7fae6a; --s3-trees: #2f5a41; --s3-disc: #f6c95c; --s3-accent: #8a6a12;
+  --s4-sky: #fbefe4; --s4-far: #d9d5df; --s4-near: #c77b45; --s4-ground: #dba860; --s4-trees: #b5541f; --s4-disc: #f0a25a; --s4-accent: #a8481f;
+  --s5-sky: #e6ecf5; --s5-far: #b9c8e0; --s5-near: #3a5a85; --s5-ground: #12304f; --s5-trees: #0b2038; --s5-disc: #fdfdf8; --s5-accent: #0a4f9e;
+  --s1-snow-low: 1;    --s1-snow-high: 1;
+  --s2-snow-low: 0.25; --s2-snow-high: 1;
+  --s3-snow-low: 0;    --s3-snow-high: 0.6;
+  --s4-snow-low: 0;    --s4-snow-high: 0.8;
+  --s5-snow-low: 0.5;  --s5-snow-high: 1;
+
+  /* type */
+  --font-heading: 'Figtree Variable', system-ui, sans-serif;
+  --font-body: 'Figtree Variable', system-ui, sans-serif;
+  --heading-weight: 700;
+  --text-display: clamp(2.25rem, 1.35rem + 3.6vw, 5rem);
+  --text-h2: clamp(1.85rem, 1.4rem + 2vw, 3.25rem);
+  --text-h3: clamp(1.25rem, 1.15rem + 0.35vw, 1.5rem);
+  --text-body: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  --text-lead: clamp(1.1rem, 1rem + 0.45vw, 1.4rem);
+  --tracking-display: -0.02em;
+
+  /* space and shape */
+  --clearing: clamp(35svh, 28svh + 8vw, 60svh);
+  --scene-height: clamp(320px, 66svh, 900px);
+  /* the small range: highest summit above the bottom of the screen */
+  --band: 22svh;
+  --page-width: 64rem;
+  --gutter: clamp(0.75rem, 4vw, 3rem);
+  --radius-button: 0.6rem;
+  /* height of the menu area; content dissolves below it */
+  --bar: 4.25rem;
+
+  /* LogoIntro: no white screen, the big wordmark stands in the pale sky */
+  --intro-sheet: transparent;
+  --intro-x: 1.25rem;
+  --intro-y: 1rem;
+  --intro-corner-width: clamp(8rem, 11vw, 10.5rem);
+  /* higher than centre on arrival, so the wordmark stands above the summits */
+  --intro-start-y: 27%;
+
+  /* shared token names (build contract) */
+  --surface: var(--sheet);
+  --heading: var(--ink);
+  --text-muted: var(--ink-soft);
+  --border: var(--rule);
+  --accent-contrast: #fff;
+
+  background: var(--s1-sky);
+}
+
+/* --- colour sets (only the season stops change) ------------------------- */
+
+html[data-theme="alpine-horizon"]:is([data-colors="one-day"], [data-colors="glacier"], [data-colors="granite"]) {
+  --s1-accent: #0a4f9e; --s2-accent: #0a4f9e; --s3-accent: #0a4f9e; --s4-accent: #0a4f9e; --s5-accent: #0a4f9e;
+}
+html[data-theme="alpine-horizon"]:is([data-colors="glacier"], [data-colors="granite"]) {
+  --s1-disc: #ffffff; --s2-disc: #ffffff; --s3-disc: #ffffff; --s4-disc: #ffffff; --s5-disc: #ffffff;
+}
+html[data-theme="alpine-horizon"][data-colors="one-day"] {
+  --s1-sky: #f3eff6; --s1-far: #d8d3e3; --s1-near: #7d83a8; --s1-ground: #c9c6da; --s1-trees: #454a70;
+  --s2-sky: #eef5fb; --s2-far: #cfdff0; --s2-near: #5f8db8; --s2-ground: #b7d0e2; --s2-trees: #2f5678;
+  --s3-sky: #f7fafc; --s3-far: #d3e2ee; --s3-near: #4d86a8; --s3-ground: #a8c7b0; --s3-trees: #2c5a55;
+  --s4-sky: #fdf3e3; --s4-far: #e3d6cf; --s4-near: #b98563; --s4-ground: #e2b983; --s4-trees: #7a4a34;
+  --s5-sky: #e3eaf5; --s5-far: #b4c4de; --s5-near: #36547f; --s5-ground: #12304f; --s5-trees: #0b2038;
+}
+html[data-theme="alpine-horizon"][data-colors="glacier"] {
+  --s1-sky: #f4f8fc; --s1-far: #dbe7f3; --s1-near: #7fa5cb; --s1-ground: #f9fbfd; --s1-trees: #35506e;
+  --s2-sky: #ecf3fa; --s2-far: #d2e1f0; --s2-near: #6f98c2; --s2-ground: #e3edf6; --s2-trees: #304b69;
+  --s3-sky: #e9f1f8; --s3-far: #c9dbed; --s3-near: #5f8bb8; --s3-ground: #cbdcec; --s3-trees: #2a4563;
+  --s4-sky: #e4edf7; --s4-far: #c0d5ea; --s4-near: #4f7dac; --s4-ground: #a9c3dc; --s4-trees: #233d5a;
+  --s5-sky: #dfe9f5; --s5-far: #b3cbe4; --s5-near: #3a5a85; --s5-ground: #12304f; --s5-trees: #0b2038;
+}
+html[data-theme="alpine-horizon"][data-colors="granite"] {
+  --shade: #3f4a57;
+  --s1-sky: #f6f7f8; --s1-far: #dfe2e6; --s1-near: #9aa2ab; --s1-ground: #fafafa; --s1-trees: #4c555f;
+  --s2-sky: #f1f3f5; --s2-far: #d7dbe0; --s2-near: #8b949e; --s2-ground: #dfe3e6; --s2-trees: #444d57;
+  --s3-sky: #f3f2ef; --s3-far: #d6d5d1; --s3-near: #8d8c87; --s3-ground: #d0cfca; --s3-trees: #474641;
+  --s4-sky: #efeeea; --s4-far: #cfccc5; --s4-near: #807c74; --s4-ground: #bdb9b0; --s4-trees: #3f3b35;
+  --s5-sky: #e8ebef; --s5-far: #c3c9d1; --s5-near: #56616e; --s5-ground: #12304f; --s5-trees: #1b2733;
+}
+
+/* --- font pairings ------------------------------------------------------ */
+
+html[data-theme="alpine-horizon"][data-fonts="poster"] {
+  --font-heading: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  --font-body: 'Source Sans 3 Variable', system-ui, sans-serif;
+  --h1-ems: 9.85;
+}
+html[data-theme="alpine-horizon"][data-fonts="journal"] {
+  --font-heading: 'Newsreader Variable', Georgia, serif;
+  --font-body: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --heading-weight: 500;
+  --tracking-display: -0.01em;
+  --h1-ems: 8.95;
+}
+
+/* --- scene -------------------------------------------------------------- */
+
+/* Three fixed layers: sky (behind the content), mist and land (in front).
+   Winter values; season.ts replaces them on <html> while scrolling. */
+html[data-theme="alpine-horizon"] {
+  --sky: var(--s1-sky);
+  --far: var(--s1-far);
+  --near: var(--s1-near);
+  --ground: var(--s1-ground);
+  --trees: var(--s1-trees);
+  --disc: var(--s1-disc);
+  --snow-low: var(--s1-snow-low);
+  --snow-high: var(--s1-snow-high);
+  --moon: 0;
+  --page: 0;
+  /* written by season.ts: scale of the scene, how far it has drawn back (0 to 1),
+     and the height of its highest summit on screen */
+  --zoom: 1;
+  --away: 0;
+  --ridge: var(--band);
+}
+html[data-theme="alpine-horizon"] .ah-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+html[data-theme="alpine-horizon"] .ah-sky { z-index: -1; }
+html[data-theme="alpine-horizon"] .ah-mist { z-index: 1; }
+html[data-theme="alpine-horizon"] .ah-land { z-index: 2; }
+html[data-theme="alpine-horizon"] :is(.ah-sky, .ah-mist) {
+  background: linear-gradient(to bottom, var(--sky) 40%, color-mix(in srgb, var(--sky) 45%, #fff) 85%);
+}
+/* visible only under the menu and just above the ridge */
+html[data-theme="alpine-horizon"] .ah-mist {
+  --veil: linear-gradient(
+    to bottom,
+    #000 calc(var(--bar) - 0.5rem),
+    transparent calc(var(--bar) + 1.75rem),
+    transparent calc(100% - var(--ridge) * 1.18),
+    #000 calc(100% - var(--ridge) * 0.6)
+  );
+  -webkit-mask-image: var(--veil);
+  mask-image: var(--veil);
+}
+html[data-theme="alpine-horizon"] .ah-band { position: absolute; height: var(--band); visibility: hidden; }
+html[data-theme="alpine-horizon"] .ah-scene svg {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: var(--scene-height);
+  overflow: visible;
+  transform: scale(var(--zoom));
+  /* the middle of the screen, also where the drawing is wider than it */
+  transform-origin: 50vw 100%;
+}
+/* what is hidden behind the mountains cannot be clicked */
+html[data-theme="alpine-horizon"] .ah-land .ah-fill { pointer-events: auto; }
+/* Parallax: farthest about 8 px, nearest about 48 px over the whole page. */
+html[data-theme="alpine-horizon"] .ah-scene :is(.ah-far, .ah-mid, .ah-brand, .ah-near, .ah-ground) {
+  transform: translateY(calc((1 - var(--page)) * var(--shift) * var(--motion, 1)));
+}
+/* The sun shrinks less than the land and moves out over the side hills, beside the text. */
+html[data-theme="alpine-horizon"] .ah-disc {
+  transform-origin: 1082px 118px;
+  transform:
+    translate(
+      calc(var(--disc-x, 0px) + var(--away) * var(--sun-x, 560px)),
+      calc((1 - var(--page)) * 30px * var(--motion, 1) + var(--away) * var(--sun-y, -60px)))
+    scale(calc(1 + var(--away) * 0.9));
+}
+html[data-theme="alpine-horizon"] .ah-far { --shift: 8px; --layer: var(--far); }
+html[data-theme="alpine-horizon"] .ah-mid { --shift: 14px; --layer: color-mix(in srgb, var(--far) 58%, var(--near)); }
+html[data-theme="alpine-horizon"] .ah-brand { --shift: 22px; --layer: var(--ridge-brand); }
+html[data-theme="alpine-horizon"] .ah-near { --shift: 32px; --layer: var(--near); }
+html[data-theme="alpine-horizon"] .ah-ground { --shift: 48px; --layer: var(--ground); }
+html[data-theme="alpine-horizon"] .ah-fill { fill: var(--layer); }
+html[data-theme="alpine-horizon"] .ah-sun { fill: var(--disc); }
+html[data-theme="alpine-horizon"] .ah-moon-shadow { fill: #000; opacity: var(--moon); }
+html[data-theme="alpine-horizon"] .ah-snow-high { fill: #fff; opacity: var(--snow-high); }
+html[data-theme="alpine-horizon"] .ah-snow-low { fill: #fff; opacity: var(--snow-low); }
+html[data-theme="alpine-horizon"] .ah-shade { fill: var(--shade, #1c5aa6); opacity: 0.16; }
+html[data-theme="alpine-horizon"] .ah-brand .ah-shade { fill: #08284f; opacity: 0.34; }
+html[data-theme="alpine-horizon"] .ah-woods { fill: var(--trees); opacity: 0.55; }
+html[data-theme="alpine-horizon"] .ah-fold { fill: var(--near); opacity: 0.16; }
+html[data-theme="alpine-horizon"] .ah-trees { fill: var(--trees); }
+
+/* --- page --------------------------------------------------------------- */
+
+html[data-theme="alpine-horizon"] body {
+  position: relative;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+/* the open sky: jumps and keyboard focus land between the menu and the ridge */
+html[data-theme="alpine-horizon"] { scroll-padding-block: calc(var(--bar) + 1.75rem) calc(var(--band) * 1.3); }
+html[data-theme="alpine-horizon"]:not([data-motion="off"]) { scroll-behavior: smooth; }
+html[data-theme="alpine-horizon"] .ah-wrap {
+  width: 100%;
+  max-width: var(--page-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  text-align: center;
+}
+html[data-theme="alpine-horizon"] .ah-clearing { height: var(--clearing); }
+
+html[data-theme="alpine-horizon"] :is(h1, h2, h3) {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  text-wrap: balance;
+}
+html[data-theme="alpine-horizon"] h1 {
+  margin: 0 0 1.5rem;
+  /* One sentence per line: the size follows the width. The divisor is the width
+     of "Real transformation." in ems, plus a little, for each pairing. */
+  font-size: min(var(--text-display), (100vw - 2 * var(--gutter)) / var(--h1-ems, 9.15));
+  line-height: 1.05;
+  letter-spacing: var(--tracking-display);
+}
+html[data-theme="alpine-horizon"] h1 span { display: block; white-space: nowrap; }
+html[data-theme="alpine-horizon"] h1 span:last-child { color: var(--brand-blue); }
+html[data-theme="alpine-horizon"] h2 { margin: 0 0 clamp(2rem, 3.4vw, 3.25rem); font-size: var(--text-h2); line-height: 1.15; }
+html[data-theme="alpine-horizon"] h3 { margin: 0 0 0.35rem; font-size: var(--text-h3); line-height: 1.3; }
+html[data-theme="alpine-horizon"] p { margin: 0 auto 1rem; max-width: 60ch; text-wrap: pretty; }
+html[data-theme="alpine-horizon"] .ah-lead {
+  max-width: 42rem;
+  color: var(--ink-soft);
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  text-wrap: balance;
+}
+html[data-theme="alpine-horizon"] .ah-eyebrow {
+  margin-bottom: 0.5rem;
+  color: color-mix(in srgb, var(--season-accent, var(--s1-accent)) 55%, var(--ink));
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+html[data-theme="alpine-horizon"] .ah-spring { --season-accent: var(--s2-accent); }
+html[data-theme="alpine-horizon"] .ah-summer { --season-accent: var(--s3-accent); }
+html[data-theme="alpine-horizon"] .ah-dusk { --season-accent: var(--s5-accent); }
+
+html[data-theme="alpine-horizon"] a { color: var(--brand-blue); }
+html[data-theme="alpine-horizon"] :is(a):focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 2px; }
+
+html[data-theme="alpine-horizon"] .ah-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin: 1.75rem auto 0; }
+html[data-theme="alpine-horizon"] .ah-button {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--brand-blue);
+  border-radius: var(--radius-button);
+  background: var(--brand-blue);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 150ms, border-color 150ms;
+}
+html[data-theme="alpine-horizon"] .ah-button:hover { background: var(--brand-blue-deep); border-color: var(--brand-blue-deep); color: #fff; }
+html[data-theme="alpine-horizon"] .ah-button-quiet { background: rgb(255 255 255 / 0.65); color: var(--brand-blue); }
+html[data-theme="alpine-horizon"] .ah-button-quiet:hover { color: #fff; }
+
+/* menu and languages: words only, on the sky */
+html[data-theme="alpine-horizon"] .ah-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: calc(var(--intro-z, 1000) + 2);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: var(--bar);
+  padding-inline: var(--intro-x);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+/* with script and motion it stays; without, it scrolls away like the static logo */
+html[data-theme="alpine-horizon"][data-intro]:not([data-motion="off"]) .ah-top { position: fixed; }
+/* The menu and the languages arrive only once the logo has settled in its corner.
+   Keyboard focus shows them at once. */
+html[data-theme="alpine-horizon"][data-intro]:not([data-motion="off"]) .ah-top:not(:focus-within) { opacity: calc((var(--intro, 1) - 0.9) / 0.1); }
+html[data-theme="alpine-horizon"][data-intro]:not([data-intro="done"]):not([data-motion="off"]) .ah-top:not(:focus-within) nav { pointer-events: none; }
+html[data-theme="alpine-horizon"] .ah-top nav { display: flex; pointer-events: auto; }
+html[data-theme="alpine-horizon"] .ah-menu { grid-column: 2; column-gap: clamp(1rem, 2.4vw, 2.25rem); }
+html[data-theme="alpine-horizon"] .ah-langs { grid-column: 3; justify-self: end; column-gap: 0.9rem; font-size: 0.9375rem; }
+html[data-theme="alpine-horizon"] .ah-top a {
+  padding-block: 0.5rem;
+  color: var(--ink);
+  text-decoration: none;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
+  white-space: nowrap;
+}
+html[data-theme="alpine-horizon"] .ah-top a:is(:hover, [aria-current]) { color: var(--brand-blue); text-decoration-line: underline; }
+
+/* opening: low enough that the tagline appears once the range has nearly drawn back */
+html[data-theme="alpine-horizon"] .ah-hero { padding-top: 34svh; }
+
+/* services: left-aligned. On phones always one ruled list; wider screens have
+   three arrangements (html[data-services], set from ?services= in Home.astro):
+   a (default)  title on the left, holding still while the list passes beside it
+   b            a grid of six: the title, then the five services
+   c            title above, one ruled line per service: name left, text right */
+html[data-theme="alpine-horizon"] .ah-offer { text-align: left; }
+html[data-theme="alpine-horizon"] .ah-offer p { margin-inline: 0; }
+html[data-theme="alpine-horizon"] .ah-services { list-style: none; margin: 0; padding: 0; }
+html[data-theme="alpine-horizon"] .ah-services li { padding-block: clamp(1.1rem, 1.7vw, 1.6rem); border-top: 1px solid var(--rule); }
+html[data-theme="alpine-horizon"] :is(.ah-services, .ah-points) p { margin-bottom: 0; color: var(--ink-soft); }
+html[data-theme="alpine-horizon"] .ah-points p { text-wrap: balance; }
+
+@media (min-width: 48rem) {
+  html[data-theme="alpine-horizon"]:not([data-services]) .ah-offer {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: clamp(2rem, 6vw, 5.5rem);
+    align-items: start;
+  }
+  html[data-theme="alpine-horizon"]:not([data-services]) .ah-offer-title { position: sticky; top: calc(var(--bar) + 2rem); }
+  html[data-theme="alpine-horizon"]:not([data-services]) .ah-services li:first-child { padding-top: 0; border-top: 0; }
+
+  html[data-theme="alpine-horizon"][data-services="b"] .ah-offer {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2.25rem, 4vw, 3.5rem) clamp(2rem, 4vw, 3.5rem);
+  }
+  html[data-theme="alpine-horizon"][data-services="b"] .ah-offer h2 { margin: 0; }
+  html[data-theme="alpine-horizon"][data-services="b"] .ah-services { display: contents; }
+  html[data-theme="alpine-horizon"][data-services="b"] .ah-services li { padding-block: 1.1rem 0; border-top: 2px solid var(--brand-blue); }
+
+  html[data-theme="alpine-horizon"][data-services="c"] .ah-services li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(1.5rem, 4vw, 3.5rem);
+    align-items: baseline;
+  }
+  html[data-theme="alpine-horizon"][data-services="c"] .ah-services h3 { margin: 0; }
+}
+@media (min-width: 62rem) {
+  html[data-theme="alpine-horizon"][data-services="b"] .ah-offer { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* approach: three points and the four-step ridge */
+html[data-theme="alpine-horizon"] .ah-points { display: grid; gap: 1.75rem; }
+html[data-theme="alpine-horizon"] .ah-cycle { position: relative; margin-top: clamp(2.5rem, 5vw, 4rem); }
+html[data-theme="alpine-horizon"] .ah-cycle svg { display: block; width: 100%; height: 96px; overflow: visible; }
+html[data-theme="alpine-horizon"] .ah-cycle polyline {
+  fill: none;
+  stroke: var(--brand-blue);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+html[data-theme="alpine-horizon"] .ah-cycle ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-theme="alpine-horizon"] .ah-cycle li {
+  position: relative;
+  padding-top: 0.75rem;
+  font-size: clamp(0.8125rem, 0.6rem + 0.9vw, 1.25rem);
+  font-weight: 600;
+}
+html[data-theme="alpine-horizon"] .ah-cycle li::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 7px);
+  top: calc(var(--y) - 96px - 7px);
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--sheet);
+  border-radius: 50%;
+  background: var(--brand-blue);
+  box-shadow: 0 0 0 1px var(--brand-blue);
+}
+
+/* closing block: exactly one screen, centred between the menu and the ridge */
+html[data-theme="alpine-horizon"] .ah-dusk {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-block: calc(var(--bar) + 1rem) calc(var(--band) * 1.22);
+  scroll-margin-top: calc(-1 * var(--bar) - 1.75rem);
+}
+html[data-theme="alpine-horizon"] .ah-dusk h2 { margin-bottom: 1.25rem; }
+html[data-theme="alpine-horizon"] .ah-dusk .ah-lead { margin-bottom: 0; }
+html[data-theme="alpine-horizon"] .ah-dusk img { width: clamp(6rem, 10vw, 8.5rem); height: auto; margin: 0 auto 1.5rem; }
+
+/* footer: white small print on the dark foothills of the closing dusk */
+html[data-theme="alpine-horizon"] .ah-footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 2rem;
+  padding: 0.75rem var(--gutter);
+  color: #fff;
+  font-size: 0.875rem;
+  text-shadow: 0 1px 6px rgb(8 24 44 / 0.75);
+}
+html[data-theme="alpine-horizon"] .ah-footer a { color: #fff; }
+html[data-theme="alpine-horizon"] .ah-footer a:focus-visible { outline-color: #fff; }
+
+/* --- still page: motion off or no JavaScript ---------------------------- */
+
+/* The range stands at its small size from the start, in winter. The drawing is
+   sized by its height, so the side hills fill the width. */
+html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) {
+  --page: 1;
+  --away: 1;
+  --zoom: 1;
+  --still: calc(var(--band) * 600 / 504);
+}
+html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) .ah-scene svg {
+  left: 50%;
+  width: calc(var(--still) * 8 / 3);
+  height: var(--still);
+  margin-left: calc(var(--still) * -4 / 3);
+}
+/* logo and menu scroll away here, so nothing needs to dissolve at the top */
+html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) .ah-mist {
+  --veil: linear-gradient(to bottom, transparent calc(100% - var(--ridge) * 1.18), #000 calc(100% - var(--ridge) * 0.6));
+}
+html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) .ah-hero { padding-top: 10svh; }
+/* winter foothills are white: the small print stands above the ridge, in ink */
+html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) .ah-footer {
+  position: relative;
+  z-index: 0;
+  justify-content: center;
+  padding-inline: var(--gutter);
+  padding-bottom: calc(var(--band) * 1.3);
+  color: var(--ink);
+  text-shadow: none;
+}
+html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) .ah-footer a { color: var(--ink); }
+html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) .ah-footer a:focus-visible { outline-color: var(--brand-blue); }
+html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) .ah-dusk { min-height: 0; padding-block: 0 3rem; }
+
+/* --- wide and narrow ---------------------------------------------------- */
+
+@media (min-width: 48rem) {
+  html[data-theme="alpine-horizon"] .ah-points { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
+}
+@media (max-width: 47.99rem) {
+  html[data-theme="alpine-horizon"] {
+    --scene-height: 54svh;
+    --bar: 5.5rem;
+    --intro-y: 0.9rem;
+    /* the sun and moon would fall outside a narrow screen */
+    --disc-x: -200px;
+    --sun-x: 230px;
+    /* no room beside the text here: it stays low, where text has dissolved */
+    --sun-y: 0px;
+  }
+  /* logo and languages on the first line, the menu centred below them */
+  html[data-theme="alpine-horizon"] .ah-top { grid-template-columns: 1fr; grid-template-rows: 2.9rem auto; align-items: center; align-content: start; font-size: 1rem; }
+  html[data-theme="alpine-horizon"] .ah-langs { grid-area: 1 / 1; }
+  html[data-theme="alpine-horizon"] .ah-menu { grid-area: 2 / 1; justify-self: center; }
+  /* show a little more of the left, so the blue summit is not at the very edge */
+  html[data-theme="alpine-horizon"][data-intro]:not([data-motion="off"]) .ah-scene svg { width: calc(100% + 6rem); }
+  /* room for the floating version panel */
+  html[data-theme="alpine-horizon"] .ah-footer { justify-content: flex-start; column-gap: 1rem; padding-right: 5.5rem; font-size: 0.8125rem; }
+}
+
+@media print {
+  html[data-theme="alpine-horizon"] .ah-scene { display: none; }
+  html[data-theme="alpine-horizon"] .ah-footer { color: var(--ink); text-shadow: none; }
+}

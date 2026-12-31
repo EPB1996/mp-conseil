@@ -1,0 +1,133 @@
+---
+// Theme 5, Alpine horizon: opens like Alpine, then the range draws back to the
+// lowest fifth of the screen and stays there. Content has no cards; it rises from
+// behind the ridge into the open sky while the scene moves through one year.
+import '@fontsource-variable/figtree';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource-variable/source-sans-3';
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/hanken-grotesk';
+import LogoIntro from '../../components/LogoIntro.astro';
+import monogram from '../../assets/monogram/monogram-gloss.svg';
+import { contact, languages, tagline, type Lang, type Texts } from '../../i18n/ui';
+import Scene from './Scene.astro';
+import Sky from './Sky.astro';
+import './theme.css';
+
+interface Props {
+  lang: Lang;
+  t: Texts;
+}
+const { lang, t } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const sections = ['services', 'approach', 'contact'] as const;
+const mail = `mailto:${contact.email}`;
+---
+{/* Back to front: sky, page content, mist, land; then the menu and the logo. */}
+<Sky layer="sky" />
+<Sky layer="mist" />
+<Scene />
+<LogoIntro />
+
+{/* Plain words on the sky, no bar: content dissolves before it reaches them (Sky.astro). */}
+<header class="ah-top">
+  <nav class="ah-menu" aria-label="Main">
+    {sections.map((id) => <a href={`#${id}`}>{t.nav[id]}</a>)}
+  </nav>
+  <nav class="ah-langs" aria-label="Language">
+    {Object.entries(languages).map(([l, name]) => (
+      <a href={`${base}themes/alpine-horizon/${l}/`} lang={l} hreflang={l} title={name} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+    ))}
+  </nav>
+</header>
+
+{/* Three arrangements of the services to compare: ?services=a (default), b or c (theme.css). */}
+<script is:inline>
+  (function () {
+    var root = document.documentElement;
+    var choice = new URLSearchParams(location.search).get('services');
+    if (root.dataset.theme === 'alpine-horizon' && /^[bc]$/.test(choice)) root.dataset.services = choice;
+  })();
+</script>
+
+<main class="ah-page">
+  <section class="ah-wrap ah-hero" aria-labelledby="ah-title">
+    <h1 id="ah-title" lang="en">{tagline.map((line) => <span>{line} </span>)}</h1>
+    <p class="ah-lead">{t.hero.intro}</p>
+    <p class="ah-actions">
+      <a class="ah-button" href={mail}>{t.hero.primary}</a>
+      <a class="ah-button ah-button-quiet" href="#services">{t.hero.secondary}</a>
+    </p>
+  </section>
+
+  <div class="ah-clearing" data-clearing></div>
+
+  <section id="services" class="ah-wrap ah-spring">
+    <div class="ah-offer">
+      <div class="ah-offer-title">
+        <p class="ah-eyebrow">{t.services.eyebrow}</p>
+        <h2>{t.services.title}</h2>
+      </div>
+      <ul class="ah-services" role="list">
+        {t.services.items.map((s) => (
+          <li>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="ah-clearing" data-clearing></div>
+
+  <section id="approach" class="ah-wrap ah-summer">
+    <p class="ah-eyebrow">{t.approach.eyebrow}</p>
+    <h2>{t.approach.title}</h2>
+    <div class="ah-points">
+      {t.approach.items.map((p) => (
+        <div>
+          <h3>{p.title}</h3>
+          <p>{p.text}</p>
+        </div>
+      ))}
+    </div>
+    <div class="ah-cycle">
+      {/* The four steps as a small ridge; the points below match the dots. */}
+      <svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <polyline points="0,90 50,68 92,78 150,28 196,58 250,44 292,62 350,10 376,30 400,24" />
+      </svg>
+      <ol>
+        {t.approach.cycle.map((step, i) => (
+          <li style={`--y:${[68, 28, 44, 10][i]}px`}>{step}</li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  {/* Two changes in a row: autumn passes in the open, the closing block stands at dusk. */}
+  <div class="ah-clearing" data-clearing></div>
+  <div class="ah-clearing" data-clearing></div>
+
+  {/* One screen high, so the page comes to rest with this block centred in the sky. */}
+  <section id="contact" class="ah-wrap ah-dusk">
+    <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
+    <p class="ah-eyebrow">{t.about.eyebrow}</p>
+    <h2>{t.about.title}</h2>
+    <p class="ah-lead">{t.about.text}</p>
+    <p class="ah-actions">
+      <a class="ah-button" href={mail}>{t.contactSection.email}</a>
+      <a class="ah-button ah-button-quiet" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+    </p>
+  </section>
+</main>
+
+<footer class="ah-footer">
+  <span>© {new Date().getFullYear()} MpConseil</span>
+  <a href="#">{t.footer.legal}</a>
+  <a href="#">{t.footer.privacy}</a>
+</footer>
+
+<script>
+  import './season';
+</script>

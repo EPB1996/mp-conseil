@@ -1,0 +1,152 @@
+---
+// The front layer: five land layers and larches, fixed at the bottom of the
+// screen in front of the page content. The middle is Alpine's range, unchanged,
+// so the arrival looks the same. Beyond its edges the high and the blue ranges
+// slope away and only low wooded hills go on; they come into view as the scene
+// zooms out (season.ts), so the middle group stands alone. Sky and sun: Sky.astro.
+import { ridge, land, face, cap, forest, larch, slice, flank, flankLand, type Point } from './ridges';
+
+const far = ridge(
+  [
+    [-40, 332], [40, 306], [118, 258], [152, 268], [214, 214], [246, 230], [300, 286], [352, 268],
+    [396, 292], [452, 258], [522, 212], [556, 220], [604, 160], [646, 96], [666, 112], [690, 108],
+    [736, 176], [772, 192], [802, 190], [832, 232], [866, 246], [906, 212], [936, 214], [984, 140],
+    [1004, 160], [1040, 206], [1092, 240], [1132, 228], [1172, 258], [1238, 232], [1288, 188],
+    [1330, 182], [1382, 118], [1420, 140], [1452, 134], [1512, 190], [1570, 208], [1640, 252],
+  ],
+  11,
+  0.2,
+);
+
+const mid = ridge(
+  [
+    [-40, 368], [62, 328], [120, 338], [192, 298], [262, 340], [340, 318], [420, 362], [520, 336],
+    [604, 374], [702, 342], [790, 298], [838, 308], [882, 282], [950, 332], [1012, 320], [1100, 354],
+    [1180, 296], [1250, 278], [1302, 294], [1400, 340], [1482, 312], [1640, 356],
+  ],
+  23,
+  0.14,
+);
+
+const brand = ridge(
+  [
+    [-40, 462], [60, 432], [140, 440], [232, 390], [300, 398], [382, 350], [432, 358], [502, 300],
+    [532, 308], [578, 248], [612, 228], [634, 244], [658, 240], [702, 292], [748, 302], [802, 342],
+    [852, 330], [884, 318], [918, 344], [992, 388], [1062, 396], [1132, 428], [1202, 420],
+    [1302, 454], [1402, 438], [1502, 468], [1640, 450],
+  ],
+  37,
+  0.12,
+);
+
+const near = ridge(
+  [
+    [-40, 378], [60, 366], [150, 390], [240, 392], [330, 426], [420, 432], [520, 458], [640, 466],
+    [740, 488], [860, 492], [960, 508], [1050, 494], [1130, 470], [1220, 432], [1290, 424],
+    [1370, 394], [1450, 398], [1540, 368], [1640, 360],
+  ],
+  53,
+  0.07,
+  2,
+);
+
+const farShade = [
+  face(far, 140, 214, [[220, 250], [204, 272], [222, 330], [150, 320]]),
+  face(far, 452, 646, [[660, 156], [642, 190], [668, 236], [646, 268], [690, 340], [560, 300], [500, 270]]),
+  face(far, 866, 984, [[996, 182], [978, 212], [1004, 250], [990, 300], [920, 270]]),
+  face(far, 1238, 1382, [[1394, 164], [1370, 196], [1402, 236], [1380, 290], [1300, 260]]),
+];
+const farSnow = [
+  face(far, 556, 800, [[770, 214], [742, 204], [746, 252], [714, 206], [690, 232], [682, 272], [662, 200], [636, 226], [622, 262], [612, 204], [586, 236], [580, 214]]),
+  face(far, 910, 1092, [[1068, 250], [1040, 232], [1030, 262], [1014, 212], [990, 240], [978, 196], [956, 228], [946, 214], [922, 236]]),
+  face(far, 1290, 1512, [[1488, 204], [1462, 190], [1466, 236], [1434, 180], [1412, 214], [1398, 168], [1370, 208], [1350, 196], [1322, 222]]),
+  face(far, 152, 300, [[280, 290], [252, 260], [236, 284], [220, 244], [196, 266], [180, 252]]),
+  face(far, 40, 118, [[124, 282], [96, 278], [80, 304], [66, 296]]),
+];
+
+const midShade = [
+  face(mid, 120, 192, [[204, 330], [186, 356], [212, 420], [120, 400]]),
+  face(mid, 702, 882, [[896, 320], [872, 350], [904, 440], [760, 420]]),
+  face(mid, 1100, 1250, [[1262, 312], [1238, 340], [1270, 430], [1150, 400]]),
+];
+
+const brandShade = [
+  face(brand, 432, 612, [[624, 272], [598, 306], [628, 352], [590, 396], [622, 480], [520, 460], [470, 400]]),
+  face(brand, 300, 382, [[396, 388], [374, 418], [406, 480], [320, 450]]),
+  face(brand, 802, 884, [[894, 352], [872, 378], [906, 440], [850, 430]]),
+  face(brand, 60, 232, [[246, 420], [224, 448], [252, 500], [150, 490]]),
+];
+const brandSnow = [
+  face(brand, 578, 658, [[668, 272], [684, 300], [654, 278], [650, 312], [634, 268], [622, 282], [606, 320], [602, 262], [582, 280]]),
+  face(brand, 504, 530, [[526, 334], [512, 318], [496, 342], [496, 322]]),
+  face(brand, 858, 910, [[922, 372], [898, 344], [890, 362], [878, 334], [860, 350]]),
+  face(brand, 700, 752, [[774, 348], [744, 320], [736, 336], [716, 306]]),
+];
+
+const nearForest = forest(near, -30, 470, 5) + forest(near, 1140, 1630, 9);
+const patches =
+  forest(ridge([[60, 440], [190, 430], [330, 488]], 3, 0.1), 60, 330, 61) +
+  forest(ridge([[1240, 496], [1400, 448], [1560, 440]], 4, 0.1), 1240, 1560, 67);
+
+const trees = [
+  [318, 532, 58], [352, 540, 86], [392, 536, 64], [470, 548, 76], [500, 540, 46],
+  [1092, 540, 52], [1124, 552, 90], [1158, 544, 66], [1252, 536, 48],
+].map(([x, y, h]) => larch(x, y, h));
+
+// Beyond the middle, from its edges to about 2400 units further out.
+const WEST = -2440;
+const EAST = 4040;
+// The high range runs out behind the hills instead of ending in a cliff.
+const farEnds = [
+  ridge([[-420, 470], [-300, 424], [-205, 388], [-120, 366], [-40, 332]], 15, 0.12, 2),
+  ridge([[1640, 252], [1690, 268], [1770, 322], [1850, 346], [1960, 398], [2100, 470]], 19, 0.12, 2),
+];
+type Hills = Parameters<typeof flank>[3];
+const hills = (joinWest: number, joinEast: number, seed: number, shape: Hills, rough: number) =>
+  [
+    flank([WEST, shape.low], [-40, joinWest], seed, shape),
+    flank([1640, joinEast], [EAST, shape.low], seed + 4, shape),
+  ].map((keys, i) => ridge(keys, seed + 100 + i, rough, 2));
+
+const midHills = hills(368, 356, 27, { high: 352, low: 398, depth: 34, step: 520 }, 0.05);
+const nearHills = hills(378, 360, 58, { high: 400, low: 462, depth: 34, step: 600 }, 0.05);
+const sideForest = nearHills.map((points: Point[]) => forest(points, points[0][0], points[points.length - 1][0], 13, 1.6)).join('');
+---
+<div class="ah-scene ah-land" aria-hidden="true">
+  {/* gives season.ts the height of the small band in px */}
+  <i class="ah-band"></i>
+  <svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <g class="ah-far">
+      {farEnds.map((points) => <path class="ah-fill" d={flankLand(points)} />)}
+      <path class="ah-fill" d={land(far)} />
+      <g class="ah-snow-high">{farSnow.map((d) => <path d={d} />)}</g>
+      <g class="ah-shade">{farShade.map((d) => <path d={d} />)}</g>
+    </g>
+    <g class="ah-mid">
+      {midHills.map((points) => <path class="ah-fill" d={flankLand(points)} />)}
+      <path class="ah-fill" d={land(mid)} />
+      <path class="ah-snow-low" d={cap(slice(mid, 150, 240), 71, 22) + cap(slice(mid, 830, 930), 73, 26) + cap(slice(mid, 1210, 1310), 79, 22)} />
+      <g class="ah-shade">{midShade.map((d) => <path d={d} />)}</g>
+    </g>
+    <g class="ah-brand">
+      <path class="ah-fill" d={land(brand)} />
+      <g class="ah-shade">{brandShade.map((d) => <path d={d} />)}</g>
+      <g class="ah-snow-high">{brandSnow.map((d) => <path d={d} />)}</g>
+    </g>
+    <g class="ah-near">
+      {nearHills.map((points) => <path class="ah-fill" d={flankLand(points)} />)}
+      <path class="ah-fill" d={sideForest} />
+      <path class="ah-fill" d={land(near)} />
+      <path class="ah-fill" d={nearForest} />
+      <path class="ah-snow-low" d={cap(slice(near, 470, 1140), 83, 16)} />
+      <path class="ah-woods" d={patches} />
+    </g>
+    <g class="ah-ground">
+      <path class="ah-fill" d="M-2440 520C-2000 470 -1500 540 -1000 512S-300 490 -40 484L20 760H-2440Z" />
+      <path class="ah-fill" d="M1640 512C2000 526 2400 480 2900 516S3700 530 4040 500V760H1580Z" />
+      <path class="ah-fill" d="M-40 484C120 466 300 500 470 522S800 540 980 528S1300 500 1640 512V760H-40Z" />
+      <path class="ah-fold" d="M-2440 566C-1900 540 -1500 596 -1000 584S-300 584 -40 560C220 536 420 590 760 588C1060 586 1300 548 1640 566C1980 584 2400 548 2900 580S3700 590 4040 562V760H-2440Z" />
+      <g class="ah-trees">{trees.map((d) => <path d={d} />)}</g>
+    </g>
+  </svg>
+</div>

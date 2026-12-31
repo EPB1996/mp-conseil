@@ -1,0 +1,19 @@
+---
+// Sky with the sun or moon. Rendered twice (Home.astro): once behind the
+// content, and once as "mist" in front of it, masked to a strip under the menu
+// and one above the ridge. Both copies are identical, so the mist itself is
+// invisible; text simply dissolves in it.
+interface Props {
+  layer: 'sky' | 'mist';
+}
+const { layer } = Astro.props;
+---
+<div class={`ah-scene ah-${layer}`} aria-hidden="true">
+  <svg viewBox="0 0 1600 600" preserveAspectRatio="xMidYMax slice" focusable="false">
+    <mask id={`ah-crescent-${layer}`}>
+      <circle cx="1082" cy="118" r="38" fill="#fff" />
+      <circle class="ah-moon-shadow" cx="1066" cy="108" r="32" />
+    </mask>
+    <g class="ah-disc"><circle class="ah-sun" cx="1082" cy="118" r="36" mask={`url(#ah-crescent-${layer})`} /></g>
+  </svg>
+</div>
