@@ -318,6 +318,9 @@ html[data-theme="swiss-minimal"].sm-armed .sm-services li:not(.is-drawn)::after 
 
 /* ---------- Approach ---------- */
 
+[data-theme="swiss-minimal"] .sm-why { max-width: 44rem; margin-bottom: 3.5rem; }
+[data-theme="swiss-minimal"] .sm-why p { color: var(--text-muted); }
+[data-theme="swiss-minimal"] .sm-why p + p { margin-top: 1rem; }
 [data-theme="swiss-minimal"] .sm-points { display: grid; gap: 3.5rem var(--gutter); }
 [data-theme="swiss-minimal"] .sm-figure { display: block; overflow: visible; margin-bottom: 1.5rem; }
 [data-theme="swiss-minimal"] .sm-figure path { fill: none; stroke: var(--accent); stroke-width: var(--line-width); stroke-linecap: square; }
@@ -545,7 +548,7 @@ html[data-theme="swiss-minimal"][data-intro][data-intro-return]:not([data-motion
 }
 
 @media (min-width: 48rem) {
-  [data-theme="swiss-minimal"] .sm-points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  [data-theme="swiss-minimal"] .sm-points { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* ---------- System settings ---------- */
@@ -562,3 +565,4 @@ html[data-theme="swiss-minimal"][data-intro][data-intro-return]:not([data-motion
 /* ---------- People ---------- */
 [data-theme="swiss-minimal"] #people { --pp-accent: var(--accent); --pp-disc: var(--accent); }
 [data-theme="swiss-minimal"] #people .pp-text p:not(.pp-role) { color: var(--text-muted); }
+[data-theme="swiss-minimal"] .sm-points h3 { hyphens: manual; }

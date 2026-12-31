@@ -1,6 +1,7 @@
 ---
-// The three line figures of "Approach", built from the same dots and line:
-// 0 triangle of three dots, 1 stepped line from "is" to "should", 2 closed loop.
+// The four line figures of "Approach", built from the same dots and line:
+// 0 triangle of three dots, 1 stepped line from "is" to "should", 2 closed loop,
+// 3 a line that carries on past its last dot.
 interface Props {
   index: number;
 }
@@ -23,6 +24,12 @@ const { index } = Astro.props;
     <>
       <path d="M12 12 H84 V52 H12 Z M52 47 L46 52 L52 57" />
       <circle class="solid" cx="84" cy="12" r="5" />
+    </>
+  )}
+  {index === 3 && (
+    <>
+      <path d="M12 32 H90" />
+      <circle class="solid" cx="12" cy="32" r="5" /><circle class="solid" cx="46" cy="32" r="5" /><circle class="hollow" cx="80" cy="32" r="5" />
     </>
   )}
 </svg>

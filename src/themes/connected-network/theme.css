@@ -397,6 +397,10 @@ html[data-theme="connected-network"] .cn-approach {
   --band: color-mix(in srgb, var(--surface) 62%, transparent);
   background: linear-gradient(transparent, var(--band) clamp(6rem, 16vw, 13rem), var(--band) calc(100% - clamp(6rem, 16vw, 13rem)), transparent);
 }
+html[data-theme="connected-network"] .cn-why { max-width: 46rem; margin-bottom: 3.5rem; }
+html[data-theme="connected-network"] .cn-why p { color: var(--text-muted); font-size: 1.1rem; }
+html[data-theme="connected-network"] .cn-why p:last-child { margin-bottom: 0; }
+html[data-theme="connected-network"] .cn-approach .cn-head { margin-bottom: 1.5rem; }
 html[data-theme="connected-network"] .cn-points { display: grid; gap: 2.5rem; }
 html[data-theme="connected-network"] .cn-points p { color: var(--text-muted); margin-bottom: 0; }
 html[data-theme="connected-network"] .cn-is-should { display: block; margin-bottom: 1rem; overflow: visible; }
@@ -410,7 +414,10 @@ html[data-theme="connected-network"] .cn-is-should .is { fill: var(--surface); s
 html[data-theme="connected-network"] .cn-is-should .halo { fill: var(--accent); opacity: 0.18; }
 html[data-theme="connected-network"] .cn-is-should .should { fill: var(--accent); }
 @media (min-width: 52rem) {
-  html[data-theme="connected-network"] .cn-points { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html[data-theme="connected-network"] .cn-points { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 70rem) {
+  html[data-theme="connected-network"] .cn-points { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
 }
 html[data-theme="connected-network"] .cn-cycle {
   list-style: none;

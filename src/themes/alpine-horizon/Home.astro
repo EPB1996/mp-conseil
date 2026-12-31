@@ -77,6 +77,7 @@ const mail = `mailto:${contact.email}`;
   <section id="approach" class="ah-wrap ah-summer">
     <p class="ah-eyebrow">{t.approach.eyebrow}</p>
     <h2>{t.approach.title}</h2>
+    <div class="ah-why">{t.approach.intro.map((line) => <p>{line}</p>)}</div>
     <div class="ah-points">
       {t.approach.items.map((p) => (
         <div>

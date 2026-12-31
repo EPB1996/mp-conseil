@@ -32,7 +32,7 @@ export interface Texts {
   hero: { intro: string; primary: string; secondary: string };
   services: { eyebrow: string; title: string; items: Item[] };
   // cycle: the short labels (themes 1, 2, 5). steps: the consulting process, shown on the cycle in theme 3.
-  approach: { eyebrow: string; title: string; items: Item[]; cycle: string[]; steps: Item[] };
+  approach: { eyebrow: string; title: string; intro: string[]; items: Item[]; cycle: string[]; steps: Item[] };
   // Founder first, current owner second. Draft texts: names, roles and wording to be confirmed.
   people: { eyebrow: string; title: string; items: { name: string; role: string; text: string }[] };
   about: { eyebrow: string; title: string; text: string; linkedin: string };
@@ -63,11 +63,16 @@ export const ui: Record<Lang, Texts> = {
     },
     approach: {
       eyebrow: 'Approach',
-      title: 'Why MpConseil',
+      title: 'Why choose MpConseil',
+      intro: [
+        'MpConseil is a trusted consulting partner specialising in organisational transformation and human capital excellence. With deep expertise across German, French and English-speaking markets, we bring a unique multicultural perspective to every engagement.',
+        'Our approach combines strategic thinking with practical implementation, ensuring transformation initiatives deliver measurable, sustainable results.',
+      ],
       items: [
-        { title: 'Multilingual and international', text: 'We work in German, French and English, across borders and cultures.' },
-        { title: 'From “is” to “should”', text: 'We start from where you are today and work towards where you should be. Every situation is different, so every path is too.' },
-        { title: 'Agile and evidence-based', text: 'We work in short cycles and let results, not assumptions, decide the next step.' },
+        { title: 'Multilingual expertise', text: 'Seamless service delivery across European markets.' },
+        { title: 'Holistic approach', text: 'We start from where you are today and work towards where you should be. Every situation is different, so every path is too.' },
+        { title: 'Proven methodologies', text: 'Evidence-based frameworks with practical experience.' },
+        { title: 'Long-term partnership', text: 'Ongoing support beyond the initial engagement.' },
       ],
       cycle: ['Definition', 'Test', 'Evidence', 'Adapt'],
       steps: [
@@ -88,7 +93,7 @@ export const ui: Record<Lang, Texts> = {
     about: {
       eyebrow: 'About',
       title: 'A partner for transformation',
-      text: 'MpConseil advises companies in transformation, growth and change processes, with strategic advisory and business coaching.',
+      text: 'Let’s start a conversation about how MpConseil can support your success. Whether you’re facing a specific challenge or looking to strengthen your capabilities proactively.',
       linkedin: 'MpConseil on LinkedIn',
     },
     contactSection: {
@@ -123,10 +128,15 @@ export const ui: Record<Lang, Texts> = {
     approach: {
       eyebrow: 'Ansatz',
       title: 'Warum MpConseil',
+      intro: [
+        'MpConseil ist ein verlässlicher Beratungspartner für organisatorische Transformation und Exzellenz im Personalbereich. Mit fundierter Erfahrung in deutsch-, französisch- und englischsprachigen Märkten bringen wir in jedes Mandat eine multikulturelle Perspektive ein.',
+        'Unser Ansatz verbindet strategisches Denken mit praktischer Umsetzung, damit Transformationsvorhaben messbare und nachhaltige Ergebnisse liefern.',
+      ],
       items: [
-        { title: 'Mehrsprachig und international', text: 'Wir arbeiten auf Deutsch, Französisch und Englisch, über Grenzen und Kulturen hinweg.' },
-        { title: 'Vom Ist zum Soll', text: 'Wir beginnen dort, wo Sie heute stehen, und arbeiten auf das Soll hin. Jede Situation ist anders, jeder Weg auch.' },
-        { title: 'Agil und evidenzbasiert', text: 'Wir arbeiten in kurzen Zyklen. Ergebnisse, nicht Annahmen, bestimmen den nächsten Schritt.' },
+        { title: 'Mehrsprachige Expertise', text: 'Nahtlose Leistungserbringung in den europäischen Märkten.' },
+        { title: 'Ganzheitlicher Ansatz', text: 'Wir beginnen dort, wo Sie heute stehen, und arbeiten auf das Soll hin. Jede Situation ist anders, jeder Weg auch.' },
+        { title: 'Bewährte Methoden', text: 'Evidenzbasierte Modelle, verbunden mit praktischer Erfahrung.' },
+        { title: 'Langfristige Partnerschaft', text: 'Begleitung über das erste Mandat hinaus.' },
       ],
       cycle: ['Definition', 'Test', 'Evidenz', 'Anpassung'],
       steps: [
@@ -147,7 +157,7 @@ export const ui: Record<Lang, Texts> = {
     about: {
       eyebrow: 'Über uns',
       title: 'Ein Partner für Transformation',
-      text: 'MpConseil berät Unternehmen in Transformations-, Wachstums- und Veränderungsprozessen, mit strategischer Beratung und Business Coaching.',
+      text: 'Sprechen wir darüber, wie MpConseil Ihren Erfolg unterstützen kann, ob Sie vor einer konkreten Herausforderung stehen oder Ihre Fähigkeiten vorausschauend stärken möchten.',
       linkedin: 'MpConseil auf LinkedIn',
     },
     contactSection: {
@@ -181,11 +191,16 @@ export const ui: Record<Lang, Texts> = {
     },
     approach: {
       eyebrow: 'Approche',
-      title: 'Pourquoi MpConseil',
+      title: 'Pourquoi choisir MpConseil',
+      intro: [
+        'MpConseil est un partenaire de conseil de confiance, spécialisé dans la transformation des organisations et l’excellence du capital humain. Forts d’une solide expérience des marchés germanophones, francophones et anglophones, nous apportons un regard multiculturel à chaque mandat.',
+        'Notre approche associe réflexion stratégique et mise en œuvre concrète, pour que les projets de transformation produisent des résultats mesurables et durables.',
+      ],
       items: [
-        { title: 'Multilingue et international', text: 'Nous travaillons en allemand, en français et en anglais, au-delà des frontières et des cultures.' },
-        { title: 'De l’existant à la cible', text: 'Nous partons de votre situation actuelle pour aller vers celle que vous visez. Chaque situation est différente, chaque chemin aussi.' },
-        { title: 'Agile et fondé sur les preuves', text: 'Nous avançons par cycles courts. Ce sont les résultats, et non les suppositions, qui décident de l’étape suivante.' },
+        { title: 'Expertise multilingue', text: 'Des prestations fluides sur l’ensemble des marchés européens.' },
+        { title: 'Approche globale', text: 'Nous partons de votre situation actuelle pour aller vers celle que vous visez. Chaque situation est différente, chaque chemin aussi.' },
+        { title: 'Méthodes éprouvées', text: 'Des cadres fondés sur les preuves, alliés à l’expérience du terrain.' },
+        { title: 'Partenariat à long terme', text: 'Un accompagnement au-delà du premier mandat.' },
       ],
       cycle: ['Définition', 'Test', 'Preuve', 'Adaptation'],
       steps: [
@@ -206,7 +221,7 @@ export const ui: Record<Lang, Texts> = {
     about: {
       eyebrow: 'À propos',
       title: 'Un partenaire pour la transformation',
-      text: 'MpConseil conseille les entreprises dans leurs processus de transformation, de croissance et de changement, par le conseil stratégique et le coaching.',
+      text: 'Parlons de la manière dont MpConseil peut soutenir votre réussite, que vous fassiez face à un défi précis ou que vous souhaitiez renforcer vos capacités de manière proactive.',
       linkedin: 'MpConseil sur LinkedIn',
     },
     contactSection: {

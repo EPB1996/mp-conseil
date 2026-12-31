@@ -91,6 +91,9 @@ const faces = [pierre, yvonne];
           <p class="cn-eyebrow">{t.approach.eyebrow}</p>
           <h2>{t.approach.title}</h2>
         </header>
+        <div class="cn-why cn-reveal">
+          {t.approach.intro.map((line) => <p>{line}</p>)}
+        </div>
         <div class="cn-points">
           {t.approach.items.map((p, i) => (
             <div class="cn-reveal">

@@ -94,6 +94,7 @@ const nav = Object.entries(t.nav);
       <h2><i class="sm-dot" data-draw="dot" aria-hidden="true"></i>{t.approach.title}</h2>
     </div>
     <div class="sm-content">
+      <div class="sm-why">{t.approach.intro.map((line) => <p>{line}</p>)}</div>
       <div class="sm-points">
         {t.approach.items.map((p, i) => (
           <div>

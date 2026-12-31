@@ -343,6 +343,9 @@ html[data-theme="alpine-horizon"] .ah-points p { text-wrap: balance; }
 }
 
 /* approach: three points and the four-step ridge */
+html[data-theme="alpine-horizon"] .ah-why { max-width: 48rem; margin: 0 auto 2.5rem; }
+html[data-theme="alpine-horizon"] .ah-why p { color: var(--ink-soft); }
+html[data-theme="alpine-horizon"] .ah-why p:last-child { margin-bottom: 0; }
 html[data-theme="alpine-horizon"] .ah-points { display: grid; gap: 1.75rem; }
 html[data-theme="alpine-horizon"] .ah-cycle { position: relative; margin-top: clamp(2.5rem, 5vw, 4rem); }
 html[data-theme="alpine-horizon"] .ah-cycle svg { display: block; width: 100%; height: 96px; overflow: visible; }
@@ -458,7 +461,7 @@ html[data-theme="alpine-horizon"]:is([data-motion="off"], :not([data-intro])) .a
 /* --- wide and narrow ---------------------------------------------------- */
 
 @media (min-width: 48rem) {
-  html[data-theme="alpine-horizon"] .ah-points { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem; }
+  html[data-theme="alpine-horizon"] .ah-points { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; }
 }
 @media (max-width: 47.99rem) {
   html[data-theme="alpine-horizon"] {

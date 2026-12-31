@@ -73,6 +73,7 @@ const mail = `mailto:${contact.email}`;
     <div class="al-sheet">
       <p class="al-eyebrow">{t.approach.eyebrow}</p>
       <h2>{t.approach.title}</h2>
+      <div class="al-why">{t.approach.intro.map((line) => <p>{line}</p>)}</div>
       <div class="al-points">
         {t.approach.items.map((p) => (
           <div>
