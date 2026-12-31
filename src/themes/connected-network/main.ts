@@ -16,6 +16,8 @@ function init() {
   const network = createNetwork(canvas, frame);
   const thread = createThread(wrap);
   network.onFrame(thread.step);
+  const marks = [...wrap.querySelectorAll<HTMLElement>('#services, #approach, #contact')];
+  network.setSections(() => marks.map((el) => el.getBoundingClientRect().top + window.scrollY));
 
   // Short fade for text as it arrives.
   const reveal = new IntersectionObserver(

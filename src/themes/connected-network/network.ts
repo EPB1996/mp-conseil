@@ -12,7 +12,7 @@
 //   colours   read from CSS tokens; call refreshColours() after they change
 //   loop      one requestAnimationFrame; 30 fps when calm; stops when the tab
 //             is hidden or motion is off
-import { WIDE, NARROW, ambient, type Layout } from './network-data';
+import { WIDE, NARROW, ambient, seeded, type Layout } from './network-data';
 
 export type Motion = 'off' | 'subtle' | 'full';
 
@@ -36,6 +36,26 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
   let energy = 0;
   let lastScroll = window.scrollY;
   let skip = false;
+  let getSections: (() => number[]) | null = null;
+  /** Arrangements of the right-hand nodes, one per section passed (index 0: the ambient one). */
+  const rightSets: { x: number; y: number }[][] = [];
+
+  /** The right-hand nodes for section `k`: pulled further in, since titles sit on the left. */
+  function rightSet(k: number) {
+    if (k === 0) return edges;
+    if (!rightSets[k]) {
+      const rand = seeded(100 + k * 17);
+      const rows = edges.map((_, i) => i).filter((i) => edges[i].x >= 0.5);
+      // Each node takes a different row than before, so the whole side rearranges.
+      const order = rows.map((_, n) => n).sort(() => rand() - 0.5);
+      rightSets[k] = edges.map((e, i) => {
+        if (e.x < 0.5) return e;
+        const row = order[rows.indexOf(i)] / rows.length;
+        return { x: 1 - (0.03 + rand() * 0.27), y: row + rand() * 0.11 };
+      });
+    }
+    return rightSets[k];
+  }
 
   /** A radial gradient tinted with any CSS colour, drawn once and reused. */
   function paintSprite(target: HTMLCanvasElement, tint: string, mid: number) {
@@ -76,6 +96,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     if (next !== layout) {
       layout = next;
       edges = ambient(layout.nodes.length);
+      rightSets.length = 0;
     }
   }
 
@@ -93,15 +114,38 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     const mix = Math.pow(raw, 1.6); // gentle at first, then quicker
     const amount = motion === 'subtle' ? 0.5 : 1;
 
+    // Wide screens: the right-hand side rearranges from section to section. The
+    // change happens in the last stretch before a section's top reaches the
+    // middle of the screen, and depends on the scroll position only.
+    let from = edges;
+    let to = edges;
+    let blend = 0;
+    if (layout === WIDE && getSections) {
+      const tops = getSections();
+      const centre = window.scrollY + height * 0.5;
+      const passed = tops.filter((y) => y <= centre).length;
+      from = rightSet(passed);
+      if (passed < tops.length) {
+        const span = height * 0.55;
+        const t = Math.min(1, Math.max(0, (centre - (tops[passed] - span)) / span));
+        blend = t * t * (3 - 2 * t);
+        to = rightSet(passed + 1);
+      } else {
+        to = from;
+      }
+    }
+
     const points = layout.nodes.map((node, i) => {
+      const ex = from[i].x + (to[i].x - from[i].x) * blend;
+      const ey = from[i].y + (to[i].y - from[i].y) * blend;
       const lag = [0.3, 0.14, 0][node.depth]; // far nodes scroll more slowly
       const fx = rect.left + node.x * rect.width;
       const fy = top + node.y * rect.height + Math.max(0, -rect.top) * lag;
       const reach = (8 + node.depth * 4) * amount * (1 + energy * 0.8);
       const t = clock * (0.16 + (i % 5) * 0.021);
       return {
-        x: fx + (edges[i].x * width - fx) * mix + Math.sin(t + i * 2.4) * reach,
-        y: fy + (edges[i].y * height - fy) * mix + Math.cos(t * 0.83 + i * 1.7) * reach,
+        x: fx + (ex * width - fx) * mix + Math.sin(t + i * 2.4) * reach,
+        y: fy + (ey * height - fy) * mix + Math.cos(t * 0.83 + i * 1.7) * reach,
       };
     });
 
@@ -216,6 +260,8 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
   return {
     setMotion,
     refreshColours,
+    /** Document y of each section's top, in page order (wide screens: the right side rearranges at each). */
+    setSections: (sections: () => number[]) => void (getSections = sections),
     /** Run something else in the same animation frame (dt in seconds). */
     onFrame: (hook: (dt: number) => void) => void hooks.push(hook),
   };
