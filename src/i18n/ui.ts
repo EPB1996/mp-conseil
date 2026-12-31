@@ -87,7 +87,7 @@ export const ui: Record<Lang, Texts> = {
       title: 'The people behind MpConseil',
       items: [
         { name: 'Pierre', role: 'Founder', text: 'Pierre founded MpConseil and gave it its way of working: close to the client, across languages, and guided by results.' },
-        { name: 'Yvonne', role: 'Owner', text: 'Yvonne leads MpConseil today. She carries this approach forward and is your first contact for new projects.' },
+        { name: 'Yvonne', role: 'Co-founder', text: 'Yvonne leads MpConseil today. She carries this approach forward and is your first contact for new projects.' },
       ],
     },
     about: {
@@ -151,7 +151,7 @@ export const ui: Record<Lang, Texts> = {
       title: 'Die Menschen hinter MpConseil',
       items: [
         { name: 'Pierre', role: 'Gründer', text: 'Pierre hat MpConseil gegründet und die Arbeitsweise geprägt: nah am Kunden, mehrsprachig und an Ergebnissen orientiert.' },
-        { name: 'Yvonne', role: 'Inhaberin', text: 'Yvonne führt MpConseil heute. Sie setzt diesen Ansatz fort und ist Ihre erste Ansprechperson für neue Projekte.' },
+        { name: 'Yvonne', role: 'Mitgründerin', text: 'Yvonne führt MpConseil heute. Sie setzt diesen Ansatz fort und ist Ihre erste Ansprechperson für neue Projekte.' },
       ],
     },
     about: {
@@ -215,7 +215,7 @@ export const ui: Record<Lang, Texts> = {
       title: 'Les personnes derrière MpConseil',
       items: [
         { name: 'Pierre', role: 'Fondateur', text: 'Pierre a fondé MpConseil et lui a donné sa manière de travailler : proche du client, multilingue et guidée par les résultats.' },
-        { name: 'Yvonne', role: 'Dirigeante', text: 'Yvonne dirige MpConseil aujourd’hui. Elle poursuit cette approche et reste votre première interlocutrice pour tout nouveau projet.' },
+        { name: 'Yvonne', role: 'Cofondatrice', text: 'Yvonne dirige MpConseil aujourd’hui. Elle poursuit cette approche et reste votre première interlocutrice pour tout nouveau projet.' },
       ],
     },
     about: {
