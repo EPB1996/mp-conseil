@@ -11,8 +11,8 @@
 //   drift     slow sine movement per node, amplitude by depth and motion level
 //   energy    scrolling adds energy (faster, slightly wider drift), then decays
 //   links     drawn when two nodes are within reach, alpha falls with distance
-//   follow    wide screens only: the nodes nearest the given point (the end of
-//             the page's line) lean towards it and are linked to it
+//   follow    wide screens only: links and nodes near the given point (the end
+//             of the page's line) light up and are linked to it; nothing moves
 //   colours   read from CSS tokens; call refreshColours() after they change
 //   loop      one requestAnimationFrame; 30 fps when calm; stops when the tab
 //             is hidden or motion is off
@@ -42,9 +42,6 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gat
   let lastScroll = window.scrollY;
   let skip = false;
   let anchor: (() => { x: number; y: number } | null) | null = null;
-  /** Per node: how far it currently leans towards the anchor (eased, in pixels). */
-  let lean: { x: number; y: number }[] = [];
-  let frameDt = 0.016;
 
   /** A radial gradient tinted with any CSS colour, drawn once and reused. */
   function paintSprite(target: HTMLCanvasElement, tint: string, mid: number) {
@@ -120,7 +117,8 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gat
       const lag = [0.3, 0.14, 0][node.depth]; // far nodes scroll more slowly
       const fx = rect.left + node.x * rect.width;
       const fy = rect.top + node.y * rect.height + Math.max(0, -rect.top) * lag;
-      const reach = (8 + node.depth * 4) * amount * (1 + energy * 0.8);
+      // Drift belongs to the opening only: behind the content the network holds still.
+      const reach = (8 + node.depth * 4) * amount * (1 + energy * 0.8) * (1 - mix);
       const t = clock * (0.16 + (i % 5) * 0.021);
       const ax = fx + (edges[i].x * width - fx) * mix;
       const ay = fy + (edges[i].y * height - fy) * mix;
@@ -132,35 +130,22 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gat
       };
     });
 
-    // The end of the page's line: nearby nodes lean towards it, keeping a little distance.
+    // The end of the page's line. The nodes do not move for it: links and nodes
+    // close to it light up as it passes.
     const head = layout === WIDE && anchor ? anchor() : null;
-    const pullRange = Math.min(width, height) * 0.75;
-    const follow = mix * (1 - gather * 0.6); // not in the opening composition, gentler in the closing ring
-    if (lean.length !== points.length) lean = points.map(() => ({ x: 0, y: 0 }));
-    const ease = Math.min(1, frameDt * 2.2);
-    points.forEach((p, i) => {
-      let tx = 0;
-      let ty = 0;
-      if (head && follow > 0) {
-        const dx = head.x - p.x;
-        const dy = head.y - p.y;
-        const d = Math.hypot(dx, dy) || 1;
-        const keep = 90 + layout.nodes[i].depth * 30 + (i % 3) * 34; // rest distance from the line's end
-        const near = Math.max(0, 1 - d / pullRange);
-        const pull = near * near * 0.62 * follow * Math.max(0, d - keep);
-        tx = (dx / d) * pull;
-        ty = (dy / d) * pull;
-      }
-      lean[i].x += (tx - lean[i].x) * ease;
-      lean[i].y += (ty - lean[i].y) * ease;
-      p.x += lean[i].x;
-      p.y += lean[i].y;
+    const follow = head ? mix * (1 - gather) : 0; // the closing ring stands on its own
+    const glowRange = Math.min(width, height) * 0.5;
+    const lit = points.map((p) => {
+      if (!head || follow <= 0) return 0;
+      const near = Math.max(0, 1 - Math.hypot(p.x - head.x, p.y - head.y) / glowRange);
+      return near * near * (3 - 2 * near) * follow;
     });
 
     ctx.clearRect(0, 0, width, height);
     const dim = 1 - mix * 0.62 + gather * 0.5; // quiet behind the content, awake again around the closing block
     const size = Math.min(1.35, Math.max(1, rect.width / 440)); // node size follows the frame
-    const reach = layout.reach * (rect.width + (width - rect.width) * mix * 0.5) * 1.06;
+    // Shorter links in the closing ring: neighbours only, nothing across the block.
+    const reach = layout.reach * (rect.width + (width - rect.width) * mix * 0.5) * 1.06 * (1 - gather * 0.34);
 
     // Links, by distance.
     ctx.lineCap = 'round';
@@ -172,8 +157,9 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gat
         const d = Math.hypot(points[a].x - points[b].x, points[a].y - points[b].y);
         if (d >= reach) continue;
         const far = na.depth === 0 || nb.depth === 0;
-        ctx.globalAlpha = Math.min(1, (1 - d / reach) * 2.2) * (far ? 0.22 : 0.85) * dim;
-        ctx.strokeStyle = far ? colour.far : na.depth + nb.depth >= 3 ? colour.accent : colour.line;
+        const glow = far ? 0 : Math.min(lit[a], lit[b]) * 0.6 + Math.max(lit[a], lit[b]) * 0.4;
+        ctx.globalAlpha = Math.min(1, Math.min(1, (1 - d / reach) * 2.2) * (far ? 0.22 : 0.85) * (dim + glow * 0.9));
+        ctx.strokeStyle = far ? colour.far : glow > 0.25 || na.depth + nb.depth >= 3 ? colour.accent : colour.line;
         ctx.lineWidth = far ? 7 : 1.4;
         ctx.beginPath();
         ctx.moveTo(points[a].x, points[a].y);
@@ -182,21 +168,23 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gat
       }
     }
 
-    // Links from the end of the line to the nodes around it.
+    // The end of the line joins the graph through its two nearest nodes only (no fan).
     if (head && follow > 0) {
       const span = reach * 0.9;
+      const nearest = points
+        .map((p, i) => ({ p, d: Math.hypot(p.x - head.x, p.y - head.y), depth: layout.nodes[i].depth }))
+        .filter((n) => n.depth > 0 && n.d < span)
+        .sort((m, n) => m.d - n.d)
+        .slice(0, 2);
       ctx.strokeStyle = colour.accent;
       ctx.lineWidth = 1.2;
-      points.forEach((p, i) => {
-        if (layout.nodes[i].depth === 0) return;
-        const d = Math.hypot(p.x - head.x, p.y - head.y);
-        if (d >= span) return;
-        ctx.globalAlpha = Math.min(1, (1 - d / span) * 1.8) * 0.7 * follow;
+      for (const { p, d } of nearest) {
+        ctx.globalAlpha = Math.min(1, (1 - d / span) * 1.8) * 0.75 * follow;
         ctx.beginPath();
         ctx.moveTo(head.x, head.y);
         ctx.lineTo(p.x, p.y);
         ctx.stroke();
-      });
+      }
     }
 
     // Tapered beams: wide at the bright node, ending in a point.
@@ -228,7 +216,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gat
         ctx.globalAlpha = 0.65 * dim * Math.max(1 - mix, gather);
         ctx.drawImage(sprites.halo, x - 36 * size, y - 36 * size, 72 * size, 72 * size);
       }
-      ctx.globalAlpha = (node.depth === 2 ? 1 : 0.7) * dim;
+      ctx.globalAlpha = Math.min(1, (node.depth === 2 ? 1 : 0.7) * (dim + lit[i] * 0.8));
       ctx.fillStyle = node.bright ? colour.glow : colour.accent;
       ctx.beginPath();
       ctx.arc(x, y, node.r * size, 0, Math.PI * 2);
@@ -241,7 +229,6 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gat
     raf = requestAnimationFrame(tick);
     const dt = Math.min(0.1, (now - (last || now)) / 1000);
     last = now;
-    frameDt = dt;
     const scrolled = Math.abs(window.scrollY - lastScroll);
     lastScroll = window.scrollY;
     energy = Math.min(1, energy * Math.exp(-dt * 1.8) + scrolled / 600);
@@ -285,7 +272,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement, gat
   return {
     setMotion,
     refreshColours,
-    /** A point in viewport pixels the network leans towards and links to (null: none). */
+    /** A point in viewport pixels the network lights up around and links to (null: none). */
     follow: (point: () => { x: number; y: number } | null) => void (anchor = point),
     /** Run something else in the same animation frame (dt in seconds). */
     onFrame: (hook: (dt: number) => void) => void hooks.push(hook),

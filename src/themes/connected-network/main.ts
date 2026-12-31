@@ -18,7 +18,7 @@ function init() {
   const network = createNetwork(canvas, frame, closing);
   const thread = createThread(wrap);
   network.onFrame(thread.step);
-  // Wide screens: the network leans towards the end of the line and links to it.
+  // Wide screens: the network lights up around the end of the line and links to it.
   network.follow(thread.head);
 
   // Short fade for text as it arrives.
