@@ -1,4 +1,4 @@
-// The one line that runs from the monogram to the email button.
+// The one line that runs from the monogram to the dot beside the email button.
 //
 // It is an SVG laid over the page content wrapper (under the text), so it
 // scrolls natively with the content. Its route is computed from the positions
@@ -33,7 +33,6 @@ export function createThread(wrap: HTMLElement) {
   const path = svg.querySelector<SVGPathElement>('.cn-thread-line')!;
   const loop = svg.querySelector<SVGGElement>('.cn-loop')!;
   const nodes = [...wrap.querySelectorAll<HTMLElement>('[data-node]')];
-  const end = wrap.querySelector<HTMLElement>('[data-end]')!;
 
   let total = 0;
   let drawn = 0;
@@ -83,7 +82,6 @@ export function createThread(wrap: HTMLElement) {
     const service = [0, 1, 2, 3, 4].map((i) => at(`service-${i}`));
     const cycle = [0, 1, 2, 3].map((i) => at(`cycle-${i}`));
     const contact = at('contact');
-    const button = end.getBoundingClientRect();
     const start = logoPoint(base);
     const rail = start.x;
     const wide = window.matchMedia('(min-width: 64rem)').matches;
@@ -102,15 +100,10 @@ export function createThread(wrap: HTMLElement) {
       { x: side, y: cycle[3].y },
       { x: side, y: cycle[3].y + 72 },
       { x: rail, y: cycle[3].y + 72 },
-      { x: rail, y: contact.y - 56 },
-      { x: contact.x, y: contact.y - 56 },
+      // In from the edge to the last dot, beside the email button.
+      { x: rail, y: contact.y },
       contact,
     );
-    // Down behind the card, then across to the email button (it may sit beside another button).
-    const buttonX = button.left + button.width / 2 - base.left;
-    const buttonY = button.top - base.top;
-    if (Math.abs(buttonX - contact.x) > 4) points.push({ x: contact.x, y: buttonY - 22 }, { x: buttonX, y: buttonY - 22 });
-    points.push({ x: buttonX, y: buttonY });
     // Drop repeated points (on narrow screens the side is the rail itself).
     for (let i = points.length - 1; i > 0; i--) {
       if (Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y) < 1) points.splice(i, 1);

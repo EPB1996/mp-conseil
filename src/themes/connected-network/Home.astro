@@ -114,32 +114,23 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
       </div>
     </section>
 
+    {/* About closes the page: the line ends at the dot beside the email button. */}
     <section class="cn-about" id="about">
       <div class="cn-inner">
-        <div class="cn-about-text cn-reveal">
-          <p class="cn-eyebrow">{t.about.eyebrow}</p>
-          <h2>{t.about.title}</h2>
-          <p>{t.about.text}</p>
+        <div class="cn-about-text">
+          <div class="cn-reveal">
+            <p class="cn-eyebrow">{t.about.eyebrow}</p>
+            <h2>{t.about.title}</h2>
+            <p>{t.about.text}</p>
+          </div>
+          <p class="cn-actions cn-reach" id="contact">
+            <span class="cn-dot" data-node="contact" aria-hidden="true"></span>
+            <a class="cn-btn cn-btn-fill" href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
+            <a class="cn-btn" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+          </p>
         </div>
         <div class="cn-about-art cn-reveal" aria-hidden="true">
           <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
-        </div>
-      </div>
-    </section>
-
-    <section class="cn-contact" id="contact">
-      <div class="cn-inner">
-        <div class="cn-converge" aria-hidden="true">
-          <span class="cn-dot" data-node="contact"></span>
-        </div>
-        <div class="cn-contact-card cn-plate">
-          <p class="cn-eyebrow">{t.contactSection.eyebrow}</p>
-          <h2>{t.contactSection.title}</h2>
-          <p>{t.contactSection.text}</p>
-        </div>
-        <div class="cn-contact-actions">
-          <a class="cn-btn cn-btn-fill cn-btn-large" data-end href={`mailto:${contact.email}`}>{t.contactSection.email}</a>
-          <a class="cn-btn" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
         </div>
       </div>
     </section>

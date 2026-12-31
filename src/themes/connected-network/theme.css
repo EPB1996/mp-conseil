@@ -420,7 +420,10 @@ html[data-theme="connected-network"]:not(.cn-js) .cn-cycle::before {
 /* ---------- About ---------- */
 html[data-theme="connected-network"] .cn-about .cn-inner { display: grid; gap: 2rem; align-items: center; }
 /* No card: plain text on the background, like the Approach section. */
-html[data-theme="connected-network"] .cn-about-text > p:not(.cn-eyebrow, .cn-actions) { color: var(--text-muted); max-width: 34rem; }
+html[data-theme="connected-network"] .cn-about-text .cn-reveal > p:not(.cn-eyebrow) { color: var(--text-muted); max-width: 34rem; }
+/* The closing row: the line's last dot, then the two ways to get in touch. */
+html[data-theme="connected-network"] .cn-reach { align-items: center; margin-top: 2rem; scroll-margin-top: 40vh; }
+html[data-theme="connected-network"] .cn-reach .cn-dot { flex: none; margin-right: 0.35rem; }
 html[data-theme="connected-network"] .cn-about-text > :last-child { margin-bottom: 0; }
 html[data-theme="connected-network"] .cn-about-art { position: relative; aspect-ratio: 400 / 320; width: 100%; max-width: 28rem; margin-inline: auto; }
 html[data-theme="connected-network"] .cn-about-art img { position: absolute; left: 22%; top: 18%; width: 56%; height: auto; }
@@ -439,8 +442,6 @@ html[data-theme="connected-network"] .cn-converge .cn-dot { position: absolute; 
 html[data-theme="connected-network"] .cn-contact-card { max-width: 34rem; margin: 0 auto; background: var(--surface); }
 html[data-theme="connected-network"] .cn-contact-card p:not(.cn-eyebrow) { color: var(--text-muted); }
 html[data-theme="connected-network"] .cn-contact-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1rem; margin-top: 2.5rem; }
-/* About and the closing block belong together: less air between them. */
-html[data-theme="connected-network"] .cn-about { padding-bottom: 1.5rem; }
 html[data-theme="connected-network"] .cn-signoff { display: inline-block; margin-top: 4.5rem; padding: 1.1rem 1.75rem; background: #fff; border-radius: var(--radius); line-height: 0; }
 html[data-theme="connected-network"] .cn-signoff img { width: 11rem; height: auto; }
 
