@@ -18,7 +18,7 @@ interface Props {
 }
 const { lang, t } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const sections = ['services', 'approach', 'about', 'contact'] as const;
+const sections = ['services', 'approach', 'contact'] as const;
 const mail = `mailto:${contact.email}`;
 ---
 <Scene />
