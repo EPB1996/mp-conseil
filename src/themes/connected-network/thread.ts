@@ -12,8 +12,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 const STEP = 6;
 
 /** A polyline with rounded corners. */
-/** The return line of the row of steps: how far below the dots it runs, and how far out to each side. */
-const RETURN = 54;
+/** How far left of the first step the line comes down to the row of steps. */
 const OUT = 166;
 
 function rounded(points: Point[], radius = 26): string {
@@ -89,7 +88,8 @@ export function createThread(wrap: HTMLElement) {
     const rail = start.x;
     const wide = window.matchMedia('(min-width: 64rem)').matches;
     // The cycle is entered and left from its left side, so no label is crossed.
-    const row = Math.abs(cycle[0].y - cycle[3].y) < 4;
+    // Wide screens: three steps in a row, the fourth below the middle one.
+    const row = Math.abs(cycle[0].y - cycle[2].y) < 4 && cycle[3].y > cycle[0].y + 20;
     const above = wrap.querySelector('.cn-cycle')!.getBoundingClientRect().top - base.top - (row ? 104 : 68);
     // Clear of the step texts, which reach about 8.5rem to each side of a dot.
     const side = wide ? cycle[0].x - (row ? OUT : 196) : rail;
@@ -100,7 +100,7 @@ export function createThread(wrap: HTMLElement) {
       points.push({ x: right, y: service[4].y }, { x: right, y: above }, { x: side, y: above });
     }
     // The line ends in the cycle; from there on the network carries the page.
-    points.push({ x: side, y: cycle[0].y }, ...cycle);
+    points.push({ x: side, y: cycle[0].y }, ...(row ? cycle.slice(0, 3) : cycle));
     // Drop repeated points (on narrow screens the side is the rail itself).
     for (let i = points.length - 1; i > 0; i--) {
       if (Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y) < 1) points.splice(i, 1);
@@ -129,6 +129,8 @@ export function createThread(wrap: HTMLElement) {
         return [node, best * STEP];
       }),
     );
+    // The fourth step is reached by the round return, once the line has ended.
+    if (row) lengths.set(wrap.querySelector<HTMLElement>('[data-node="cycle-3"]')!, total);
     slowCrossing(samples, service, wrap.querySelector('.cn-wire')!.getBoundingClientRect().bottom - base.top);
     buildLoop(cycle);
     aim();
@@ -188,16 +190,26 @@ export function createThread(wrap: HTMLElement) {
         transform: `translate(${(from.x + to.x) / 2} ${(from.y + to.y) / 2}) rotate(${angle})`,
       });
     };
-    if (Math.abs(c[0].y - c[3].y) < 4) {
-      // The four in one line: a single line returns from the last step, straight
-      // under the row, to the first. The light keeps going round.
-      const low = c[0].y + RETURN;
-      const turn = [c[3], { x: c[3].x, y: low }, { x: c[0].x, y: low }, c[0]];
-      const back = rounded(turn, 22);
-      add('path', { class: 'cn-loop-back', d: back });
-      [0, 1, 2].forEach((i) => arrow(c[i], c[i + 1]));
-      arrow(turn[1], turn[2]);
-      add('path', { class: 'cn-loop-pulse', d: `M${c[0].x} ${c[0].y}L${c[3].x} ${c[3].y}${back.replace(/^M[^LQ]+/, '')}`, pathLength: '100' });
+    if (Math.abs(c[0].y - c[2].y) < 4 && c[3].y > c[0].y + 20) {
+      // Three in a row, the fourth below the middle: the way back swings down
+      // through it in a round bowl. The light keeps going round.
+      const drop = c[3].y - c[0].y;
+      const swing = (from: Point, to: Point, down: boolean) =>
+        down
+          ? `C${from.x} ${from.y + drop * 0.62} ${to.x + (from.x - to.x) * 0.52} ${to.y} ${to.x} ${to.y}`
+          : `C${from.x + (to.x - from.x) * 0.48} ${from.y} ${to.x} ${to.y + drop * 0.62} ${to.x} ${to.y}`;
+      const halves = [`M${c[2].x} ${c[2].y}${swing(c[2], c[3], true)}`, `M${c[3].x} ${c[3].y}${swing(c[3], c[0], false)}`];
+      [0, 1].forEach((i) => arrow(c[i], c[i + 1]));
+      for (const d of halves) {
+        const half = add('path', { class: 'cn-loop-back', d }) as SVGPathElement;
+        const len = half.getTotalLength();
+        arrow(half.getPointAtLength(len * 0.5 - 2), half.getPointAtLength(len * 0.5 + 2));
+      }
+      add('path', {
+        class: 'cn-loop-pulse',
+        d: `M${c[0].x} ${c[0].y}L${c[2].x} ${c[2].y}${swing(c[2], c[3], true)}${swing(c[3], c[0], false)}`,
+        pathLength: '100',
+      });
       return;
     }
     add('path', { class: 'cn-loop-back', d: `M${c[3].x} ${c[3].y}L${c[0].x} ${c[0].y}` });

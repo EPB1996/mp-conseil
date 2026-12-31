@@ -450,26 +450,29 @@ html[data-theme="connected-network"] .cn-step-text { margin: 0; max-width: 17rem
 }
 /* Upper labels sit above their node, lower labels below, so the loop stays clear. */
 html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 2) { flex-direction: column-reverse; }
-/* Wide screens: the four steps in one line. Text, then name, then dot; one
-   return line runs under the row, from the last dot back to the first. */
+/* Wide screens: three steps in a row (text, name, dot), the fourth below the
+   middle one (dot, name, text). The way back swings round through it. */
 @media (min-width: 60rem) {
   html[data-theme="connected-network"] .cn-cycle {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-areas: none;
     column-gap: 1.5rem;
-    max-width: 62rem;
-    margin: clamp(15rem, 24vw, 20rem) auto 6rem;
+    row-gap: 0;
+    max-width: 54rem;
+    margin: clamp(15rem, 24vw, 20rem) auto 4rem;
   }
-  html[data-theme="connected-network"] .cn-cycle li:nth-child(n) {
+  html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 3) {
     grid-area: auto;
     display: grid;
     grid-template-rows: 1fr auto auto;
     justify-items: center;
     row-gap: 1rem;
   }
-  html[data-theme="connected-network"] .cn-step-text { order: -2; align-self: end; max-width: 14.5rem; }
-  html[data-theme="connected-network"] .cn-cycle .cn-step { order: -1; }
-  html[data-theme="connected-network"] .cn-cycle .cn-dot { margin-top: 0.35rem; }
+  html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 3) .cn-step-text { order: -2; align-self: end; }
+  html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 3) .cn-step { order: -1; }
+  html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 3) .cn-dot { margin-top: 0.35rem; }
+  html[data-theme="connected-network"] .cn-cycle li:nth-child(4) { grid-area: 2 / 2; flex-direction: column; margin-top: 9.5rem; gap: 1rem; }
+  html[data-theme="connected-network"] .cn-step-text { max-width: 14.5rem; }
 }
 /* Without the script there is no drawn line: a plain ring joins the four. */
 html[data-theme="connected-network"]:not(.cn-js) .cn-cycle { position: relative; }
