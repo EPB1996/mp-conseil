@@ -37,21 +37,27 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
   let lastScroll = window.scrollY;
   let skip = false;
   let getSections: (() => number[]) | null = null;
-  /** Arrangements of the right-hand nodes, one per section passed (index 0: the ambient one). */
+  /** Arrangements of the ambient nodes, one per section passed (index 0: the first one). */
   const rightSets: { x: number; y: number }[][] = [];
 
-  /** The right-hand nodes for section `k`: pulled further in, since titles sit on the left. */
+  /**
+   * The ambient nodes for section `k`. Each side takes new rows, so it visibly
+   * rearranges. The right side reaches further into the page (titles sit on
+   * the left); the left side stays close to its edge.
+   */
   function rightSet(k: number) {
     if (k === 0) return edges;
     if (!rightSets[k]) {
       const rand = seeded(100 + k * 17);
-      const rows = edges.map((_, i) => i).filter((i) => edges[i].x >= 0.5);
-      // Each node takes a different row than before, so the whole side rearranges.
-      const order = rows.map((_, n) => n).sort(() => rand() - 0.5);
+      const shuffle = (left: boolean) => {
+        const own = edges.map((_, i) => i).filter((i) => edges[i].x < 0.5 === left);
+        const order = own.map((_, n) => n).sort(() => rand() - 0.5);
+        return new Map(own.map((i, n) => [i, order[n] / own.length]));
+      };
+      const rows = new Map([...shuffle(true), ...shuffle(false)]);
       rightSets[k] = edges.map((e, i) => {
-        if (e.x < 0.5) return e;
-        const row = order[rows.indexOf(i)] / rows.length;
-        return { x: 1 - (0.03 + rand() * 0.27), y: row + rand() * 0.11 };
+        const y = (rows.get(i) ?? 0) + rand() * 0.11;
+        return e.x < 0.5 ? { x: 0.02 + rand() * 0.13, y } : { x: 1 - (0.03 + rand() * 0.27), y };
       });
     }
     return rightSets[k];
@@ -107,14 +113,19 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     // under it on narrow ones) and joins the page when the section gets there.
     const rest = layout === WIDE ? (height - rect.height) / 2 : height * 0.56;
     const top = Math.min(rect.top, rest);
-    // The spread to the edges begins with the very first scroll, slowly, and is
-    // complete a little after the opening section has left the top of the screen.
-    const end = rect.top + window.scrollY - height * 0.1 + rect.height * 1.2;
-    const raw = Math.min(1, Math.max(0, window.scrollY / Math.max(1, end)));
-    const mix = Math.pow(raw, 1.6); // gentle at first, then quicker
+    // Two steps. From the first scroll until the opening section has arrived,
+    // the composition only loosens where it is, on the right. Right after that
+    // it opens up to the edges, complete a little after the section has left
+    // the top of the screen.
+    const docTop = rect.top + window.scrollY;
+    const settled = Math.max(1, docTop - rest); // scroll position at which the section has arrived
+    const end = docTop - height * 0.1 + rect.height * 1.2;
+    const loose = Math.min(1, window.scrollY / settled);
+    const raw = Math.min(1, Math.max(0, (window.scrollY - settled * 0.92) / Math.max(1, end - settled * 0.92)));
+    const mix = Math.pow(raw, 1.3);
     const amount = motion === 'subtle' ? 0.5 : 1;
 
-    // Wide screens: the right-hand side rearranges from section to section. The
+    // Wide screens: both sides rearrange from section to section. The
     // change happens in the last stretch before a section's top reaches the
     // middle of the screen, and depends on the scroll position only.
     let from = edges;
@@ -139,8 +150,10 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       const ex = from[i].x + (to[i].x - from[i].x) * blend;
       const ey = from[i].y + (to[i].y - from[i].y) * blend;
       const lag = [0.3, 0.14, 0][node.depth]; // far nodes scroll more slowly
-      const fx = rect.left + node.x * rect.width;
-      const fy = top + node.y * rect.height + Math.max(0, -rect.top) * lag;
+      // Loosening: every node a little further from the composition's centre.
+      const grow = 1 + 0.3 * loose * loose * (3 - 2 * loose);
+      const fx = rect.left + (0.5 + (node.x - 0.5) * grow) * rect.width;
+      const fy = top + (0.5 + (node.y - 0.5) * grow) * rect.height + Math.max(0, -rect.top) * lag;
       const reach = (8 + node.depth * 4) * amount * (1 + energy * 0.8);
       const t = clock * (0.16 + (i % 5) * 0.021);
       return {
