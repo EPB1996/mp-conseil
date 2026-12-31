@@ -6,16 +6,13 @@
 //   morph     mix 0 = composition inside the frame, mix 1 = ambient layout;
 //             mix follows how far the frame has scrolled out of view.
 //             (A further layout, e.g. mountain ridges, is one more target.)
-//   handover  wide screens: the canvas fades out as the opening leaves, and the
-//             graph drawn in the page (thread.ts) takes over. Narrow screens keep
-//             the ambient layout for the whole page.
-//   drift     slow sine movement per node, amplitude by depth and motion level
-//   energy    scrolling adds energy (faster, slightly wider drift), then decays
-//   links     drawn when two nodes are within reach, alpha falls with distance
-//   colours   read from CSS tokens; call refreshColours() after they change
-//   loop      one requestAnimationFrame; 30 fps when calm; stops when the tab
-//             is hidden or motion is off
+//   rails     wide screens: the page's line runs down the screen edges through
+//             this network. For each run given by setRails() the canvas draws a
+//             line from node to node on that side, a short bright droplet at
+//             its moving end, and holds that side's nodes still. The other
+//             side may drift a little.
 import { WIDE, NARROW, ambient, type Layout } from './network-data';
+import type { RailNow } from './thread';
 
 export type Motion = 'off' | 'subtle' | 'full';
 
@@ -39,6 +36,10 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
   let energy = 0;
   let lastScroll = window.scrollY;
   let skip = false;
+  let getRails: (() => RailNow[]) | null = null;
+  let getMargin: (() => number) | null = null;
+  /** 0: the left side is held still, 1: the right side is (eased). */
+  let rightHeld = 0;
 
   /** A radial gradient tinted with any CSS colour, drawn once and reused. */
   function paintSprite(target: HTMLCanvasElement, tint: string, mid: number) {
@@ -88,23 +89,72 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     const mix = raw * raw * (3 - 2 * raw); // smoothstep
     const amount = motion === 'subtle' ? 0.5 : 1;
 
+    const rails = layout === WIDE && getRails ? getRails() : [];
+    // The side the line is on now: its nodes hold still, the other side is released.
+    const active = rails.length ? rails[rails.length - 1] : null;
+    rightHeld += ((active && !active.left ? 1 : 0) - rightHeld) * 0.06;
+    // Wide screens: the ambient nodes sit in the free strip beside the content.
+    const margin = layout === WIDE && getMargin ? Math.max(70, getMargin()) : 0;
+    const edgeX = (x: number) => {
+      if (!margin) return x * width;
+      const t = Math.min(1, Math.max(0, ((x < 0.5 ? x : 1 - x) - 0.02) / 0.2));
+      const inset = 14 + t * (margin - 28);
+      return x < 0.5 ? inset : width - inset;
+    };
+
     const points = layout.nodes.map((node, i) => {
       const lag = [0.3, 0.14, 0][node.depth]; // far nodes scroll more slowly
       const fx = rect.left + node.x * rect.width;
       const fy = rect.top + node.y * rect.height + Math.max(0, -rect.top) * lag;
-      // Drift belongs to the opening: it stops as the composition leaves.
-      const reach = (8 + node.depth * 4) * amount * (1 + energy * 0.8) * (1 - mix);
+      const ex = edgeX(edges[i].x);
+      // Drift belongs to the opening. Behind the content only the released side moves, gently.
+      const released = margin ? (edges[i].x < 0.5 ? rightHeld : 1 - rightHeld) * 0.45 : 0;
+      const reach = (8 + node.depth * 4) * amount * ((1 + energy * 0.8) * (1 - mix) + released * mix);
       const t = clock * (0.16 + (i % 5) * 0.021);
       return {
-        x: fx + (edges[i].x * width - fx) * mix + Math.sin(t + i * 2.4) * reach,
+        x: fx + (ex - fx) * mix + Math.sin(t + i * 2.4) * reach,
         y: fy + (edges[i].y * height - fy) * mix + Math.cos(t * 0.83 + i * 1.7) * reach,
       };
     });
 
+    // The line's edge runs: from node to node on that side, down to where the line has got to.
+    const soft = (v: number) => {
+      const c = Math.min(1, Math.max(0, v));
+      return c * c * (3 - 2 * c);
+    };
+    const passed = new Set<number>();
+    const runs = rails.map((r) => {
+      const full = [{ x: r.x, y: r.top }];
+      points
+        .map((p, i) => ({ p, i }))
+        .filter(({ p, i }) => layout.nodes[i].depth > 0 && p.x < width / 2 === r.left && p.y > r.top + 12 && p.y < r.end - 12)
+        .sort((m, n) => m.p.y - n.p.y)
+        .forEach(({ p, i }) => {
+          // Near the ends of the run the line eases back to the edge.
+          const w = mix * mix * soft((p.y - r.top) / 90) * soft((r.end - p.y) / 90);
+          full.push({ x: r.x + (p.x - r.x) * w, y: p.y });
+          if (w > 0.6) passed.add(i);
+        });
+      full.push({ x: r.x, y: r.end });
+      // How far down the line has got: it reaches the end as the end rises to 72% of the screen.
+      const reachY = r.f >= 1 ? r.end : r.top + r.f * (Math.min(r.end, height * 0.78) - r.top);
+      const line = [full[0]];
+      for (let k = 1; k < full.length; k++) {
+        const a = full[k - 1];
+        const b = full[k];
+        if (b.y <= reachY) {
+          line.push(b);
+          continue;
+        }
+        const part = (reachY - a.y) / Math.max(1, b.y - a.y);
+        if (part > 0) line.push({ x: a.x + (b.x - a.x) * part, y: reachY });
+        break;
+      }
+      return { line, moving: r.f < 1 && r.f > 0 };
+    });
+
     ctx.clearRect(0, 0, width, height);
-    const hand = layout === WIDE ? Math.min(1, Math.max(0, (raw - 0.3) / 0.6)) : 0;
-    const dim = (1 - mix * 0.62) * (1 - hand * hand * (3 - 2 * hand)); // quiet behind the content; gone on wide screens
-    if (dim <= 0.001) return;
+    const dim = 1 - mix * 0.62; // quiet behind the content
     const size = Math.min(1.35, Math.max(1, rect.width / 440)); // node size follows the frame
     const reach = layout.reach * (rect.width + (width - rect.width) * mix * 0.5) * 1.06;
 
@@ -126,6 +176,38 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
         ctx.lineTo(points[b].x, points[b].y);
         ctx.stroke();
       }
+    }
+
+    // The line's edge runs, and the droplet at the moving end.
+    ctx.lineJoin = 'round';
+    for (const { line, moving } of runs) {
+      if (line.length < 2) continue;
+      ctx.globalAlpha = 0.6;
+      ctx.strokeStyle = colour.line;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      line.forEach((p, k) => (k ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.stroke();
+      if (!moving) continue;
+      // The last stretch of the line, bright.
+      let left = Math.min(170, Math.max(90, height * 0.16));
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = colour.glow;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(line[line.length - 1].x, line[line.length - 1].y);
+      for (let k = line.length - 1; k > 0 && left > 0; k--) {
+        const a = line[k];
+        const b = line[k - 1];
+        const len = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+        const part = Math.min(1, left / len);
+        ctx.lineTo(a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part);
+        left -= len;
+      }
+      ctx.stroke();
+      const tip = line[line.length - 1];
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(sprites.halo, tip.x - 16, tip.y - 16, 32, 32);
     }
 
     // Tapered beams: wide at the bright node, ending in a point.
@@ -157,7 +239,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
         ctx.globalAlpha = 0.65 * dim * (1 - mix);
         ctx.drawImage(sprites.halo, x - 36 * size, y - 36 * size, 72 * size, 72 * size);
       }
-      ctx.globalAlpha = (node.depth === 2 ? 1 : 0.7) * dim;
+      ctx.globalAlpha = passed.has(i) ? 1 : (node.depth === 2 ? 1 : 0.7) * dim;
       ctx.fillStyle = node.bright ? colour.glow : colour.accent;
       ctx.beginPath();
       ctx.arc(x, y, node.r * size, 0, Math.PI * 2);
@@ -213,6 +295,10 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
   return {
     setMotion,
     refreshColours,
+    /** The line's edge runs, read every frame (wide screens). */
+    setRails: (rails: () => RailNow[]) => void (getRails = rails),
+    /** Width in pixels of the free strip beside the content (wide screens). */
+    setMargin: (margin: () => number) => void (getMargin = margin),
     /** Run something else in the same animation frame (dt in seconds). */
     onFrame: (hook: (dt: number) => void) => void hooks.push(hook),
   };

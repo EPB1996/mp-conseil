@@ -5,15 +5,19 @@
 // of the HTML dots marked data-node, and it draws itself as the reader goes
 // down. Without JavaScript the dots and texts are simply there.
 //
-// Wide screens also get a graph in the same SVG (group .cn-graph):
-//   route graph   nodes ON the line every few hundred pixels where it runs in
-//                 the page margins, each with one or two satellites. It is part
-//                 of the page, so it is still unless the reader scrolls, and
-//                 each part lights up when the line reaches it.
+// Wide screens, motion on:
+//   edge runs     the three vertical runs along the screen edges are NOT in the
+//                 SVG. They are reported through rails() and drawn by the
+//                 canvas (network.ts) from node to node through the floating
+//                 side network. The SVG path has gaps there.
+//   droplet       only a short bright piece marks where the line has got to;
+//                 the line behind it stays quiet.
+//   section dots  the droplet slows down near each dot and the dot gives one
+//                 small ripple when it arrives.
 //   closing ring  nodes round the contact block. They close in as the block
-//                 scrolls into view (a function of scroll position only), and
-//                 the line ends in one of them instead of at the email button.
-import { gatherRing, seeded, type NetNode } from './network-data';
+//                 scrolls into view (scroll position only), and the line ends
+//                 in one of them.
+import { gatherRing, type NetNode } from './network-data';
 
 /** sharp: the line passes through this point exactly (a node), no rounding. */
 type Point = { x: number; y: number; sharp?: boolean };
@@ -22,10 +26,23 @@ const SVG = 'http://www.w3.org/2000/svg';
 const STEP = 6;
 const RING = 14;
 
-interface GraphItem {
-  el: SVGElement;
-  /** Path length at which the line reaches this part of the graph. */
+/** A vertical run along a screen edge, in wrapper coordinates. */
+interface Rail {
+  x: number;
+  y0: number;
+  y1: number;
+  /** Path length at which the SVG line reaches the top of this run. */
   at: number;
+  left: boolean;
+}
+export interface RailNow {
+  x: number;
+  /** Viewport y of the run's top and of its end (the end may be below the screen). */
+  top: number;
+  end: number;
+  /** 0 to 1: how far the line has travelled down this run. */
+  f: number;
+  left: boolean;
 }
 interface RingNode extends Point {
   /** Unit vector away from the centre and how far out the node starts. */
@@ -59,14 +76,17 @@ export function createThread(wrap: HTMLElement) {
   const nodes = [...wrap.querySelectorAll<HTMLElement>('[data-node]')];
   const end = wrap.querySelector<HTMLElement>('[data-end]')!;
   const closing = [...wrap.querySelectorAll<HTMLElement>('.cn-contact-card, .cn-contact-actions a')];
-  const graph = document.createElementNS(SVG, 'g');
-  graph.setAttribute('class', 'cn-graph');
-  svg.insertBefore(graph, path);
   const ringGroup = document.createElementNS(SVG, 'g');
   ringGroup.setAttribute('class', 'cn-ring');
   svg.insertBefore(ringGroup, path);
 
-  let graphItems: GraphItem[] = [];
+  const drop = document.createElementNS(SVG, 'path');
+  drop.setAttribute('class', 'cn-drop');
+  svg.append(drop);
+  let rails: Rail[] = [];
+  /** Path lengths of the visible section dots: the droplet slows down there. */
+  let stops: number[] = [];
+  let left0 = 0; // viewport x of the wrapper
   let ring: RingNode[] = [];
   let ringLinks: { el: SVGLineElement; a: number; b: number }[] = [];
   let gathered = -1;
@@ -129,34 +149,58 @@ export function createThread(wrap: HTMLElement) {
 
     const ringEntry = wide ? buildRing(base) : null;
 
-    const points: Point[] = [start, { x: rail, y: service[0].y }, ...service];
-    if (wide) {
+    const dedupe = (points: Point[]) => {
+      // Drop repeated points (on narrow screens the side is the rail itself).
+      for (let i = points.length - 1; i > 0; i--) {
+        if (Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y) < 1) points.splice(i, 1);
+      }
+      return points;
+    };
+    const loopIn: Point[] = [{ x: side, y: cycle[0].y }, ...cycle, { x: side, y: cycle[3].y }, { x: side, y: cycle[3].y + 72 }, { x: rail, y: cycle[3].y + 72 }];
+    left0 = base.left;
+    rails = [];
+    let d: string;
+    if (ringEntry && animate) {
+      // Three pieces; the edge runs between them belong to the canvas.
       const right = base.width - rail;
-      points.push({ x: right, y: service[4].y }, { x: right, y: above }, { x: side, y: above });
-    }
-    points.push(
-      { x: side, y: cycle[0].y },
-      ...cycle,
-      { x: side, y: cycle[3].y },
-      { x: side, y: cycle[3].y + 72 },
-      { x: rail, y: cycle[3].y + 72 },
-    );
-    if (ringEntry) {
-      // The line ends inside the graph: in the ring's leftmost node.
-      points.push({ x: rail, y: ringEntry.y }, ringEntry);
+      const parts = [
+        [{ x: rail, y: service[0].y }, ...service, { x: right, y: service[4].y }],
+        [{ x: right, y: above }, { x: side, y: above }, ...loopIn],
+        [{ x: rail, y: ringEntry.y }, ringEntry],
+      ].map((piece) => rounded(dedupe(piece)));
+      const measure = (text: string) => {
+        path.setAttribute('d', text);
+        return path.getTotalLength();
+      };
+      const first = measure(parts[0]);
+      const second = measure(parts[0] + parts[1]);
+      rails = [
+        { x: rail, y0: start.y, y1: service[0].y, at: 0, left: true },
+        { x: right, y0: service[4].y, y1: above, at: first, left: false },
+        { x: rail, y0: cycle[3].y + 72, y1: ringEntry.y, at: second, left: true },
+      ];
+      d = parts.join('');
     } else {
-      points.push(
-        { x: rail, y: contact.y - 56 },
-        { x: contact.x, y: contact.y - 56 },
-        contact,
-        { x: button.left + button.width / 2 - base.left, y: button.top - base.top },
-      );
+      const points: Point[] = [start, { x: rail, y: service[0].y }, ...service];
+      if (wide) {
+        const right = base.width - rail;
+        points.push({ x: right, y: service[4].y }, { x: right, y: above }, { x: side, y: above });
+      }
+      points.push(...loopIn);
+      if (ringEntry) {
+        points.push({ x: rail, y: ringEntry.y }, ringEntry);
+      } else {
+        points.push(
+          { x: rail, y: contact.y - 56 },
+          { x: contact.x, y: contact.y - 56 },
+          contact,
+          { x: button.left + button.width / 2 - base.left, y: button.top - base.top },
+        );
+      }
+      d = rounded(dedupe(points));
     }
-    // Drop repeated points (on narrow screens the side is the rail itself).
-    for (let i = points.length - 1; i > 0; i--) {
-      if (Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y) < 1) points.splice(i, 1);
-    }
-    path.setAttribute('d', rounded(points));
+    path.setAttribute('d', d);
+    drop.setAttribute('d', d);
 
     total = path.getTotalLength();
     depths = [];
@@ -180,7 +224,7 @@ export function createThread(wrap: HTMLElement) {
         return [node, best * STEP];
       }),
     );
-    buildGraph(base, samples, wide);
+    stops = nodes.filter((node) => node.offsetParent !== null).map((node) => lengths.get(node) ?? 0);
     buildLoop(cycle);
     gathered = -1;
     gather();
@@ -261,58 +305,31 @@ export function createThread(wrap: HTMLElement) {
     ringGroup.style.opacity = String(0.15 + 0.85 * g);
   }
 
-  /** Nodes on the line where it runs in the margins, with satellites beside them. */
-  function buildGraph(base: DOMRect, samples: Point[], wide: boolean) {
-    graph.replaceChildren();
-    graphItems = [];
-    if (!wide) return;
-    const column = wrap.querySelector('.cn-wire')!.getBoundingClientRect();
-    const colLeft = column.left - base.left - 28;
-    const colRight = column.right - base.left + 28;
-    const from = wrap.querySelector('#services')!.getBoundingClientRect().top - base.top - 120;
-    const rand = seeded(11);
-    const all: { x: number; y: number; at: number; onLine: boolean; far: boolean; parent: number }[] = [];
-    let next = 0;
-    for (let i = 3; i < samples.length - 3; i++) {
-      const at = i * STEP;
-      const p = samples[i];
-      if (at < next || p.y < from || (p.x > colLeft && p.x < colRight)) continue;
-      next = at + 110 + rand() * 120;
-      const parent = all.length;
-      all.push({ x: p.x, y: p.y, at, onLine: true, far: false, parent });
-      const tx = samples[i + 3].x - samples[i - 3].x;
-      const ty = samples[i + 3].y - samples[i - 3].y;
-      const len = Math.hypot(tx, ty) || 1;
-      const count = rand() < 0.45 ? 3 : 2;
-      for (let k = 0; k < count; k++) {
-        const side = (k + parent) % 2 ? 1 : -1;
-        const away = 50 + rand() * 170;
-        const along = (rand() - 0.5) * 190;
-        const x = Math.min(base.width - 12, Math.max(12, p.x + ((-ty / len) * side * away + (tx / len) * along)));
-        const y = p.y + (tx / len) * side * away + (ty / len) * along;
-        if (x > colLeft && x < colRight) continue;
-        if (Math.hypot(x - p.x, y - p.y) < 36) continue;
-        all.push({ x, y, at, onLine: false, far: rand() < 0.22, parent });
-      }
-    }
-    // Links: each satellite to its node on the line, and near neighbours to each other.
-    const links: [number, number][] = [];
-    all.forEach((n, i) => {
-      if (!n.onLine) links.push([n.parent, i]);
-      for (let j = i + 1; j < all.length; j++) {
-        const m = all[j];
-        if ((n.onLine && m.onLine) || m.parent === i || n.parent === j) continue;
-        if (Math.hypot(n.x - m.x, n.y - m.y) < 235) links.push([i, j]);
-      }
+  /** One small ripple from a section dot, and a soft bump of what it belongs to. */
+  function ripple(node: HTMLElement) {
+    const holder = node.closest('li');
+    [node, holder].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('is-ripple');
+      void (el as HTMLElement).offsetWidth; // restart the animation
+      el.classList.add('is-ripple');
     });
-    links.forEach(([a, b]) => {
-      const el = make(graph, 'line', { x1: all[a].x.toFixed(1), y1: all[a].y.toFixed(1), x2: all[b].x.toFixed(1), y2: all[b].y.toFixed(1) });
-      graphItems.push({ el, at: Math.max(all[a].at, all[b].at) });
-    });
-    all.forEach((n) => {
-      const el = make(graph, 'circle', { cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: n.far ? 15 : n.onLine ? 5 : 3.5, class: n.far ? 'far' : n.onLine ? 'on' : '' });
-      graphItems.push({ el, at: n.at });
-    });
+  }
+
+  /** The edge runs as they are on screen now, for the canvas. */
+  function railsNow(): RailNow[] {
+    if (!animate) return [];
+    const limit = window.scrollY + window.innerHeight * 0.72 - origin;
+    const off = origin - window.scrollY;
+    return rails
+      .filter((r) => drawn >= r.at - 2)
+      .map((r) => ({
+        x: r.x + left0,
+        top: r.left && pinned !== null ? Math.max(r.y0 + off, pinned) : Math.max(r.y0 + off, -30),
+        end: r.y1 + off,
+        f: Math.min(1, Math.max(0, (limit - r.y0) / Math.max(1, r.y1 - r.y0))),
+        left: r.left,
+      }));
   }
 
   /** The fourth side of the cycle (back to Definition), arrowheads and the pulse. */
@@ -355,19 +372,30 @@ export function createThread(wrap: HTMLElement) {
     goal = atEnd ? total : Math.min(total, lo * STEP);
   }
 
-  function paint() {
+  function paint(arriving = false) {
     path.style.strokeDasharray = animate ? `${drawn} ${total + 1}` : 'none';
+    // The droplet: a short bright piece at the end of what is drawn. While the
+    // line is travelling down an edge run, the canvas shows it instead.
+    const onRail = railsNow().some((r) => r.f < 1 && rails.some((own) => Math.abs(own.at - drawn) < 3 && own.left === r.left));
+    const length = Math.min(170, Math.max(90, window.innerHeight * 0.16));
+    const from = Math.max(0, drawn - length);
+    drop.style.strokeDasharray = `0 ${from} ${drawn - from} ${total + 1}`;
+    drop.style.opacity = animate && !onRail && drawn > 1 ? '1' : '0';
+
     let current: HTMLElement | null = null;
     let currentAt = -1;
+    const fresh: HTMLElement[] = [];
     nodes.forEach((node) => {
       const at = lengths.get(node) ?? 0;
       const lit = !animate || drawn >= at - 8;
+      if (lit && !node.classList.contains('is-lit')) fresh.push(node);
       node.classList.toggle('is-lit', lit);
       if (lit && at > currentAt) [current, currentAt] = [node, at];
     });
+    // Only when the line arrives at one dot, not when many appear at once.
+    if (arriving && animate && fresh.length === 1) ripple(fresh[0]);
     // Only one node glows: the furthest one the line has reached.
     nodes.forEach((node) => node.classList.toggle('is-current', node === current));
-    graphItems.forEach((item) => item.el.classList.toggle('is-lit', !animate || drawn >= item.at - 8));
     ringGroup.classList.toggle('is-lit', !animate || drawn >= total - 8);
     loop.classList.toggle('is-lit', !animate || nodes.some((n) => n.dataset.node === 'cycle-3' && n.classList.contains('is-lit')));
   }
@@ -379,16 +407,20 @@ export function createThread(wrap: HTMLElement) {
       animate = on;
       drawn = on ? 0 : total;
     },
+    /** The edge runs as they are on screen now (wide screens, motion on). */
+    rails: railsNow,
     /** Called once per animation frame: the line eases towards its goal. */
     step(dt: number) {
       clip();
       gather();
       aim();
       if (Math.abs(goal - drawn) < 0.5) return;
-      const ease = drawn + (goal - drawn) * Math.min(1, dt * 7);
+      let next = drawn + (goal - drawn) * Math.min(1, dt * 7);
+      // A little slower on the way into a section dot.
+      if (goal > drawn && stops.some((at) => at - drawn < 80 && drawn - at < 24)) next = Math.min(next, drawn + 300 * dt);
       // Never trail far behind a fast scroll.
-      drawn = Math.max(ease, goal - 900);
-      paint();
+      drawn = Math.max(next, goal - 900);
+      paint(true);
     },
   };
 }
