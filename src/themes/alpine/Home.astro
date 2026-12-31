@@ -1,13 +1,13 @@
 ---
 // Theme 2, Alpine: a drawn range behind the whole page that moves through one
-// year while white sheets scroll over it (design/themes/2-alpine/).
+// year while glass sheets scroll over it (design/themes/2-alpine/).
 import '@fontsource-variable/figtree';
 import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/source-sans-3';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/hanken-grotesk';
 import LogoIntro from '../../components/LogoIntro.astro';
-import monogram from '../../assets/monogram/monogram-on-navy.svg';
+import monogram from '../../assets/monogram/monogram-gloss.svg';
 import { contact, languages, tagline, type Lang, type Texts } from '../../i18n/ui';
 import Scene from './Scene.astro';
 import './theme.css';
@@ -22,21 +22,23 @@ const sections = ['services', 'approach', 'about', 'contact'] as const;
 const mail = `mailto:${contact.email}`;
 ---
 <Scene />
-<LogoIntro after="leave" leaveBelow="86rem" />
+<LogoIntro />
+
+{/* Plain words on the sky, no bar: sheets dissolve before they reach them (season.ts). */}
+<header class="al-top">
+  <nav class="al-menu" aria-label="Main">
+    {sections.map((id) => <a href={`#${id}`}>{t.nav[id]}</a>)}
+  </nav>
+  <nav class="al-langs" aria-label="Language">
+    {Object.entries(languages).map(([l, name]) => (
+      <a href={`${base}themes/alpine/${l}/`} lang={l} hreflang={l} title={name} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
+    ))}
+  </nav>
+</header>
 
 <main class="al-page">
   <section class="al-wrap al-hero" aria-labelledby="al-title">
     <div class="al-sheet">
-      <div class="al-top">
-        <nav aria-label="Main">
-          {sections.map((id) => <a href={`#${id}`}>{t.nav[id]}</a>)}
-        </nav>
-        <nav class="al-langs" aria-label="Language">
-          {Object.entries(languages).map(([l, name]) => (
-            <a href={`${base}themes/alpine/${l}/`} lang={l} hreflang={l} title={name} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
-          ))}
-        </nav>
-      </div>
       <h1 id="al-title" lang="en">{tagline.map((line) => <span>{line} </span>)}</h1>
       <p class="al-lead">{t.hero.intro}</p>
       <p class="al-actions">
@@ -92,31 +94,30 @@ const mail = `mailto:${contact.email}`;
     </div>
   </section>
 
+  {/* Two changes in a row: autumn passes in the open, the last sheet stands at dusk. */}
+  <div class="al-clearing" data-clearing></div>
   <div class="al-clearing" data-clearing></div>
 
-  <section id="about" class="al-wrap al-autumn">
+  <section id="about" class="al-wrap al-dusk">
     <div class="al-sheet">
-      <p class="al-eyebrow">{t.about.eyebrow}</p>
-      <h2>{t.about.title}</h2>
-      <p>{t.about.text}</p>
-      <div class="al-about-foot">
-        <a class="al-button" href={contact.linkedin} rel="noopener">{t.about.linkedin}</a>
-        <img src={monogram.src} alt="" width="96" height="96" loading="lazy" />
+      <div class="al-about">
+        <div>
+          <p class="al-eyebrow">{t.about.eyebrow}</p>
+          <h2>{t.about.title}</h2>
+          <p class="al-lead">{t.about.text}</p>
+        </div>
+        <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
       </div>
-    </div>
-  </section>
-
-  <div class="al-clearing" data-clearing></div>
-
-  <section id="contact" class="al-wrap al-dusk">
-    <div class="al-sheet">
-      <p class="al-eyebrow">{t.contactSection.eyebrow}</p>
-      <h2>{t.contactSection.title}</h2>
-      <p>{t.contactSection.text}</p>
-      <p class="al-actions">
-        <a class="al-button" href={mail}>{t.contactSection.email}</a>
-        <a class="al-button al-button-quiet" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
-      </p>
+      <div id="contact" class="al-contact">
+        <div>
+          <h3>{t.contactSection.title}</h3>
+          <p>{t.contactSection.text}</p>
+        </div>
+        <p class="al-actions">
+          <a class="al-button" href={mail}>{t.contactSection.email}</a>
+          <a class="al-button al-button-quiet" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+        </p>
+      </div>
     </div>
   </section>
 

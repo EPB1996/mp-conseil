@@ -2,7 +2,8 @@
 // Each "clearing" (open gap between two sheets) carries one season change, so
 // colours never shift behind a paragraph being read, whatever the language.
 // The script only writes mixing ratios; the colours stay in theme.css, so a
-// colour set switch needs no work here. It also lets sheets rise into place.
+// colour set switch needs no work here. It also lets sheets rise into place and
+// dissolve before they reach the menu, which has no background of its own.
 
 import { keepSettings } from '../shared/links';
 import { between, clamp, onScroll } from '../shared/scroll';
@@ -11,6 +12,9 @@ const root = document.documentElement;
 const scene = document.querySelector<HTMLElement>('.al-scene');
 const clearings = [...document.querySelectorAll<HTMLElement>('[data-clearing]')];
 const sheets = [...document.querySelectorAll<HTMLElement>('.al-sheet')];
+
+const bar = document.querySelector<HTMLElement>('.al-top');
+const FADE = 28; // px over which a sheet dissolves below the menu
 
 const off = () => root.dataset.motion === 'off';
 
@@ -36,7 +40,23 @@ function paint(season: number, page: number) {
   scene.style.setProperty('--page', page.toFixed(3));
 }
 
+let barHeight = 0;
+// Page positions from the layout, so a sheet still rising into place counts as arrived.
+let tops: number[] = [];
+
+function dissolve(y: number) {
+  for (const [i, sheet] of sheets.entries()) {
+    const cut = barHeight - (tops[i] - y);
+    if (cut > -FADE) {
+      sheet.style.setProperty('--cut', `${cut.toFixed(1)}px`);
+      sheet.setAttribute('data-cut', '');
+    } else sheet.removeAttribute('data-cut');
+  }
+}
+
 function measure() {
+  barHeight = bar?.offsetHeight ?? 0;
+  tops = sheets.map((sheet) => sheet.offsetTop);
   const vh = window.innerHeight;
   const maxScroll = Math.max(1, root.scrollHeight - vh);
   ranges = clearings.map((el) => {
@@ -50,6 +70,10 @@ function measure() {
     }
     return [start, end];
   });
+  // Neighbouring clearings: finish one season before the next one starts.
+  ranges.forEach((range, i) => {
+    if (ranges[i + 1]) range[1] = Math.min(range[1], ranges[i + 1][0]);
+  });
   last = '';
   refresh();
 }
@@ -59,8 +83,14 @@ let refresh = () => {};
 if (scene) {
   // 0 = winter … 4 = dusk. With motion off the scene stays in winter.
   refresh = onScroll(
-    ({ y, page }) => paint(ranges.reduce((sum, [a, b]) => sum + between(y, a, b), 0), page),
-    () => paint(0, 1),
+    ({ y, page }) => {
+      paint(ranges.reduce((sum, [a, b]) => sum + between(y, a, b), 0), page);
+      dissolve(y);
+    },
+    () => {
+      paint(0, 1);
+      sheets.forEach((sheet) => sheet.removeAttribute('data-cut'));
+    },
   );
 
   // Sheets below the fold wait, then rise. Without script (or motion off) they are simply there.
