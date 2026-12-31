@@ -520,11 +520,11 @@ html[data-theme="connected-network"] .cn-duo .cn-mark {
   display: block;
   grid-column: 1 / -1;
   width: clamp(5.5rem, 8vw, 6.75rem);
-  margin: 2.75rem auto 0;
+  margin: 1.5rem auto 0;
 }
 html[data-theme="connected-network"] .cn-mark img { display: block; width: 100%; height: auto; }
 /* The closing row: the line's last dot, then the two ways to get in touch. */
-html[data-theme="connected-network"] .cn-end { margin: 2.25rem auto 0; }
+html[data-theme="connected-network"] .cn-end { margin: 3.5rem auto 0; }
 html[data-theme="connected-network"] .cn-reach { align-items: center; justify-content: center; margin: 1.25rem 0 0; }
 
 /* ---------- Contact ---------- */

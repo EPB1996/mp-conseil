@@ -46,7 +46,7 @@ export const ui: Record<Lang, Texts> = {
     hero: {
       intro:
         'Consulting in HR strategy, talent acquisition and business transformation, for Swiss SMEs and larger companies. We help you build resilient, future-ready teams.',
-      primary: 'Write an email',
+      primary: 'Get in contact',
       secondary: 'Our services',
     },
     services: {
@@ -99,7 +99,7 @@ export const ui: Record<Lang, Texts> = {
     hero: {
       intro:
         'Beratung in HR-Strategie, Talentgewinnung und Unternehmenstransformation, für Schweizer KMU und grössere Unternehmen. Wir helfen Ihnen, widerstandsfähige und zukunftsfähige Teams aufzubauen.',
-      primary: 'E-Mail schreiben',
+      primary: 'Kontakt aufnehmen',
       secondary: 'Unsere Leistungen',
     },
     services: {
@@ -152,7 +152,7 @@ export const ui: Record<Lang, Texts> = {
     hero: {
       intro:
         'Conseil en stratégie RH, acquisition de talents et transformation d’entreprise, pour les PME suisses et les grandes entreprises. Nous vous aidons à bâtir des équipes solides et prêtes pour l’avenir.',
-      primary: 'Écrire un e-mail',
+      primary: 'Prendre contact',
       secondary: 'Nos services',
     },
     services: {
