@@ -13,7 +13,7 @@ const STEP = 6;
 
 /** A polyline with rounded corners. */
 /** How far left of the first step the line comes down to the row of steps. */
-const OUT = 166;
+const OUT = 236;
 
 function rounded(points: Point[], radius = 26): string {
   let d = `M${points[0].x} ${points[0].y}`;
@@ -92,7 +92,7 @@ export function createThread(wrap: HTMLElement) {
     const row = Math.abs(cycle[0].y - cycle[2].y) < 4 && cycle[3].y > cycle[0].y + 20;
     const above = wrap.querySelector('.cn-cycle')!.getBoundingClientRect().top - base.top - (row ? 104 : 68);
     // Clear of the step texts, which reach about 8.5rem to each side of a dot.
-    const side = wide ? cycle[0].x - (row ? OUT : 196) : rail;
+    const side = wide ? (row ? Math.max(rail + 24, cycle[0].x - OUT) : cycle[0].x - 196) : rail;
 
     const points: Point[] = [start, { x: rail, y: service[0].y }, ...service];
     if (wide) {
