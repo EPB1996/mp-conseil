@@ -21,7 +21,7 @@ html[data-theme="alpine-horizon"] {
   --s2-sky: #f0f6ee; --s2-far: #cbdce6; --s2-near: #7fa77f; --s2-ground: #a9c58f; --s2-trees: #3f6b4e; --s2-disc: #fbe7b0; --s2-accent: #3f7a4a;
   --s3-sky: #fbf6e6; --s3-far: #c9dbe8; --s3-near: #4f8a5a; --s3-ground: #7fae6a; --s3-trees: #2f5a41; --s3-disc: #f6c95c; --s3-accent: #8a6a12;
   /* autumn: the land stays a greyed green; only the trees turn orange */
-  --s4-sky: #fbefe4; --s4-far: #d9d5df; --s4-near: #7f9279; --s4-ground: #aab691; --s4-trees: #c8601c; --s4-disc: #f0a25a; --s4-accent: #a8481f;
+  --s4-sky: #fbefe4; --s4-far: #d9d5df; --s4-near: #7f9279; --s4-ground: #aab691; --s4-trees: #b07a52; --s4-disc: #f0a25a; --s4-accent: #a8481f;
   --s5-sky: #e6ecf5; --s5-far: #b9c8e0; --s5-near: #3a5a85; --s5-ground: #12304f; --s5-trees: #0b2038; --s5-disc: #fdfdf8; --s5-accent: #0a4f9e;
   --s1-snow-low: 1;    --s1-snow-high: 1;
   --s2-snow-low: 0.25; --s2-snow-high: 1;
