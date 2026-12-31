@@ -446,14 +446,8 @@ html[data-theme="connected-network"] .cn-signoff { display: inline-block; margin
 html[data-theme="connected-network"] .cn-signoff img { width: 11rem; height: auto; }
 
 /* ---------- Footer ---------- */
-/* No rule: a ridge of linked nodes closes the page, and the background network fades out under it. */
-html[data-theme="connected-network"] .cn-footer { position: relative; z-index: 1; background: linear-gradient(transparent, var(--bg) 5.5rem); padding-block: 0 6rem; font-size: var(--size-small); color: var(--text-muted); overflow: hidden; }
-html[data-theme="connected-network"] .cn-ridge { display: block; max-width: none; width: max(100%, 62rem); height: auto; margin: 0 0 1.5rem 50%; transform: translateX(-50%); overflow: visible; }
-html[data-theme="connected-network"] .cn-ridge polyline { fill: none; stroke: var(--line-strong); stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-html[data-theme="connected-network"] .cn-ridge line.far { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.7; }
-html[data-theme="connected-network"] .cn-ridge circle { fill: var(--accent); }
-html[data-theme="connected-network"] .cn-ridge circle.far { fill: var(--line); opacity: 0.45; }
-html[data-theme="connected-network"] .cn-ridge circle.bright { fill: var(--glow); }
+/* No rule and no fill: just the small print, close to the bottom of the page. */
+html[data-theme="connected-network"] .cn-footer { position: relative; z-index: 1; padding-block: 1rem 1.25rem; font-size: var(--size-small); color: var(--text-muted); }
 html[data-theme="connected-network"] .cn-footer .cn-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.75rem; }
 html[data-theme="connected-network"] .cn-footer nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
 html[data-theme="connected-network"] .cn-footer a { color: var(--text-muted); }
