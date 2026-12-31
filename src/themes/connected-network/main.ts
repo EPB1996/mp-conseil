@@ -18,6 +18,14 @@ function init() {
   network.onFrame(thread.step);
   const marks = [...wrap.querySelectorAll<HTMLElement>('#services, #approach, #contact')];
   network.setSections(() => marks.map((el) => el.getBoundingClientRect().top + window.scrollY));
+  // The two portrait rings count as nodes: the network links to them.
+  const faces = [...wrap.querySelectorAll<HTMLElement>('.cn-face')];
+  network.setAnchors(() =>
+    faces.map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.bottom - r.width / 2, r: r.width / 2 };
+    }),
+  );
 
   // Short fade for text as it arrives.
   const reveal = new IntersectionObserver(

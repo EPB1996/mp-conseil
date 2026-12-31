@@ -37,6 +37,7 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
   let lastScroll = window.scrollY;
   let skip = false;
   let getSections: (() => number[]) | null = null;
+  let getAnchors: (() => { x: number; y: number; r: number }[]) | null = null;
   /** Arrangements of the ambient nodes, one per section passed (index 0: the first one). */
   const rightSets: { x: number; y: number }[][] = [];
 
@@ -57,9 +58,11 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       const rows = new Map([...shuffle(true), ...shuffle(false)]);
       rightSets[k] = edges.map((e, i) => {
         const y = (rows.get(i) ?? 0) + rand() * 0.11;
-        // The last section has the large monogram on its right: stay in the strip beside it.
-        const reach = last ? 0.02 + rand() * 0.145 : 0.03 + rand() * 0.27;
-        return e.x < 0.5 ? { x: 0.02 + rand() * 0.13, y } : { x: 1 - reach, y };
+        // The last section holds the two portraits in the middle: both sides come
+        // in towards them, close enough to link up, clear of their texts.
+        const reach = last ? 0.04 + rand() * 0.2 : 0.03 + rand() * 0.27;
+        const left = last ? 0.04 + rand() * 0.17 : 0.02 + rand() * 0.13;
+        return e.x < 0.5 ? { x: left, y } : { x: 1 - reach, y };
       });
     }
     return rightSets[k];
@@ -191,6 +194,31 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
       }
     }
 
+    // Anchors (the portrait rings) are nodes too: each links to the nodes within
+    // reach on its own side, by the same distance rule, from the ring's edge.
+    if (layout === WIDE && getAnchors) {
+      const span = width * 0.3;
+      for (const anchor of getAnchors()) {
+        if (anchor.y < -anchor.r - span || anchor.y > height + anchor.r + span) continue;
+        const left = anchor.x < width / 2;
+        points.forEach((p, i) => {
+          if (layout.nodes[i].depth === 0 || p.x < anchor.x !== left) return;
+          // Not downwards: the name and text sit under the ring.
+          if (p.y > anchor.y + anchor.r * 0.55) return;
+          const d = Math.hypot(p.x - anchor.x, p.y - anchor.y);
+          const gap = d - anchor.r;
+          if (gap <= 0 || gap >= span) return;
+          ctx.globalAlpha = Math.min(1, (1 - gap / span) * 2.2) * 0.85 * dim;
+          ctx.strokeStyle = colour.line;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.moveTo(anchor.x + ((p.x - anchor.x) / d) * anchor.r, anchor.y + ((p.y - anchor.y) / d) * anchor.r);
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+        });
+      }
+    }
+
     // Tapered beams: wide at the bright node, ending in a point.
     const hub = layout.nodes.findIndex((node) => node.bright);
     ctx.fillStyle = colour.accent;
@@ -277,6 +305,8 @@ export function createNetwork(canvas: HTMLCanvasElement, frame: HTMLElement) {
     refreshColours,
     /** Document y of each section's top, in page order (wide screens: the right side rearranges at each). */
     setSections: (sections: () => number[]) => void (getSections = sections),
+    /** Large nodes that live in the page (viewport position and radius); the network links to them. */
+    setAnchors: (anchors: () => { x: number; y: number; r: number }[]) => void (getAnchors = anchors),
     /** Run something else in the same animation frame (dt in seconds). */
     onFrame: (hook: (dt: number) => void) => void hooks.push(hook),
   };
