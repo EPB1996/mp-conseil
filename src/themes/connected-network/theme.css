@@ -458,7 +458,8 @@ html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 2) { flex-direc
     grid-template-areas: none;
     column-gap: 1.5rem;
     row-gap: 0;
-    max-width: 54rem;
+    column-gap: 2rem;
+    max-width: 68rem;
     margin: clamp(15rem, 24vw, 20rem) auto 4rem;
   }
   html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 3) {
@@ -471,8 +472,10 @@ html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 2) { flex-direc
   html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 3) .cn-step-text { order: -2; align-self: end; }
   html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 3) .cn-step { order: -1; }
   html[data-theme="connected-network"] .cn-cycle li:nth-child(-n + 3) .cn-dot { margin-top: 0.35rem; }
-  html[data-theme="connected-network"] .cn-cycle li:nth-child(4) { grid-area: 2 / 2; flex-direction: column; margin-top: 9.5rem; gap: 1rem; }
-  html[data-theme="connected-network"] .cn-step-text { max-width: 14.5rem; }
+  html[data-theme="connected-network"] .cn-cycle li:nth-child(4) { grid-area: 2 / 2; flex-direction: column; margin-top: 11.5rem; gap: 1rem; }
+  /* Same sizes as the four points above. */
+  html[data-theme="connected-network"] .cn-step-text { max-width: 19.5rem; font-size: inherit; line-height: inherit; }
+  html[data-theme="connected-network"] .cn-cycle .cn-step { font-size: var(--size-h3); padding: 0.4rem 1.1rem; }
 }
 /* Without the script there is no drawn line: a plain ring joins the four. */
 html[data-theme="connected-network"]:not(.cn-js) .cn-cycle { position: relative; }
