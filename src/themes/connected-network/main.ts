@@ -13,13 +13,9 @@ function init() {
   const wrap = document.querySelector<HTMLElement>('.cn-page')!;
   const canvas = document.querySelector<HTMLCanvasElement>('.cn-canvas')!;
   const frame = wrap.querySelector<HTMLElement>('.cn-hero-art')!;
-  // The network gathers around the closing block (text and buttons).
-  const closing = [...wrap.querySelectorAll<HTMLElement>('.cn-contact-card, .cn-contact-actions a')];
-  const network = createNetwork(canvas, frame, closing);
+  const network = createNetwork(canvas, frame);
   const thread = createThread(wrap);
   network.onFrame(thread.step);
-  // Wide screens: the network lights up around the end of the line and links to it.
-  network.follow(thread.head);
 
   // Short fade for text as it arrives.
   const reveal = new IntersectionObserver(
