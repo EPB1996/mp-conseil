@@ -32,6 +32,8 @@ export interface Texts {
   hero: { intro: string; primary: string; secondary: string };
   services: { eyebrow: string; title: string; items: Item[] };
   approach: { eyebrow: string; title: string; items: Item[]; cycle: string[] };
+  // Founder first, current owner second. Draft texts: names, roles and wording to be confirmed.
+  people: { eyebrow: string; title: string; items: { name: string; role: string; text: string }[] };
   about: { eyebrow: string; title: string; text: string; linkedin: string };
   contactSection: { eyebrow: string; title: string; text: string; email: string; linkedin: string };
   footer: { legal: string; privacy: string };
@@ -67,6 +69,14 @@ export const ui: Record<Lang, Texts> = {
         { title: 'Agile and evidence-based', text: 'We work in short cycles and let results, not assumptions, decide the next step.' },
       ],
       cycle: ['Definition', 'Test', 'Evidence', 'Adapt'],
+    },
+    people: {
+      eyebrow: 'People',
+      title: 'The people behind MpConseil',
+      items: [
+        { name: 'Pierre', role: 'Founder', text: 'Pierre founded MpConseil and gave it its way of working: close to the client, across languages, and guided by results.' },
+        { name: 'Yvonne', role: 'Owner', text: 'Yvonne leads MpConseil today. She carries this approach forward and is your first contact for new projects.' },
+      ],
     },
     about: {
       eyebrow: 'About',
@@ -113,6 +123,14 @@ export const ui: Record<Lang, Texts> = {
       ],
       cycle: ['Definition', 'Test', 'Evidenz', 'Anpassung'],
     },
+    people: {
+      eyebrow: 'Menschen',
+      title: 'Die Menschen hinter MpConseil',
+      items: [
+        { name: 'Pierre', role: 'Gründer', text: 'Pierre hat MpConseil gegründet und die Arbeitsweise geprägt: nah am Kunden, mehrsprachig und an Ergebnissen orientiert.' },
+        { name: 'Yvonne', role: 'Inhaberin', text: 'Yvonne führt MpConseil heute. Sie setzt diesen Ansatz fort und ist Ihre erste Ansprechperson für neue Projekte.' },
+      ],
+    },
     about: {
       eyebrow: 'Über uns',
       title: 'Ein Partner für Transformation',
@@ -157,6 +175,14 @@ export const ui: Record<Lang, Texts> = {
         { title: 'Agile et fondé sur les preuves', text: 'Nous avançons par cycles courts. Ce sont les résultats, et non les suppositions, qui décident de l’étape suivante.' },
       ],
       cycle: ['Définition', 'Test', 'Preuve', 'Adaptation'],
+    },
+    people: {
+      eyebrow: 'L’équipe',
+      title: 'Les personnes derrière MpConseil',
+      items: [
+        { name: 'Pierre', role: 'Fondateur', text: 'Pierre a fondé MpConseil et lui a donné sa manière de travailler : proche du client, multilingue et guidée par les résultats.' },
+        { name: 'Yvonne', role: 'Dirigeante', text: 'Yvonne dirige MpConseil aujourd’hui. Elle poursuit cette approche et reste votre première interlocutrice pour tout nouveau projet.' },
+      ],
     },
     about: {
       eyebrow: 'À propos',

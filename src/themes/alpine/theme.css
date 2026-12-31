@@ -261,6 +261,8 @@ html[data-theme="alpine"] .al-eyebrow {
 }
 html[data-theme="alpine"] .al-spring { --season-accent: var(--s2-accent); }
 html[data-theme="alpine"] .al-summer { --season-accent: var(--s3-accent); }
+html[data-theme="alpine"] .al-autumn { --season-accent: var(--s4-accent); --pp-accent: var(--s4-accent); }
+html[data-theme="alpine"] .al-autumn h2 { margin-bottom: 2.5rem; }
 html[data-theme="alpine"] .al-dusk { --season-accent: var(--s5-accent); }
 
 html[data-theme="alpine"] a { color: var(--brand-blue); }

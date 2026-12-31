@@ -455,6 +455,67 @@ html[data-theme="connected-network"]:not(.cn-js) .cn-cycle::before {
   html[data-theme="connected-network"]:not(.cn-js) .cn-cycle::before { inset-inline: calc(25% - 0.1875rem); }
 }
 
+/* ---------- People ---------- */
+/* Each portrait stands in a ring, head above it, like a large node of the network. */
+html[data-theme="connected-network"] .cn-duo {
+  list-style: none;
+  padding: 0;
+  margin: 0 auto;
+  display: grid;
+  gap: 3.5rem;
+  max-width: 56rem;
+}
+html[data-theme="connected-network"] .cn-duo li { display: flex; flex-direction: column; align-items: center; text-align: center; }
+html[data-theme="connected-network"] .cn-face {
+  --d: clamp(11.5rem, 21vw, 15.5rem);
+  position: relative;
+  width: var(--d);
+  aspect-ratio: 3 / 4;
+}
+html[data-theme="connected-network"] .cn-face::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: var(--wire-width) solid var(--line-strong);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--accent) 46%, var(--surface)), var(--surface) 78%);
+  box-shadow: 0 0 0 0.6rem color-mix(in srgb, var(--accent) 7%, transparent), 0 0 3.5rem color-mix(in srgb, var(--glow) 16%, transparent);
+}
+html[data-theme="connected-network"] .cn-face img {
+  position: absolute;
+  inset: 0 5px 5px;
+  width: calc(100% - 10px);
+  height: calc(100% - 5px);
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 0;
+  /* Inside the ring, plus the strip above it where the head stands out. */
+  mask:
+    radial-gradient(circle calc(var(--d) / 2 - 5px) at 50% calc(100% - var(--d) / 2 + 5px), #000 99%, transparent 100%),
+    linear-gradient(#000 0 0) top / 100% 30% no-repeat;
+}
+/* The dot sits on the ring's lowest point; the line passes through both. */
+html[data-theme="connected-network"] .cn-duo .cn-dot { margin-top: calc(var(--node-size) / -2); position: relative; }
+html[data-theme="connected-network"] .cn-duo h3 { margin: 1.4rem 0 0.15rem; font-size: 1.45rem; }
+html[data-theme="connected-network"] .cn-role {
+  margin-bottom: 0.8rem;
+  color: var(--accent);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+html[data-theme="connected-network"] .cn-duo p:not(.cn-role) { color: var(--text-muted); max-width: 22rem; margin: 0 auto; }
+@media (min-width: 44rem) {
+  html[data-theme="connected-network"] .cn-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+}
+/* The line only visits the two on wide screens. */
+@media (max-width: 63.99rem) {
+  html[data-theme="connected-network"] .cn-duo .cn-dot { display: none; }
+}
+
 /* ---------- About ---------- */
 html[data-theme="connected-network"] .cn-about .cn-inner { display: grid; gap: 2rem; align-items: center; }
 /* No card: plain text on the background, like the Approach section. */

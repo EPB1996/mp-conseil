@@ -7,6 +7,7 @@ import '@fontsource-variable/bricolage-grotesque';
 import '@fontsource-variable/source-sans-3';
 import '@fontsource-variable/newsreader';
 import '@fontsource-variable/hanken-grotesk';
+import People from '../../components/People.astro';
 import LogoIntro from '../../components/LogoIntro.astro';
 import monogram from '../../assets/monogram/monogram-gloss.svg';
 import { contact, languages, tagline, type Lang, type Texts } from '../../i18n/ui';
@@ -99,6 +100,14 @@ const mail = `mailto:${contact.email}`;
 
   {/* Two changes in a row: autumn passes in the open, the closing block stands at dusk. */}
   <div class="ah-clearing" data-clearing></div>
+
+  {/* The people stand in autumn, between the two changes. */}
+  <section id="people" class="ah-wrap ah-autumn">
+    <p class="ah-eyebrow">{t.people.eyebrow}</p>
+    <h2>{t.people.title}</h2>
+    <People t={t} />
+  </section>
+
   <div class="ah-clearing" data-clearing></div>
 
   {/* One screen high, so the page comes to rest with this block centred in the sky. */}

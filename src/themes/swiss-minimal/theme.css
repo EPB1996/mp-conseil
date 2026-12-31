@@ -556,3 +556,7 @@ html[data-theme="swiss-minimal"][data-intro][data-intro-return]:not([data-motion
 @media print {
   [data-theme="swiss-minimal"] .sm-mask { display: none !important; }
 }
+
+/* ---------- People ---------- */
+[data-theme="swiss-minimal"] #people { --pp-accent: var(--accent); --pp-disc: var(--accent); }
+[data-theme="swiss-minimal"] #people .pp-text p:not(.pp-role) { color: var(--text-muted); }

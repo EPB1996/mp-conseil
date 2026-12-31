@@ -100,6 +100,15 @@ export function createThread(wrap: HTMLElement) {
       { x: side, y: cycle[3].y },
       { x: side, y: cycle[3].y + 72 },
       { x: rail, y: cycle[3].y + 72 },
+    );
+    if (wide) {
+      // From the founder to the owner, then round the outside and back to the edge.
+      const person = [0, 1].map((i) => at(`person-${i}`));
+      const right = base.width - rail;
+      const below = wrap.querySelector('.cn-people')!.getBoundingClientRect().bottom - base.top;
+      points.push({ x: rail, y: person[0].y }, ...person, { x: right, y: person[1].y }, { x: right, y: below }, { x: rail, y: below });
+    }
+    points.push(
       // In from the edge to the last dot, beside the email button.
       { x: rail, y: contact.y },
       contact,

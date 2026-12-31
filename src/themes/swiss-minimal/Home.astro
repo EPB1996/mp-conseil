@@ -9,6 +9,7 @@ import '@fontsource-variable/inter';
 import '@fontsource-variable/archivo';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource/ibm-plex-mono/400.css';
+import People from '../../components/People.astro';
 import LogoIntro from '../../components/LogoIntro.astro';
 import { contact, languages, tagline, type Lang, type Texts } from '../../i18n/ui';
 import Figure from './Figure.astro';
@@ -111,6 +112,17 @@ const nav = Object.entries(t.nav);
           ))}
         </ol>
       </div>
+    </div>
+  </section>
+
+  <section id="people" class="sm-section">
+    <i class="sm-seg is-y sm-run" data-draw="y" aria-hidden="true"></i>
+    <div class="sm-label">
+      <p>{t.people.eyebrow}</p>
+      <h2><i class="sm-dot" data-draw="dot" aria-hidden="true"></i>{t.people.title}</h2>
+    </div>
+    <div class="sm-content">
+      <People t={t} />
     </div>
   </section>
 

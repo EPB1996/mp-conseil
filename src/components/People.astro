@@ -1,0 +1,81 @@
+---
+// Founder and owner, side by side: each cut-out portrait stands in a round
+// field with the head rising above it. Used by the themes that have no layout
+// of their own for it. Colours come from the theme through --pp-* variables.
+import type { Texts } from '../i18n/ui';
+import pierre from '../assets/people/pierre.webp';
+import yvonne from '../assets/people/yvonne.webp';
+
+interface Props {
+  t: Texts;
+}
+const { t } = Astro.props;
+const faces = [pierre, yvonne];
+---
+<ul class="pp">
+  {t.people.items.map((person, i) => (
+    <li>
+      <div class="pp-face">
+        <img src={faces[i].src} alt={`${person.name}, ${person.role}`} width="720" height="960" loading="lazy" decoding="async" />
+      </div>
+      <div class="pp-text">
+        <h3>{person.name}</h3>
+        <p class="pp-role">{person.role}</p>
+        <p>{person.text}</p>
+      </div>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .pp {
+    list-style: none;
+    padding: 0;
+    margin: 0 auto;
+    display: grid;
+    gap: 3rem;
+    max-width: 54rem;
+  }
+  .pp li { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 0; }
+  .pp-face {
+    --d: var(--pp-size, clamp(10.5rem, 19vw, 14rem));
+    position: relative;
+    width: var(--d);
+    aspect-ratio: 3 / 4;
+  }
+  .pp-face::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--pp-disc, radial-gradient(circle at 50% 35%, #2f6fb5, #123f78 80%));
+    border: var(--pp-ring, 0);
+  }
+  .pp-face img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: 50% 0;
+    /* Inside the round field, plus the strip above it where the head stands out. */
+    mask:
+      radial-gradient(circle calc(var(--d) / 2) at 50% calc(100% - var(--d) / 2), #000 99%, transparent 100%),
+      linear-gradient(#000 0 0) top / 100% 30% no-repeat;
+  }
+  .pp-text h3 { margin: 1.25rem 0 0.15rem; }
+  .pp-role {
+    margin: 0 0 0.7rem;
+    color: var(--pp-accent, currentColor);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .pp-text p:not(.pp-role) { max-width: 22rem; margin: 0 auto; }
+  @media (min-width: 44rem) {
+    .pp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+  }
+</style>
