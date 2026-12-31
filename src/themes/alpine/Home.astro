@@ -105,18 +105,12 @@ const mail = `mailto:${contact.email}`;
           <p class="al-eyebrow">{t.about.eyebrow}</p>
           <h2>{t.about.title}</h2>
           <p class="al-lead">{t.about.text}</p>
+          <p id="contact" class="al-actions">
+            <a class="al-button" href={mail}>{t.contactSection.email}</a>
+            <a class="al-button al-button-quiet" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
+          </p>
         </div>
         <img src={monogram.src} alt="" width="640" height="508" loading="lazy" />
-      </div>
-      <div id="contact" class="al-contact">
-        <div>
-          <h3>{t.contactSection.title}</h3>
-          <p>{t.contactSection.text}</p>
-        </div>
-        <p class="al-actions">
-          <a class="al-button" href={mail}>{t.contactSection.email}</a>
-          <a class="al-button al-button-quiet" href={contact.linkedin} rel="noopener">{t.contactSection.linkedin}</a>
-        </p>
       </div>
     </div>
   </section>

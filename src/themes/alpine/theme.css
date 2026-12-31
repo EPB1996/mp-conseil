@@ -385,6 +385,7 @@ html[data-theme="alpine"] .al-cycle li::before {
 html[data-theme="alpine"] .al-about { display: grid; gap: 1.5rem; align-items: center; }
 html[data-theme="alpine"] .al-about h2 { margin-bottom: 1.25rem; }
 html[data-theme="alpine"] .al-about .al-lead { margin-bottom: 0; }
+html[data-theme="alpine"] .al-about .al-actions { margin-top: 2rem; scroll-margin-top: 45vh; }
 html[data-theme="alpine"] .al-about img { width: min(9rem, 40%); height: auto; }
 html[data-theme="alpine"] .al-contact {
   display: grid;
@@ -397,8 +398,8 @@ html[data-theme="alpine"] .al-contact h3 { font-size: clamp(1.5rem, 1.25rem + 1v
 html[data-theme="alpine"] .al-contact p { margin-bottom: 0; color: var(--ink-soft); }
 html[data-theme="alpine"] .al-contact .al-actions { margin: 0; }
 
-/* footer: the dark ground the page ends on */
-html[data-theme="alpine"] .al-footer { background: var(--footer-bg); color: #fff; font-size: 0.875rem; }
+/* footer: no band of its own, white small print straight on the landscape */
+html[data-theme="alpine"] .al-footer { position: relative; color: #fff; font-size: 0.875rem; text-shadow: 0 1px 6px rgb(8 24 44 / 0.75); }
 html[data-theme="alpine"] .al-footer .al-wrap {
   display: flex;
   flex-wrap: wrap;
@@ -406,7 +407,7 @@ html[data-theme="alpine"] .al-footer .al-wrap {
   padding-block: 1.75rem;
 }
 html[data-theme="alpine"] .al-footer span { margin-right: auto; }
-html[data-theme="alpine"] .al-footer a { color: var(--footer-link); }
+html[data-theme="alpine"] .al-footer a { color: #fff; }
 html[data-theme="alpine"] .al-footer a:focus-visible { outline-color: #fff; }
 
 /* --- wide and narrow ---------------------------------------------------- */
